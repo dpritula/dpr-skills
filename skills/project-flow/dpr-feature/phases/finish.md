@@ -20,21 +20,21 @@ Then the judgement part: `docs/` reflect the change (model, reasons and links, n
 
 ## 3. Commit, push, pull request
 
-Show in a few lines what goes into the commit (`git status --short`, grouped). Ask with `AskUserQuestion`: commit, push and open a pull request into the base branch (recommended); commit only; not yet.
+Show in a few lines what goes into the commit (`git status --short`, grouped). Ask with `AskUserQuestion`: commit, push and open a pull request into `develop` (recommended); commit only; not yet.
 
 - **Commit**: everything of this change, one Conventional Commit (`feat(<scope>): <summary>`), with the attribution lines the session gives. Never commit files that look like secrets.
 - **Push**: `git push -u origin <branch>`.
-- **Pull request**: `gh pr create --base <base>`, with a short body: what the change delivers, the link to the archived change, the checks that passed. Step 4 adds the token audit to it. Then follow the app's rules for a new pull request.
+- **Pull request**: `gh pr create --base develop`, with a short body: what the change delivers, the link to the archived change, the checks that passed. Step 4 adds the token audit to it. Then follow the app's rules for a new pull request.
 
 ## 4. Token audit and insights
 
 The last step, so the audit covers almost the whole feature, this session included. It runs whatever the answer in step 3 was. Run the skill's audit script from the repository root:
 
 ```bash
-python ~/.claude/skills/dpr-feature/scripts/token_audit.py <name> --base <base>
+python ~/.claude/skills/dpr-feature/scripts/token_audit.py <name> --base develop
 ```
 
-`<base>` is the branch the pull request goes into (for example `develop`). It prints the cost table by phase part and model, the Opus share, the cost per 1K changed TypeScript lines, and the **signals**: context size, cache-write share and cache rebuilds per part, the heaviest tool results (same call summed over the feature) and repeated reads. If it finds no sessions, say so in one line and end the flow: the audit never blocks the finish.
+Branch rules: `~/.claude/dpr/shared/git-flow.md`. It prints the cost table by phase part and model, the Opus share, the cost per 1K changed TypeScript lines, and the **signals**: context size, cache-write share and cache rebuilds per part, the heaviest tool results (same call summed over the feature) and repeated reads. If it finds no sessions, say so in one line and end the flow: the audit never blocks the finish.
 
 Write the **insights** from the signals and the table only; every point cites its number. No generic advice, nothing the numbers do not show. What to look for:
 

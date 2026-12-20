@@ -6,7 +6,7 @@ Read at step 8 (and when a group needs a template). Artifacts are in the artifac
 
 Existing file: change only these, keep everything else.
 
-- `## Conventions`: base branch and branch prefixes if missing (default prefixes `feat/`, `fix/`, `chore/`); the line `- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)`; the commit rule if missing.
+- `## Conventions`: the line `- Git flow: ~/.claude/dpr/shared/git-flow.md` (branches `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; PRs into `develop`); the line `- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)`; the commit rule if missing.
 - `## Stack`: each layer with the pinned version line and the ADR link (versions as installed, not as hoped).
 - `## Commands`: the one check command, the fast variant, run, test one module, format, and what each prints on success; only commands that were run.
 - First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: /dpr-feature, <phase N: name | first change>.`
@@ -20,7 +20,7 @@ No `CLAUDE.md` (standalone mode): create it, about 60–100 lines, never repeati
 
 ## Conventions
 - Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
-- Base branch: <main> · Branch prefixes: feat/, fix/, chore/
+- Branches: main, develop; prefixes feat/, fix/, chore/, release/; PRs into develop
 - Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)
 - Commits and pushes: <only on the user's command>
 

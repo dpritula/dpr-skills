@@ -5,7 +5,7 @@ Claude Code skills for running a software project with AI agents: the project fl
 ## Conventions
 - Chat: Russian. Everything in the repository (skills, docs, commit messages): English.
 - Commits only on the user's command; Conventional Commits. No pushes without the user's command.
-- Work directly on `main` until the repository is published, unless the user asks for a branch.
+- Branches and pull requests follow [shared/git-flow.md](shared/git-flow.md): work in `feat/`, `fix/` or `chore/` branches cut from `develop`; every pull request goes into `develop`. Syncing `main` and `develop` is the user's job.
 
 ## Edits are live
 `install.ps1` links every skill into `~/.claude/skills/<name>` and `shared/` into `~/.claude/dpr/shared` (directory junctions). A saved edit changes the skill for every Claude Code session at once, including sessions running a flow in other projects. Keep a skill consistent after each edit; do not leave it half-changed.

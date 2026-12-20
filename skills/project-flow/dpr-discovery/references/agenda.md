@@ -78,7 +78,7 @@ A priority that grows with the project's size.
 - Repo and docs structure: one source per fact (specs hold requirements, docs explain and link, ADRs hold decisions); a compact `CLAUDE.md` that links instead of retelling.
 - Code shaped for small contexts: modules with narrow public APIs, small files, explicit types, conventional layout.
 - Tests: fast, deterministic, quiet reporters; per-module test runs.
-- Conventions the dpr skills read: base branch, branch prefixes, roadmap location, commit rules.
+- Conventions the dpr skills read: roadmap location, commit rules.
 - Project-specific token rules only; the global `~/.claude/CLAUDE.md` is not repeated.
 
 ### 13. LLM in the product
