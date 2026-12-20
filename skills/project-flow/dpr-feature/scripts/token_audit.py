@@ -4,7 +4,9 @@
 Reads the local Claude Code transcripts of the project, finds the sessions of the
 change (titles "Propose: <name>", "Apply: <name>", "Finish: <name>", any title that
 contains <name>, and the grill session the propose session was launched from) and
-prints a Markdown table: phase, model, calls, API-equivalent USD, share.
+prints a Markdown table: phase, model, calls, API-equivalent USD, share; then the
+signals for the insights block: context size and cache rebuilds per part, the largest
+tool results and repeated reads.
 
 Usage: python token_audit.py <change-name> [--project <repo root>] [--base <git ref>]
        [--sessions <id> <id> ...]
@@ -62,11 +64,15 @@ def session_meta(base):
     return meta
 
 
+def norm(text):
+    return re.sub(r'[-_\s]+', ' ', text.lower())
+
+
 def find_sessions(meta, name):
-    low = name.lower()
-    picked = {sid for sid, (t, _, _) in meta.items() if low in t.lower()}
+    low = norm(name)  # "report-indicator-overlays" also matches the title "Report indicator overlays"
+    picked = {sid for sid, (t, _, _) in meta.items() if low in norm(t)}
     for sid, (t, parents, _) in meta.items():
-        if t.lower().startswith('propose:') and low in t.lower():
+        if t.lower().startswith('propose:') and low in norm(t):
             picked.update(p for p in parents if p in meta)  # the grill session
     return picked
 
@@ -97,12 +103,57 @@ def sub_kind(meta_path):
     return 'fixes'
 
 
-def costs(path, seen):
+class Part:
+    """Signals of one table row (phase part), summed over its transcripts."""
+
+    def __init__(self):
+        self.calls = self.ctx = self.peak = self.out = self.rebuilds = 0
+        self.usd = self.write_usd = 0.0
+
+
+def brief(name, inp, project):
+    """A short label of a tool call: the file, the command or the pattern."""
+    if name == 'Read':
+        arg = inp.get('file_path', '') + (f":{inp['offset']}" if inp.get('offset') else '')
+    elif name in ('Bash', 'PowerShell'):
+        arg = inp.get('command', '')
+    elif name == 'Grep':
+        arg = f"{inp.get('pattern', '')} in {inp.get('path', '.')}"
+    elif name in ('Agent', 'Task'):
+        arg = inp.get('description', '')
+    else:
+        arg = next((v for v in inp.values() if isinstance(v, str)), '')
+    root = os.path.abspath(project)
+    for r in (root, root.replace('\\', '/')):
+        arg = arg.replace(r + os.sep, '').replace(r + '/', '')
+    arg = ' '.join(arg.split())
+    return f'{name} {arg[:80]}'.strip()
+
+
+def text_len(content):
+    if isinstance(content, str):
+        return len(content)
+    return sum(len(c.get('text', '')) for c in content or [] if isinstance(c, dict))
+
+
+def costs(path, seen, part, sig, label, project):
     out = collections.defaultdict(lambda: [0, 0.0])  # model -> [calls, usd]
+    uses, reads, first = {}, collections.Counter(), True
     for d in read_jsonl(path):
+        m = d.get('message') or {}
+        if d.get('type') == 'user' and isinstance(m.get('content'), list):
+            for c in m['content']:
+                if isinstance(c, dict) and c.get('type') == 'tool_result' and c.get('tool_use_id') not in sig['results_seen']:
+                    sig['results_seen'].add(c.get('tool_use_id'))
+                    sig['results'].append((text_len(c.get('content')), uses.get(c.get('tool_use_id'), '?'), label))
+            continue
         if d.get('type') != 'assistant':
             continue
-        m = d.get('message') or {}
+        for c in m.get('content') or []:
+            if isinstance(c, dict) and c.get('type') == 'tool_use' and c.get('id') not in uses:
+                uses[c.get('id')] = brief(c.get('name'), c.get('input') or {}, project)
+                if c.get('name') == 'Read':
+                    reads[uses[c.get('id')]] += 1
         u = m.get('usage')
         key = m.get('id') or d.get('requestId')
         fam, p = price(m.get('model'))
@@ -111,12 +162,53 @@ def costs(path, seen):
         seen.add(key)
         cc = u.get('cache_creation') or {}
         w5 = cc.get('ephemeral_5m_input_tokens', 0)
-        w1 = u.get('cache_creation_input_tokens', 0) - w5
-        usd = (u.get('input_tokens', 0) * p[0] + w5 * p[1] + w1 * p[2]
-               + u.get('cache_read_input_tokens', 0) * p[3] + u.get('output_tokens', 0) * p[4]) / 1e6
+        wr = u.get('cache_creation_input_tokens', 0)
+        rd = u.get('cache_read_input_tokens', 0)
+        w1 = wr - w5
+        write_usd = (w5 * p[1] + w1 * p[2]) / 1e6
+        usd = (u.get('input_tokens', 0) * p[0] + rd * p[3] + u.get('output_tokens', 0) * p[4]) / 1e6 + write_usd
         out[fam][0] += 1
         out[fam][1] += usd
+        ctx = u.get('input_tokens', 0) + wr + rd
+        part.calls += 1
+        part.ctx += ctx
+        part.peak = max(part.peak, ctx)
+        part.out += u.get('output_tokens', 0)
+        part.usd += usd
+        part.write_usd += write_usd
+        if not first and wr > 20000 and wr > rd:
+            part.rebuilds += 1  # the cache expired or the context was rebuilt
+        first = False
+    sig['rereads'] += [(n, arg, label) for arg, n in reads.items() if n > 1]
     return out
+
+
+def print_signals(parts, sig):
+    k = lambda n: f'{n / 1000:.0f}K'
+    print('\n#### Signals for the insights\n')
+    print('| Part | Calls | Avg context | Peak context | Cache writes | Output | Rebuilds |\n|---|---|---|---|---|---|---|')
+    for (_, label), p in sorted(parts.items()):
+        if p.calls:
+            print(f'| {label} | {p.calls} | {k(p.ctx / p.calls)} | {k(p.peak)} | '
+                  f'{p.write_usd / p.usd * 100 if p.usd else 0:.0f}% of cost | {k(p.out)} | {p.rebuilds} |')
+    groups = collections.defaultdict(lambda: [0, 0, set()])  # call -> [chars, count, parts]
+    for n, arg, label in sig['results']:
+        key = re.sub(r'^(Bash|PowerShell) (cd \S+ (&&|;) )?', 'shell: ', arg)
+        key = re.sub(r'^(Read .*?):\d+$', r'\1', key)[:60]
+        groups[key][0] += n
+        groups[key][1] += 1
+        groups[key][2].add(label)
+    big = sorted(groups.items(), key=lambda g: -g[1][0])[:8]
+    if big:
+        print('\nHeaviest tool results, same call summed (about chars/4 tokens; '
+              'each stays in its context and is re-read on every later call):')
+        for key, (n, cnt, labels) in big:
+            print(f'- {n / 4000:.1f}K  {cnt}x  {key}  ({", ".join(sorted(labels))})')
+    rr = sorted(sig['rereads'], key=lambda r: -r[0])[:5]
+    if rr:
+        print('\nRepeated reads of the same file and offset:')
+        for n, arg, label in rr:
+            print(f'- {n}x  {arg}  ({label})')
 
 
 def ts_lines(project, base):
@@ -169,16 +261,20 @@ def main():
     order = ['Grill', 'Propose', 'Apply', 'Finish']
     rows = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0.0]))
     seen = set()
+    parts = collections.defaultdict(Part)
+    sig = {'results': [], 'results_seen': set(), 'rereads': []}
     for sid in sorted(sids, key=lambda s: meta[s][2]):
         ph = phase_of(meta[sid][0], a.name)
-        for fam, (n, usd) in costs(os.path.join(base, sid + '.jsonl'), seen).items():
-            label = f'{ph}: conductor' if ph == 'Apply' else ph
+        label = f'{ph}: conductor' if ph == 'Apply' else ph
+        part = parts[(order.index(ph), label)]
+        for fam, (n, usd) in costs(os.path.join(base, sid + '.jsonl'), seen, part, sig, label, a.project).items():
             rows[(order.index(ph), label)][fam][0] += n
             rows[(order.index(ph), label)][fam][1] += usd
         for sf in sorted(glob.glob(os.path.join(base, sid, 'subagents', '*.jsonl'))):
             kind = sub_kind(sf[:-6] + '.meta.json')
             label = f'{ph}: {kind}' if ph == 'Apply' else f'{ph}: subagents'
-            for fam, (n, usd) in costs(sf, seen).items():
+            part = parts[(order.index(ph), label)]
+            for fam, (n, usd) in costs(sf, seen, part, sig, label, a.project).items():
                 rows[(order.index(ph), label)][fam][0] += n
                 rows[(order.index(ph), label)][fam][1] += usd
 
@@ -199,6 +295,7 @@ def main():
                   f'${total / lines[0] * 1000:.2f} per 1K lines')
     print('Sessions: ' + ', '.join(f'{meta[s][0] or s[:8]} ({s[:8]})' for s in sorted(sids, key=lambda s: meta[s][2])))
     print('\nUSD are API-equivalent list prices, a proxy for the subscription limit.')
+    print_signals(parts, sig)
     return 0
 
 

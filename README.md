@@ -59,7 +59,7 @@ One feature, from grilling to pull request, one phase per session:
 | 1. Grill | the strongest model | a branch from a fresh base and a compact brief that settles scope, behaviour and edge cases |
 | 2. Propose | the strongest model | OpenSpec artifacts (proposal, specs, design, tasks) reviewed once by the user and committed |
 | 3. Apply | Sonnet as a conductor | task groups implemented by fresh subagents on the model each group needs, tests first; a fresh Opus review; the user checks the result |
-| 4. Finish | Sonnet | the change archived, a token and cost audit, commit, push and pull request on the user's command |
+| 4. Finish | Sonnet | the change archived, commit, push and pull request on the user's command, then a token and cost audit with insights on what was efficient and what was overhead |
 
 - **Sizes:** S takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
 - **Measured:** a script reports the cost of each change by phase and model.

@@ -18,7 +18,7 @@ Each phase runs in its own session, so every session starts from a small, clean 
 | 1. Grill | this one | this file | branch + brief → approval |
 | 2. Propose | new, model inherited | `phases/propose.md` | artifacts reviewed, committed → approval |
 | 3. Apply | new, Sonnet, `acceptEdits` | `phases/apply.md` | task groups done by subagents on their header's model, review by a fresh Opus subagent, findings fixed, the user checked the result → approval |
-| 4. Finish | new, Sonnet | `phases/finish.md` | archived, committed, pushed, PR |
+| 4. Finish | new, Sonnet | `phases/finish.md` | archived, committed, pushed, PR, token audit with insights |
 
 `phases/` is next to this file, in this skill's directory (given when the skill loads). This file covers phase 1 and the handoff procedure that every phase uses.
 
@@ -208,4 +208,4 @@ For an S change. One session, two stops; the spec and the tests stay, the ceremo
 6. **Review** by one fresh subagent with the prompt of `phases/apply.md` step 5, but `model: "sonnet"`, `effort: "medium"`; `opus` only when the change touches money, concurrency or data-integrity logic. Fix the real findings here and re-run the checks.
 7. **Archive** as in `phases/finish.md` step 2, the docs and roadmap part kept brief.
 8. **Stop 2.** Show the files changed (grouped), the checks and their results, the review findings fixed and left, and how to see the change working. Wait for the user's check; fix what they report.
-9. Then `phases/finish.md` steps 3 and 4 (token audit; commit, push and pull request on the user's command). An S change goes into one commit: artifacts, code and archive together.
+9. Then `phases/finish.md` steps 3 and 4 (commit, push and pull request on the user's command; token audit with insights). An S change goes into one commit: artifacts, code and archive together.
