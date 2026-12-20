@@ -1,0 +1,91 @@
+# Planning rules
+
+Read at step 3. How to cut and order the work; the self-check at step 6 uses `## Self-check`.
+
+## Ordering
+
+Balanced by default:
+
+1. **M0 validation gate**, when discovery has no evidence of demand or recommends a test first. Later milestones depend on its outcome. The user may skip it; then the header records the risk.
+2. **Phase 0**, the bootstrap.
+3. **Risky unknowns early**: a spike is an S phase with a checkable answer (a prototype result, benchmark numbers, a contract test, an ADR). Only risks that can change the plan; the rest wait for the phase that meets them.
+4. **The core value scenario end-to-end** as early as possible: vertical slices through every layer, thin first and thickened later, rather than one layer at a time.
+5. **The rest** by value and dependency; mark the cut line.
+
+A core phase (an engine, a domain library, a data pipeline) that a user cannot check directly is acceptable early: it gets a technical check (`## Verifiability`).
+
+## Sizes
+
+Effort of AI-assisted work for the declared team; calendar time = effort / capacity.
+
+| Size | Effort | In `/dpr-feature` |
+|---|---|---|
+| S | a day or less | the light path |
+| M | about 2–5 days | the full flow |
+| L | up to about 2 weeks | split into S/M changes by feature; only with a reason it does not split well here |
+
+- One capability per phase: one OpenSpec change.
+- Small but complete: a phase leaves the product working (tests green, the base branch releasable). A feature flag only when declared in the card.
+- An S phase with no result of its own merges into a neighbour.
+- A milestone of more than about 7 phases splits.
+
+## Verifiability
+
+Every phase has "Done when" with one of two check types:
+
+- **user**: a scenario the accepter runs (UI, CLI, API) with the expected result. Preferred.
+- **technical**: tests, golden outputs, a CLI command, a benchmark. Acceptable for core and infrastructure phases; "Why here" says why a user check is not possible yet.
+
+A phase with no checkable result is not planned silently. Offer, recommended first: merge it with the phase that consumes it; cut a thin vertical slice; add a small admin page or CLI command that makes it visible; reorder. Keep it only with the user's approval, recorded under Accepted exceptions.
+
+## Milestones
+
+- Each ends with something that matters to someone: a demo, a release, a decision gate. The exit criterion says what is shown and to whom.
+- The MVP milestones are planned in full, with cards. Post-MVP milestones get one line each (goal and pointers into discovery's Later); revision mode details them when their time comes.
+
+## Phase 0: bootstrap
+
+The scope `/dpr-bootstrap` executes. Take only what the stack and the ADRs need:
+
+- the repository structure of the architecture (modules and layers), with one empty module as an example;
+- tooling: formatter, linter, type checker, test runner; one command to run all checks;
+- OpenSpec initialized; CI running the checks and tests;
+- local environment (e.g. Docker Compose) and config and secrets handling;
+- a walking skeleton: one thin path through every layer (e.g. a health endpoint → the database → a UI page), with a test that runs in CI;
+- a deploy to the first environment, only if an early milestone needs it.
+
+Not in phase 0: domain features and anything a later phase can grow. Done when (technical): a fresh clone, one command, checks green, the skeleton path works. Usually M.
+
+A project with a working repository and tooling has no phase 0.
+
+## Cross-cutting work
+
+- **Definition of done** in the header, for every phase: spec scenarios covered by tests, CI green, docs and ADRs updated, the product rules of `CLAUDE.md` checked, the security items of discovery that apply.
+- One-off cross-cutting work (a deploy pipeline, backups, monitoring, an i18n framework, a data migration) is a phase of its own, placed where it is first needed (before the milestone that releases to users).
+
+## Timeline
+
+- Per milestone: the sum of phase efforts turned into a calendar range (optimistic – likely) for the declared capacity.
+- Compare the total with discovery's Realism timeline. More than about a quarter over: a red flag with options (cut below the cut line, reorder, accept a new range).
+
+## Mapping discovery
+
+- Every MVP scope item → one or more phases. Every Later item → a Later milestone. Non-goals → nowhere.
+- Every `[risk]` assumption and deferred question → the phase that settles it (the card's "Settles") or Later.
+- Evolution triggers → Later, or a phase when the trigger is expected within the horizon.
+- ADRs → "Refs" of the phases that implement them. Product rules and NFRs → the Definition of done or specific phases.
+
+## Names and numbers
+
+- A kebab-case noun phrase of 2–4 words (e.g. `invoice-import`), unique; it is the OpenSpec change name and the branch name.
+- Numbers are stable and start at 0 (phase 0). The order of rows is the order of work; a later reorder never renumbers.
+- M0 has a gate, not phases.
+- Team of more than one: mark phases that can run in parallel ("Parallel with"). Solo: none.
+
+## Self-check
+
+- `/dpr-feature` could start any MVP phase from its card and its refs alone; `/dpr-bootstrap` could start from phase 0.
+- Every MVP item, `[risk]` assumption and deferred question is mapped.
+- Every phase: size, check type, "Done when" that someone can actually run; dependencies point only to earlier rows.
+- Names and numbers unique; every milestone has an exit criterion and a timeline range.
+- The timeline is compared with discovery; every accepted exception is recorded.

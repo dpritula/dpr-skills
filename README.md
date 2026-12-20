@@ -2,7 +2,7 @@
 
 Claude Code skills that carry a software project from the first raw idea to delivered features, for a solo developer or a small team working with AI agents.
 
-Status: early. In daily use by the author; one skill (`/dpr-discovery`) has not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
+Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
 ## Intent
 
@@ -31,7 +31,7 @@ Principles:
 |---|---|---|
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence, economics and go-to-market. |
 | `/dpr-discovery` | new, untried | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
-| `/dpr-roadmap` | planned | Plans the project from `docs/discovery.md`. |
+| `/dpr-roadmap` | new, untried | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
 | `/dpr-bootstrap` | planned | `git init`, OpenSpec, project skeleton, CI. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
 | `/dpr-bugfix` | planned | The same for bug fixes. |
@@ -61,6 +61,19 @@ The start of an M/L/XL project: a discovery session like the one between a devel
 - **Output, only after an explicit yes at the very end:** `CLAUDE.md` (conventions the later skills read, stack, architecture and product rules), `docs/discovery.md` (the brief for the roadmap, with an audit trail of where each decision came from) and 3–7 ADRs for the decisions that are hard to reverse.
 - **Modes:** a client questionnaire export and answer import; a lite mode for small projects (a few rounds, `CLAUDE.md` only); a revision mode for a pivot (only the delta is grilled; changed decisions supersede old ADRs).
 - **Resilience:** a working draft outside the project survives context compaction and lets an interrupted session resume.
+
+### `/dpr-roadmap`
+
+The plan of work after discovery: milestones made of small phases, each phase one change for `/dpr-feature`.
+
+- **Input:** `docs/discovery.md` (up to its Audit), the ADRs and `CLAUDE.md`; optionally the user's priorities and deadlines. Without discovery it recommends running it, or plans from the project's docs and code with the gaps flagged as risks.
+- **Planning grilling first,** before any phase is sketched: deadlines and release points, MVP priority and the cut line, risks and spikes, who accepts phases and how.
+- **Ordering, balanced:** a validation gate (M0) when demand is unproven, then phase 0 (the bootstrap scope for `/dpr-bootstrap`), risky unknowns early as small spikes, the core value scenario end-to-end as early as possible in vertical slices, the rest by value and dependency.
+- **Phases:** S or M, rarely L; one capability each; a stable number and a kebab-case name that becomes the OpenSpec change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
+- **Draft, then grilling of the draft** milestone by milestone; a timeline per milestone checked against discovery's range; every MVP item, risk and deferred question mapped to the phase that settles it.
+- **Independent review:** a fresh Opus subagent checks coverage, order, sizes, checkability, phase 0 and the timeline.
+- **Output, only after an explicit yes:** `docs/roadmap.md` (an overview table with statuses, a Definition of done, a card per phase: goal, scope, "Done when", refs, what it settles, why here; Later milestones in one line each) and one line of `CLAUDE.md` pointing to the next step.
+- **Revision mode:** after a discovery revision, at a milestone boundary or on request; done rows and numbers never change.
 
 ### `/dpr-feature`
 

@@ -16,7 +16,7 @@ Follow the project's archive rules (`openspec/config.yaml`, `operations.archive`
 2. Check the result with `git diff --stat openspec/specs`: only the capabilities the change touches.
 3. Only if the CLI refuses: sync the specs with the `openspec-sync-specs` skill, then `openspec archive <name> --yes --skip-specs`.
 
-Then the judgement part: `docs/` reflect the change (model, reasons and links, no restated requirements); resolved items leave the open-questions doc; the rationale in `design.md` that later work needs is in an ADR or a doc; the roadmap row shows the change as done, with its final scope.
+Then the judgement part: `docs/` reflect the change (model, reasons and links, no restated requirements); resolved items leave the open-questions doc; the rationale in `design.md` that later work needs is in an ADR or a doc; the roadmap row shows the change as done, with its final scope (with a `/dpr-roadmap` roadmap: the status in the overview table, and the card's scope if it changed).
 
 ## 3. Commit, push, pull request
 

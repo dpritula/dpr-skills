@@ -43,7 +43,7 @@ Read `CLAUDE.md`, the conventions/workflow doc and the roadmap it links. Determi
 
 - **Base branch**: where work is integrated (e.g. `develop`); if none is named, the repository's default branch.
 - **Branch prefix** for features (e.g. `feature/`; default `feature/`).
-- **Roadmap**: the file and the table of planned changes, with their names, numbers, scope, order and status.
+- **Roadmap**: the file and the table of planned changes, with their names, numbers, scope, order and status. A roadmap written by `/dpr-roadmap` has an overview table and a card per phase (`### <N>. <name>`): read the overview now, and at step 4 only the card of the matched change.
 - **Other flows** the project defines (bug fixes, UI improvement sets, chores) that are not features.
 - Whether the project uses **OpenSpec** (`openspec/` exists). If it does not, run steps 1–6 and end with the brief instead of the handoff.
 
@@ -72,7 +72,7 @@ Check the name before using it: kebab-case; no `openspec/changes/<name>` (archiv
 
 Do not ask what the project can answer. Before the first question, study:
 
-- the roadmap row (scope, order, dependencies, what earlier changes already delivered) and the open-questions doc;
+- the roadmap row (scope, order, dependencies, what earlier changes already delivered) and, if the roadmap has cards, the card of this change (goal, scope, "Done when", refs, what it settles); the open-questions doc;
 - the docs `CLAUDE.md` links for the areas the feature touches, and the accepted ADRs;
 - the main specs (`openspec/specs/`) in the same area. Do not read archived changes (`openspec/changes/archive/`): their specs duplicate the main specs. Open an archived `design.md` only when a rationale you need is in no ADR or doc;
 - the code the feature will touch or extend (use the Explore agent for a wide sweep, so the file dumps stay out of this conversation).
