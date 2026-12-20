@@ -1,26 +1,85 @@
 # dpr-skills
 
-Claude Code skills that carry a software project from the first idea to delivered features, for a solo developer (or a small team) working with AI agents. The process is spec-driven with tests, runs one phase per session to keep contexts small, and spends tokens deliberately.
+Claude Code skills that carry a software project from the first raw idea to delivered features, for a solo developer or a small team working with AI agents.
+
+Status: early. In daily use by the author; one skill (`/dpr-discovery`) has not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
+
+## Intent
+
+AI agents write code fast, but on a project of any size they fail in predictable ways: they guess where requirements are vague, lose the thread in long sessions, praise their own work, let docs drift away from the code, and burn tokens re-reading context. These skills are a process built against those failures, while keeping the developer in charge of every decision that matters.
+
+Principles:
+
+- **Grill before building.** Each stage starts with an intensive interview over the user's raw thoughts. Questions come as cards with a recommended answer and a few reasonable alternatives, so most of them can be answered with one click. Ambiguity is the most expensive bug, so it is settled before any spec or code exists.
+- **Spec-driven, with tests.** Requirements live in specs (OpenSpec); every spec scenario is covered by a test; tests ship with each change, never later.
+- **One phase per session.** Long contexts get worse and dearer. Each phase runs in a fresh session; the files on disk (briefs, specs, tasks) carry everything between phases, and a new session gets only a short pointer to them.
+- **Token economy as a design goal.** The right model for each job (strong models for grilling and review, cheaper ones for implementation), reference files loaded only at the step that needs them, quiet test output, deterministic CLIs for mechanical work. Cost is measured per change, not guessed.
+- **Independent review.** A fresh subagent that did not write the work reviews it: the code after implementation, the plan after discovery. A long agreeable dialogue is no basis for self-critique.
+- **Human in the loop.** Every phase transition, artifact and commit waits for an explicit yes. Nothing is committed or pushed without the user's command.
+- **Simple, but not primitive.** The simplest design that can grow without the architecture becoming the problem: a modular monolith with clear boundaries, OOP in the domain core, ports at the external boundaries. Deferred complexity gets a recorded trigger instead of being built up front.
+- **One source per fact.** Specs hold requirements, ADRs hold decisions, docs explain and link; nothing is retold in two places.
+- **Ceremony in proportion.** Small changes take a genuinely light path; the full flow is for work that needs it.
 
 ## The project flow (`skills/project-flow/`)
 
-| Step | Skill | Status | What it does |
-|---|---|---|---|
-| 1 | `/dpr-discovery` | new, not yet tried on a real project | Grills the user over a raw idea: domain, demand, product, stack and architecture, NFR, security, costs, the AI-assisted process. Checks realism, gets an independent pros/contras review, then writes `CLAUDE.md`, `docs/discovery.md` and ADRs after an explicit yes. |
-| 2 | `/dpr-roadmap` | planned | Plans the project from `docs/discovery.md`. |
-| 3 | `/dpr-bootstrap` | planned | `git init`, OpenSpec, skeleton, CI. |
-| 4 | `/dpr-feature` | in use | A feature from grilling to pull request: grill → propose → apply with review → finish, one session per phase; a light one-session path for S changes. |
-| 4 | `/dpr-bugfix` | planned | The same for bug fixes. |
-| 5 | handover | planned | |
+```
+/dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-bugfix  →  handover
+   idea → requirements    plan          repo and tools       one change at a time
+```
+
+| Skill | Status | In one line |
+|---|---|---|
+| `/dpr-discovery` | new, untried | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
+| `/dpr-roadmap` | planned | Plans the project from `docs/discovery.md`. |
+| `/dpr-bootstrap` | planned | `git init`, OpenSpec, project skeleton, CI. |
+| `/dpr-feature` | in use | One feature from grilling to pull request. |
+| `/dpr-bugfix` | planned | The same for bug fixes. |
+| handover | planned | Handing the project over. |
+
+Each skill is started by its slash command only; none starts the next one without the user's yes.
+
+### `/dpr-discovery`
+
+The start of an M/L/XL project: a discovery session like the one between a developer's and a client's representatives.
+
+- **Input:** raw, unstructured thoughts about the idea; optionally files or links. The client is the user, or a real client whose answers the user relays.
+- **Grilling** over an agenda picked from a checklist of 14 blocks: problem and goals, demand validation, users and domain, scope and analogues, UI/UX and platforms, data, architecture and stack, integrations, load, security (a lite threat model), reliability and operations, costs, the AI-assisted development process and its token economy, LLM use in the product, and an edge-case sweep. Blockers are named at once; an "I don't know" becomes an assumption flagged as a risk.
+- **Realism:** a verdict that covers demand as well as feasibility, a size, a timeline range for the declared team, complexity drivers and what to cut, monthly costs of infrastructure and vendors (dated, with sources; never the cost of labour).
+- **Independent review:** a fresh Opus subagent reads only the draft and writes the pros and contras (5–10 each); the session adds its own view and marks disagreements.
+- **Output, only after an explicit yes at the very end:** `CLAUDE.md` (conventions the later skills read, stack, architecture and product rules), `docs/discovery.md` (the brief for the roadmap, with an audit trail of where each decision came from) and 3–7 ADRs for the decisions that are hard to reverse.
+- **Modes:** a client questionnaire export and answer import; a lite mode for small projects (a few rounds, `CLAUDE.md` only); a revision mode for a pivot (only the delta is grilled; changed decisions supersede old ADRs).
+- **Resilience:** a working draft outside the project survives context compaction and lets an interrupted session resume.
+
+### `/dpr-feature`
+
+One feature, from grilling to pull request, one phase per session:
+
+| Phase | Session | Ends with |
+|---|---|---|
+| 1. Grill | the strongest model | a branch from a fresh base and a compact brief that settles scope, behaviour and edge cases |
+| 2. Propose | the strongest model | OpenSpec artifacts (proposal, specs, design, tasks) reviewed once by the user and committed |
+| 3. Apply | Sonnet as a conductor | task groups implemented by fresh subagents on the model each group needs, tests first; a fresh Opus review; the user checks the result |
+| 4. Finish | Sonnet | the change archived, a token and cost audit, commit, push and pull request on the user's command |
+
+- **Sizes:** S takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
+- **Measured:** a script reports the cost of each change by phase and model.
+
+## Shared rules (`shared/`)
+
+- `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
+
+## Profile
+
+`~/.claude/dpr/profile.md` holds the user's standing preferences: team, process, languages, architecture approach, stacks, how estimates are made. The skills use it to pick their recommended options; the alternatives always stay, and a project's own `CLAUDE.md` and ADRs win over it. `profile.example.md` is an example.
 
 ## Layout
 
 ```
 skills/<group>/<name>/  one folder per skill (SKILL.md plus its references, phases, scripts), grouped:
-  project-flow/         the project chain above
-shared/                rules shared by several skills (e.g. grilling.md: card discipline)
-profile.example.md     an example of the user's preferences file
-install.ps1            links everything into ~/.claude
+  project-flow/         the project flow above
+shared/                 rules shared by several skills
+profile.example.md      an example of the user's preferences file
+install.ps1             links everything into ~/.claude
 ```
 
 ## Install (Windows)
@@ -36,10 +95,14 @@ It creates directory junctions (no admin rights needed):
 
 Edits in this repository take effect at once; re-run the script after adding a skill. Start a new Claude Code session to see a new skill.
 
-Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it. The skills read it to pick their recommended options; a project's own `CLAUDE.md` and ADRs win over it.
+Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 
 ## Requirements
 
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
 - The OpenSpec CLI for `/dpr-feature`.
 - Python 3 for `skills/project-flow/dpr-feature/scripts/token_audit.py`.
+
+## License
+
+Not chosen yet.
