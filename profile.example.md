@@ -1,6 +1,6 @@
 # dpr profile
 
-The user's standing preferences, read by the dpr skills (`/dpr-discovery`, `/dpr-feature`, ...). They decide the recommended option when they fit the project; the alternatives always stay. A project's own `CLAUDE.md`, docs and ADRs win over this file. Keep it short: stable preferences only, no project facts.
+The user's standing preferences, read by the dpr skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-feature`, ...). They decide the recommended option when they fit the project; the alternatives always stay. A project's own `CLAUDE.md`, docs and ADRs win over this file. Keep it short: stable preferences only, no project facts.
 
 ## Team and process
 - Team: solo (sometimes a small team) plus AI agents.
@@ -9,6 +9,10 @@ The user's standing preferences, read by the dpr skills (`/dpr-discovery`, `/dpr
 - One phase per session; strong models for grilling and review, cheaper ones for implementation.
 - Commits and pushes only on the user's command; Conventional Commits.
 - Token economy is a priority, and the larger the project, the higher it ranks.
+
+## Projects
+- Root: `~/Projects`. One folder per project.
+- Folder names: PascalCase English that says what the product is (e.g. `InvoiceTracker`); a variant or platform part gets an underscore suffix (e.g. `InvoiceTracker_mobile_app`).
 
 ## Languages
 - Chat: Russian.

@@ -23,12 +23,13 @@ Principles:
 ## The project flow (`skills/project-flow/`)
 
 ```
-/dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-bugfix  →  handover
-   idea → requirements    plan          repo and tools       one change at a time
+/dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-bugfix  →  handover
+ what to build   idea → requirements    plan          repo and tools       one change at a time
 ```
 
 | Skill | Status | In one line |
 |---|---|---|
+| `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence, economics and go-to-market. |
 | `/dpr-discovery` | new, untried | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
 | `/dpr-roadmap` | planned | Plans the project from `docs/discovery.md`. |
 | `/dpr-bootstrap` | planned | `git init`, OpenSpec, project skeleton, CI. |
@@ -38,11 +39,22 @@ Principles:
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
 
+### `/dpr-idea`
+
+Optional, before discovery: what to build and why someone would pay for it. Discovery then decides how to build it. Both skills work alone: discovery uses the idea brief only when it finds `docs/idea.md` in its folder, and otherwise runs from the user's input.
+
+- **Input:** a ready idea, a domain, a few thoughts or nothing.
+- **Grilling** on the founder's constraints (capacity and the project sizes it allows, horizon, budget, skills, markets and payment rails, hard no) and, unless an idea is given, on the domain and the founder's unfair advantage.
+- **Funnel:** a long-list of 10–15 candidates, mostly from observed demand signals (paid tools people complain about, paid manual work, proven models in unserved segments), marked by the user; a weighted scorecard with kill-gates; a shortlist of up to three researched by parallel subagents; the user picks one. A user's own idea is compared with up to two adjacent variants.
+- **Deep dive** on the chosen idea: a domain primer for a non-expert, demand evidence, competitors, positioning, pricing and a payment path, bottom-up economics in three scenarios against a $500/month net threshold (market size as context only), go-to-market with a validation test and a 90-day plan.
+- **Independent review:** a fresh Opus subagent writes a pre-mortem, pros and contras and cheap tests for the weak points.
+- **Output, only after an explicit yes:** a new project folder the skill proposes (root and naming format from the profile; an English name that says what the product is), with `docs/idea.md` (the brief discovery reads) and `docs/idea-research.md` (sources, calculations, rejected ideas). Weak evidence leads to the validation test before discovery.
+
 ### `/dpr-discovery`
 
 The start of an M/L/XL project: a discovery session like the one between a developer's and a client's representatives.
 
-- **Input:** raw, unstructured thoughts about the idea; optionally files or links. The client is the user, or a real client whose answers the user relays.
+- **Input:** raw, unstructured thoughts about the idea; optionally files or links, or the brief `docs/idea.md` from `/dpr-idea`, which settles the problem, validation and analogues. The client is the user, or a real client whose answers the user relays.
 - **Grilling** over an agenda picked from a checklist of 14 blocks: problem and goals, demand validation, users and domain, scope and analogues, UI/UX and platforms, data, architecture and stack, integrations, load, security (a lite threat model), reliability and operations, costs, the AI-assisted development process and its token economy, LLM use in the product, and an edge-case sweep. Blockers are named at once; an "I don't know" becomes an assumption flagged as a risk.
 - **Realism:** a verdict that covers demand as well as feasibility, a size, a timeline range for the declared team, complexity drivers and what to cut, monthly costs of infrastructure and vendors (dated, with sources; never the cost of labour).
 - **Independent review:** a fresh Opus subagent reads only the draft and writes the pros and contras (5–10 each); the session adds its own view and marks disagreements.

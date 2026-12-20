@@ -30,7 +30,7 @@ Costs · Realism · Pros · Contras · Risks · Assumptions · Deferred
 ### Client answers
 <verbatim, per questionnaire>
 ### Decision trail
-- <topic>: asked | user's own | assumption | assumption [risk] | assumption [risk] [client] | from client | from critic
+- <topic>: asked | user's own | assumption | assumption [risk] | assumption [risk] [client] | from client | from idea | from critic
 ```
 
 Tags on assumption lines: `[risk]` an unconfirmed value the plan depends on; `[client]` only the client can settle it. Every `[risk]` line also appears under Risks.

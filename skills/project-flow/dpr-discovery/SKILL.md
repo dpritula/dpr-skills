@@ -11,7 +11,9 @@ The user's input (`$ARGUMENTS`) is usually raw: an idea, scattered thoughts, wis
 
 ## Place in the chain
 
-`/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+
+Discovery is autonomous: it works from the user's input alone, and uses an idea brief only when `/dpr-idea` has left `docs/idea.md` in the project folder (step 0).
 
 Discovery only talks and, at the end, writes files. It never runs `git init`, never initializes tools (OpenSpec, package managers, CI), never writes code: that is `/dpr-bootstrap`. It never starts the next skill without the user's yes.
 
@@ -45,7 +47,8 @@ Tell the user about them in the opening message (in the chat language); recogniz
 3. **Revision mode.** If the folder already has `CLAUDE.md` or `docs/discovery.md`, follow "Revision mode" below instead of a fresh run.
 4. **Existing code** (a prototype): a quick sweep with the Explore agent (stack, structure, what works, what is clearly throwaway). One paragraph into the draft. No audit.
 5. **Source material** named in the input: read it; large files and pages through a subagent summary.
-6. Read the profile, `~/.claude/dpr/shared/grilling.md`, `references/agenda.md` and `references/draft.md`.
+6. **Idea brief.** If `docs/idea.md` exists (written by `/dpr-idea`), read it; never read `docs/idea-research.md`. Its settled sections (customer and problem, evidence, validation test, competitors, positioning, money model, viability, size) prefill block 1 and the analogues of block 3: state them in the opening message as understood, ask only for corrections and for what its `## For discovery` lists as open. Its size is the starting size. Its assumptions enter the draft as "from idea". Without `docs/idea.md`, the user's input is the source of truth and every step below runs as written; never ask for an idea brief or suggest `/dpr-idea` mid-session.
+7. Read the profile, `~/.claude/dpr/shared/grilling.md`, `references/agenda.md` and `references/draft.md`.
 
 ## 1. Understand and size
 
@@ -92,7 +95,7 @@ Go block by block through the agenda. For each block, use its probes in `referen
 After the last block, write in the draft:
 
 - **Verdict**: realistic / realistic with caveats / unrealistic, with the reasons. It covers demand, not only feasibility.
-- **Validation**: the evidence of demand so far, the riskiest assumption, the cheapest test before the main build, its success threshold and kill criteria (`references/agenda.md` → block 1). Without evidence, recommend the validation test as the first roadmap item; the roadmap decides.
+- **Validation**: the evidence of demand so far, the riskiest assumption, the cheapest test before the main build, its success threshold and kill criteria (`references/agenda.md` → block 1). With `docs/idea.md`, start from its verdict, evidence strength and validation test, add any test results the user brings, and re-judge only what the session changed. Without evidence, recommend the validation test as the first roadmap item; the roadmap decides.
 - **Size** M/L/XL and a **timeline range** (optimistic – likely) for the declared team and capacity, AI agents included.
 - **3–5 complexity drivers** and **what to cut** to fit the horizon or budget.
 - **Costs**: the monthly ranges from step 3 summed up, now and in a year, with the main cost drivers.

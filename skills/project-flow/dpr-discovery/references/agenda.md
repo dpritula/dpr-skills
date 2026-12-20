@@ -1,6 +1,6 @@
 # Discovery agenda
 
-The full checklist. For each project pick the relevant blocks and their order; problem and goals always come first. A block that does not apply is recorded as "N/A: <reason>". Probes are prompts for you, not questions to read out: skip what the input already settles, merge what fits one card, and add what the project needs.
+The full checklist. For each project pick the relevant blocks and their order; problem and goals always come first. A block that does not apply is recorded as "N/A: <reason>". Probes are prompts for you, not questions to read out: skip what the input already settles, merge what fits one card, and add what the project needs. With `docs/idea.md` (SKILL.md step 0), block 1 and the analogues of block 3 are prefilled from it: confirm, do not re-ask.
 
 ## Blocks
 
