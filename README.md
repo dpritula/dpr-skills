@@ -2,7 +2,7 @@
 
 Claude Code skills that carry a software project from the first raw idea to delivered features, for a solo developer or a small team working with AI agents.
 
-Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
+Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`, `/dpr-bootstrap`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
 ## Intent
 
@@ -32,7 +32,7 @@ Principles:
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence, economics and go-to-market. |
 | `/dpr-discovery` | new, untried | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
 | `/dpr-roadmap` | new, untried | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
-| `/dpr-bootstrap` | planned | `git init`, OpenSpec, project skeleton, CI. |
+| `/dpr-bootstrap` | new, untried | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
 | `/dpr-bugfix` | planned | The same for bug fixes. |
 | handover | planned | Handing the project over. |
@@ -74,6 +74,18 @@ The plan of work after discovery: milestones made of small phases, each phase on
 - **Independent review:** a fresh Opus subagent checks coverage, order, sizes, checkability, phase 0 and the timeline.
 - **Output, only after an explicit yes:** `docs/roadmap.md` (an overview table with statuses, a Definition of done, a card per phase: goal, scope, "Done when", refs, what it settles, why here; Later milestones in one line each) and one line of `CLAUDE.md` pointing to the next step.
 - **Revision mode:** after a discovery revision, at a milestone boundary or on request; done rows and numbers never change.
+
+### `/dpr-bootstrap`
+
+Turns a decided and planned project into one ready for its first feature. Works from phase 0 of `docs/roadmap.md`, or alone.
+
+- **Input:** phase 0's card, `CLAUDE.md`, ADRs and discovery where they exist; the user's input; otherwise a technical grilling. Architecture, conventions, stack and ADRs are found in the artifacts, taken from the input or settled in the grilling; product questions are never grilled.
+- **Modes:** roadmap (the card is the contract), standalone, lite for size S, and gap-filling for an existing repository (an inventory of present / add / conflict; nothing is overwritten).
+- **Grilling** over technical blocks: stack and current versions, layout and the architecture's dependency direction, tooling and the one check command, test wiring, local environment and secrets, the walking skeleton, CI, OpenSpec config and a baseline spec, git and licence, docs and agent files, a cross-platform sweep.
+- **Plan first, then a fresh Opus critic** reads only the plan, the roadmap card and the ADRs. The plan lives outside the project until the user's yes, so an interrupted run resumes.
+- **Execution in one session:** the conductor stays small; task groups run in fresh Sonnet subagents; installs, remote creation and pushes each need a separate yes; the branch is `<prefix>bootstrap` from an empty root commit.
+- **Verification:** the one command runs in a fresh copy of the tree, a deliberately broken check must turn it red, the skeleton path is shown, and a fresh Opus subagent reviews the result against the plan and the card.
+- **Output:** a repository with OpenSpec initialized (`openspec/config.yaml` carries the project's rules), tooling, a skeleton with a test, CI, a PR template, `.claude/settings.json` and `.ignore`; `CLAUDE.md` Commands and Stack, ADRs, `README.md` and the roadmap status brought up to date; a commit series only on the user's command.
 
 ### `/dpr-feature`
 

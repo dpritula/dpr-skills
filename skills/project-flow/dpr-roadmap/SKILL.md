@@ -116,7 +116,7 @@ Merge its answer: fix what you agree with; where you disagree, keep its point wi
 ## 8. Handoff
 
 1. **M0 first.** If the plan starts with a validation gate, the next step is the test itself, not bootstrap: say so, with the threshold and kill criteria, and stop.
-2. If `~/.claude/skills/dpr-bootstrap/SKILL.md` does not exist, say that the next step is the bootstrap skill, still to be written, with phase 0 of the roadmap as its input, and stop. If the plan has no phase 0, the next step is `/dpr-feature` on phase 1.
+2. If the plan has no phase 0, the next step is `/dpr-feature` on phase 1.
 3. Ask with `AskUserQuestion`: start `/dpr-bootstrap` in a new session (recommended) or "later, myself". Start nothing without a yes.
 4. If `mcp__ccd_session__start_session` is not loaded, load it with `ToolSearch` (`select:mcp__ccd_session__start_session`, alone in its message). Call it with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, `title: "Bootstrap: <project>"`, `prompt: "/dpr-bootstrap"` followed by one line naming phase 0 of `docs/roadmap.md`, `CLAUDE.md` and `docs/adr/` as the input, and a one-paragraph `background` (the project and the paths; no retelling).
 5. If the app refuses because this turn was not started by the user, call it again with `initiation: "own_initiative"` and tell the user to click the card. Then stop.
