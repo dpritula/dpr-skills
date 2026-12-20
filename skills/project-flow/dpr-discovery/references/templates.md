@@ -132,7 +132,7 @@ About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feat
 
 ## Conventions
 - Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
-- Base branch: <develop | main> · Branch prefixes: feature/, fix/, chore/
+- Branches: main, develop; prefixes feat/, fix/, chore/, release/; PRs into develop
 - Roadmap: docs/roadmap.md (written by /dpr-roadmap)
 - Spec-driven workflow: <OpenSpec, initialized by /dpr-bootstrap | none>
 - Commits and pushes: <e.g. only on the user's command>

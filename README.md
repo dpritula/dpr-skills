@@ -104,6 +104,7 @@ One feature, from grilling to pull request, one phase per session:
 ## Shared rules (`shared/`)
 
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
+- `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's.
 
 ## Profile
 
