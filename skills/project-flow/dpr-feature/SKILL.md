@@ -30,7 +30,7 @@ Each phase runs in its own session, so every session starts from a small, clean 
 
 ## Ground rules
 
-- **Project rules win.** Read the project's `CLAUDE.md` and the docs it links for conventions (chat language, artifact language, base branch, branch prefixes, roadmap location, SDD workflow, product rules). Where this skill and the project disagree, follow the project and say so.
+- **Project rules win.** Read the project's `CLAUDE.md` and the docs it links for conventions (chat language, artifact language, roadmap location, SDD workflow, product rules). Where this skill and the project disagree, follow the project and say so, except for branches and pull requests: those follow `~/.claude/dpr/shared/git-flow.md`, read it now.
 - Chat in the language the project prescribes for chat (default: the user's language). Branch names, the brief and OpenSpec artifacts follow the project's artifact language (default: English).
 - **Planning only in this phase.** Never edit product code here. No commits and no pushes.
 - **Commits.** A phase commits only its own work, only on the user's command, and never another phase's work. Propose commits the artifacts; finish commits the implementation and the archive.
@@ -41,8 +41,7 @@ Each phase runs in its own session, so every session starts from a small, clean 
 
 Read `CLAUDE.md`, the conventions/workflow doc and the roadmap it links. Determine:
 
-- **Base branch**: where work is integrated (e.g. `develop`); if none is named, the repository's default branch.
-- **Branch prefix** for features (e.g. `feature/`; default `feature/`).
+- **Base branch** is `develop` and the **branch prefix** is `feat/`, both from `git-flow.md` (a fix or a chore is not a feature: see below).
 - **Roadmap**: the file and the table of planned changes, with their names, numbers, scope, order and status. A roadmap written by `/dpr-roadmap` has an overview table and a card per phase (`### <N>. <name>`): read the overview now, and at step 4 only the card of the matched change.
 - **Other flows** the project defines (bug fixes, UI improvement sets, chores) that are not features.
 - Whether the project uses **OpenSpec** (`openspec/` exists). If it does not, run steps 1–6 and end with the brief instead of the handoff.
@@ -58,15 +57,11 @@ Then read the user's profile at `~/.claude/dpr/profile.md`, if it exists: the us
 - **Not on the roadmap.** Derive a short kebab-case name in the project's style (look at existing change names: usually a noun phrase of 2–4 words, such as `backtest-runs`). Ask with `AskUserQuestion`: your name first, marked as recommended, plus one alternative. The user may type their own name instead; use it as given (normalised to kebab-case). Do not add the change to the roadmap.
 - **Not a feature.** If the input describes a bug, a UI improvement set, a chore or anything else the project handles by its own flow, say which flow applies and why, and offer to switch to it. Continue here only if the user insists.
 
-Check the name before using it: kebab-case; no `openspec/changes/<name>` (archived ones included: `openspec/changes/archive/*-<name>`); no local or remote branch `<prefix><name>`. On a clash, say what exists and ask (continue that change or branch, or pick another name).
+Check the name before using it: kebab-case; no `openspec/changes/<name>` (archived ones included: `openspec/changes/archive/*-<name>`); no local or remote branch `feat/<name>`. On a clash, say what exists and ask (continue that change or branch, or pick another name).
 
 ## 3. Create the branch from a fresh base
 
-1. `git status --porcelain`. If the working tree is not clean, stop: show what is changed and ask what to do (the user commits, stashes, or cancels). Never stash, reset or discard on your own.
-2. `git fetch origin --prune`.
-3. `git switch <base>` then `git pull --ff-only`. If the fast-forward fails (local base diverged), stop and ask.
-4. `git switch -c <prefix><name>`.
-5. Report in one line: the branch, the base and its short commit hash. Do not push.
+Follow `git-flow.md` → Starting work (base `develop`, branch `feat/<name>`), then report in one line: the branch, the base and its short commit hash. Do not push.
 
 ## 4. Research before asking
 

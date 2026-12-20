@@ -37,7 +37,7 @@ Works with the artifacts of the earlier skills, or alone. It never decides produ
 - **Roadmap mode**: `docs/roadmap.md` has a phase 0 card. The card is the contract: its scope, "Done when" and refs are settled and are not re-grilled; the grilling covers what the card leaves open (tool choices, details) and what the stack needs beyond it.
 - **Standalone mode**: no roadmap or no phase 0 card. Sources are `CLAUDE.md`, ADRs, discovery if present, the user's input and the grilling. The target is the standard bootstrap scope (`references/plan.md` → `## Scope`). Product questions are not grilled: one line "what is this and for whom" and the shape of the skeleton suffice; if the product is unclear, say so and suggest `/dpr-discovery`.
 - **Lite**: project size S (from discovery or the user). Only the base: git, tooling with one check command, a minimal skeleton and test, OpenSpec with config, a thin `CLAUDE.md`; CI, Docker Compose, hooks and the independent plan review only on request. One or two rounds of questions.
-- **Existing repository**: work by gaps. The inventory lists, per item, `present / add / conflict`; only the gaps and conflicts are planned. Work goes to a branch from the current one.
+- **Existing repository**: work by gaps. The inventory lists, per item, `present / add / conflict`; only the gaps and conflicts are planned. Work goes to `feat/bootstrap` from `develop` (`~/.claude/dpr/shared/git-flow.md`; no `develop`: offer to create it).
 
 ## Session commands
 
@@ -81,7 +81,7 @@ Read `references/plan.md` and build the plan file: the scope as task groups with
 
 - the plan in a compact table: group · what it produces · done when;
 - deviations from the roadmap's card 0 (extra, dropped, moved), each with the reason;
-- the git plan: branch `<prefix>bootstrap`, the commit series, the remote question;
+- the git plan: branch `feat/bootstrap`, the commit series, the remote question;
 - installs and other outward actions it will ask about;
 - the plan file's absolute path.
 
@@ -102,7 +102,7 @@ Merge the answer: fix what you agree with; keep your reasoning in the plan's Aud
 You are the conductor: keep your context small, let fresh subagents do the file work.
 
 1. **Installs.** For each missing tool, one card: the exact command, version, source, size if known, scope (project-local preferred over global). Install only on a yes; a "no" turns the dependent tasks into manual steps in the final report. Re-run the inventory's tool section afterwards.
-2. **Repository** (new): `git init -b <base branch>`, an empty root commit `chore: init repository`, then `git switch -c <prefix>bootstrap`. Existing repository: `git switch -c <prefix>bootstrap` from the current branch (if the tree is dirty, ask). Never touch the base branch afterwards. The branch prefix comes from `CLAUDE.md` → Conventions; with none, `feat/`, recorded into Conventions at the end.
+2. **Repository** (new): `git init -b main`, an empty root commit `chore: init repository`, `git branch develop`, then `git switch -c feat/bootstrap` from `develop`. Existing repository: follow `~/.claude/dpr/shared/git-flow.md` → Starting work (if the tree is dirty, ask). Never touch `main` or `develop` afterwards.
 3. **Task groups**, in the plan's order (`references/plan.md` → `## Scope`). Each group goes to a fresh `Agent` with `subagent_type: "general-purpose"`, `model: "sonnet"`, and a prompt containing: the group's tasks from the plan, the exact paths and versions, the project conventions that apply, and the rules "no commits, no pushes, no installs outside the plan, no secrets, report in at most 15 lines: files written, commands run with their result, anything that deviated". Tick the group's tasks in the plan file after checking its report against the tree (`git status --short`, one targeted look). A failed group: read its report, fix the cause or ask; never tick a task that did not pass.
 4. **Mechanical work by commands, not text**: `openspec init`, package-manager restores, formatters. Check `--help` of a tool before using flags you are not sure of.
 
@@ -118,7 +118,7 @@ You are the conductor: keep your context small, let fresh subagents do the file 
 
 After the user accepts the result. Read `references/templates.md` for the exact edits.
 
-- `CLAUDE.md`: Commands (filled), Stack with versions and ADR links, the spec-driven line, branch prefix and base branch if missing, the "next step" line: "Bootstrap done <date>; next step: `/dpr-feature`, <first undone phase or its absence>". In standalone mode with no `CLAUDE.md`: create it from the template.
+- `CLAUDE.md`: Commands (filled), Stack with versions and ADR links, the spec-driven line, the "next step" line: "Bootstrap done <date>; next step: `/dpr-feature`, <first undone phase or its absence>". In standalone mode with no `CLAUDE.md`: create it from the template.
 - ADRs: write the planned new ones (status Accepted), mark superseded ones, never reword an old decision.
 - Roadmap (roadmap mode): phase 0 → Done with the date in the overview; one line in `## Revisions` for deviations from the card. A deviation that touches later phases is named, and `/dpr-roadmap` in revision mode is suggested; you do not edit those phases.
 - `README.md`: what it is, quick start (the commands), where the docs are.
@@ -128,7 +128,7 @@ After the user accepts the result. Read `references/templates.md` for the exact 
 ## 9. Commits and remote
 
 1. **Commits.** Ask with `AskUserQuestion` for the go-ahead to commit the series from the plan (Conventional Commits, one logical concern each, e.g. `chore: repo basics and tooling`, `feat: walking skeleton`, `ci: checks workflow`, `chore: openspec setup`, `docs: adr, claude.md, readme`). Hooks run on commit; a hook failure is a finding to fix, never bypassed.
-2. **Remote.** Ask whether a remote repository already exists and its URL. Exists: add it as `origin`. Not: ask whether to create it with `gh` (owner, name, visibility, private recommended; check `gh auth status` first; if not signed in, give the user the commands and do not sign in for them). Push the base branch and `<prefix>bootstrap` only on a separate yes; offer a pull request into the base branch. The user merges it. Do not watch CI yourself; the app's PR tools do.
+2. **Remote.** Ask whether a remote repository already exists and its URL. Exists: add it as `origin`. Not: ask whether to create it with `gh` (owner, name, visibility, private recommended; check `gh auth status` first; if not signed in, give the user the commands and do not sign in for them). Push `main`, `develop` and `feat/bootstrap` only on a separate yes; offer a pull request into `develop`. The user merges it. Do not watch CI yourself; the app's PR tools do.
 3. No remote wanted: the CI workflow is written but unverified; say so in the report.
 
 ## 10. Wrap up
