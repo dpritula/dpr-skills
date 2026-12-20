@@ -1,0 +1,28 @@
+# dpr profile
+
+The user's standing preferences, read by the dpr skills (`/dpr-discovery`, `/dpr-feature`, ...). They decide the recommended option when they fit the project; the alternatives always stay. A project's own `CLAUDE.md`, docs and ADRs win over this file. Keep it short: stable preferences only, no project facts.
+
+## Team and process
+- Team: solo (sometimes a small team) plus AI agents.
+- Spec-driven development with OpenSpec and tests, always; small changes, one capability per change.
+- Tests ship with every change: unit tests for the domain core, integration tests against real services in containers, golden or conformance tests where outputs must stay stable; every spec scenario has a test.
+- One phase per session; strong models for grilling and review, cheaper ones for implementation.
+- Commits and pushes only on the user's command; Conventional Commits.
+- Token economy is a priority, and the larger the project, the higher it ranks.
+
+## Languages
+- Chat: Russian.
+- Artifacts (code, comments, specs, docs, commits): English.
+
+## Architecture and design
+- Simple, but not primitive: flexible enough to grow without the architecture becoming the problem.
+- Default shape: modular monolith, modules by domain area, layers inside (domain / application / infrastructure), ports and adapters at the external boundaries, DI.
+- OOP in the core (Fowler, GoF), SOLID, patterns only with a reason; stack idioms at the edges (UI, scripts, infrastructure).
+- Deferred complexity gets an evolution trigger and a cheap step now.
+
+## Stack
+- No fixed preferences yet. Discovery adds them when they turn out to be stable.
+
+## Estimates
+- Own project: rough timeline and the cost of infrastructure and services.
+- Client project: timeline and the cost of infrastructure and paid vendors. Never the cost of labour.
