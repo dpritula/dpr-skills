@@ -1,20 +1,36 @@
 #!/usr/bin/env python3
-"""Token and cost audit of one dpr-feature change.
+"""Token and cost audit of one change made with a dpr skill (a feature or a fix).
 
 Reads the local Claude Code transcripts of the project, finds the sessions of the
-change (titles "Propose: <name>", "Apply: <name>", "Finish: <name>", any title that
-contains <name>, and the grill session the propose session was launched from) and
-prints a Markdown table: phase, model, calls, API-equivalent USD, share; then the
-signals for the insights block: context size and cache rebuilds per part, the largest
-tool results and repeated reads.
+change (titles "<Phase>: <name>", any title that contains <name>, and the first
+session the later ones were launched from) and prints a Markdown table: phase, model,
+calls, API-equivalent USD, share; then the signals for the insights block: context
+size and cache rebuilds per part, the largest tool results and repeated reads.
 
-Usage: python token_audit.py <change-name> [--project <repo root>] [--base <git ref>]
-       [--sessions <id> <id> ...]
+Usage: python token_audit.py <change-name> [--flow feature|fix] [--project <root>]
+       [--base <git ref>] [--current] [--sessions <id> <id> ...]
+       [--log --size S|M|L]
+
+--current adds the session the script runs in, whatever its title (a change done in
+one session has no "<Phase>: <name>" title). --log records the result as one line of
+~/.claude/dpr/token-log.jsonl; a re-run for the same change replaces its line.
 
 Prices are list prices per million tokens (input, 5m cache write, 1h cache write,
 cache read, output); they match the totalCostUSD Claude Code records itself.
 """
-import argparse, collections, glob, json, os, re, subprocess, sys
+import argparse, collections, datetime, glob, json, os, re, subprocess, sys
+
+# The phases of each flow, in order. The first one has no title of its own: it is the
+# session the user started. 'detail' phases show their subagents split by kind.
+FLOWS = {
+    'feature': {'phases': ['Grill', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+    'fix': {'phases': ['Diagnose', 'Propose', 'Fix', 'Finish'], 'detail': {'Fix'}},
+}
+SINGLE = 'Single session'  # the whole change ran in one session
+LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')
+CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
+        r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
+TESTS = r'\.test\.|\.spec\.|_test\.|(^|/)test_|Tests?\.\w+$|(^|/)(e2e|tests?|__tests__)/'
 
 PRICES = {
     'opus': (4, 5, 8, 0.2, 20),
@@ -31,7 +47,7 @@ def price(model):
 
 
 def transcript_dir(project):
-    key = re.sub(r'[:\\/]', '-', os.path.abspath(project))
+    key = re.sub(r'[^A-Za-z0-9]', '-', os.path.abspath(project))
     return os.path.join(os.path.expanduser('~/.claude/projects'), key)
 
 
@@ -68,21 +84,20 @@ def norm(text):
     return re.sub(r'[-_\s]+', ' ', text.lower())
 
 
-def find_sessions(meta, name):
+def find_sessions(meta, name, phases):
     low = norm(name)  # "report-indicator-overlays" also matches the title "Report indicator overlays"
     picked = {sid for sid, (t, _, _) in meta.items() if low in norm(t)}
     for sid, (t, parents, _) in meta.items():
-        if t.lower().startswith('propose:') and low in norm(t):
-            picked.update(p for p in parents if p in meta)  # the grill session
+        if phase_of(t, phases) != phases[0] and low in norm(t):
+            picked.update(p for p in parents if p in meta)  # the first session
     return picked
 
 
-def phase_of(title, name):
-    t = title.lower()
-    for p in ('propose', 'apply', 'finish'):
-        if t.startswith(p + ':'):
-            return p.capitalize()
-    return 'Grill'
+def phase_of(title, phases):
+    for p in phases[1:]:
+        if title.lower().startswith(p.lower() + ':'):
+            return p
+    return phases[0]
 
 
 def sub_kind(meta_path):
@@ -96,6 +111,8 @@ def sub_kind(meta_path):
     d = (m.get('description') or '').lower()
     if re.match(r'group \d', d):
         return 'groups'
+    if d.startswith('implement'):
+        return 'implementation'
     if 'review' in d and not d.startswith('fix'):
         return 'review'
     if m.get('agentType') == 'Explore':
@@ -211,7 +228,7 @@ def print_signals(parts, sig):
             print(f'- {n}x  {arg}  ({label})')
 
 
-def ts_lines(project, base):
+def code_lines(project, base):
     try:
         res = subprocess.run(['git', '-C', project, 'diff', '--numstat', base],
                              capture_output=True, text=True, check=True).stdout
@@ -228,19 +245,45 @@ def ts_lines(project, base):
         except OSError:
             pass
     for added, _, f in rows:
-        if not re.search(r'\.(ts|tsx|css|sql)$', f) or re.search(r'fixture|golden|snap', f) or added == '-':
+        if not re.search(CODE, f) or re.search(r'fixture|golden|snap', f) or added == '-':
             continue
         code += int(added)
-        if re.search(r'\.test\.|\.spec\.|/e2e/', f):
+        if re.search(TESTS, f):
             tests += int(added)
     return code, tests
+
+
+def write_log(entry):
+    """One JSON line per change; the line of an earlier run for the same change is replaced."""
+    key = lambda e: (e.get('project'), e.get('flow'), e.get('name'))
+    kept = []
+    if os.path.exists(LOG):
+        with open(LOG, encoding='utf-8') as f:
+            for line in f:
+                try:
+                    if key(json.loads(line)) == key(entry):
+                        continue
+                except (ValueError, AttributeError):
+                    pass  # not ours to drop
+                if line.strip():
+                    kept.append(line.rstrip('\n'))
+    kept.append(json.dumps(entry, ensure_ascii=False))
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    tmp = LOG + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(kept) + '\n')
+    os.replace(tmp, LOG)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('name')
     ap.add_argument('--project', default='.')
-    ap.add_argument('--base', help='git ref to count changed TypeScript lines against, e.g. origin/develop')
+    ap.add_argument('--base', help='git ref to count changed code lines against, e.g. develop')
+    ap.add_argument('--flow', choices=sorted(FLOWS), default='feature')
+    ap.add_argument('--current', action='store_true', help='include the session this runs in')
+    ap.add_argument('--log', action='store_true', help='record the result in ' + LOG)
+    ap.add_argument('--size', choices=['S', 'M', 'L'], help='size of the change, for the log')
     ap.add_argument('--sessions', nargs='*', help='session ids (prefixes) instead of the title search')
     a = ap.parse_args()
     try:
@@ -248,31 +291,41 @@ def main():
     except AttributeError:
         pass
 
+    flow = FLOWS[a.flow]
+    phases = flow['phases']
     base = transcript_dir(a.project)
     meta = session_meta(base)
     if a.sessions:
         sids = {s for s in meta if any(s.startswith(x) for x in a.sessions)}
     else:
-        sids = find_sessions(meta, a.name)
+        sids = find_sessions(meta, a.name, phases)
+    if a.current:
+        cur = os.environ.get('CLAUDE_CODE_SESSION_ID')
+        if cur in meta:
+            sids.add(cur)
+        else:
+            print(f'Current session not found in {base}: the table may be incomplete.\n')
     if not sids:
         print(f'No sessions found for "{a.name}" in {base}')
         return 1
 
-    order = ['Grill', 'Propose', 'Apply', 'Finish']
+    single = len(sids) == 1 and phase_of(meta[min(sids)][0], phases) == phases[0]
+    order = [SINGLE] if single else phases
+    detail = {SINGLE} if single else flow['detail']
     rows = collections.defaultdict(lambda: collections.defaultdict(lambda: [0, 0.0]))
     seen = set()
     parts = collections.defaultdict(Part)
     sig = {'results': [], 'results_seen': set(), 'rereads': []}
     for sid in sorted(sids, key=lambda s: meta[s][2]):
-        ph = phase_of(meta[sid][0], a.name)
-        label = f'{ph}: conductor' if ph == 'Apply' else ph
+        ph = SINGLE if single else phase_of(meta[sid][0], phases)
+        label = f'{ph}: conductor' if ph == 'Apply' else f'{ph}: main' if ph in detail else ph
         part = parts[(order.index(ph), label)]
         for fam, (n, usd) in costs(os.path.join(base, sid + '.jsonl'), seen, part, sig, label, a.project).items():
             rows[(order.index(ph), label)][fam][0] += n
             rows[(order.index(ph), label)][fam][1] += usd
         for sf in sorted(glob.glob(os.path.join(base, sid, 'subagents', '*.jsonl'))):
             kind = sub_kind(sf[:-6] + '.meta.json')
-            label = f'{ph}: {kind}' if ph == 'Apply' else f'{ph}: subagents'
+            label = f'{ph}: {kind}' if ph in detail else f'{ph}: subagents'
             part = parts[(order.index(ph), label)]
             for fam, (n, usd) in costs(sf, seen, part, sig, label, a.project).items():
                 rows[(order.index(ph), label)][fam][0] += n
@@ -285,17 +338,28 @@ def main():
     for (_, label), fams in sorted(rows.items()):
         for fam, (n, usd) in sorted(fams.items(), key=lambda x: -x[1][1]):
             by_model[fam] += usd
-            print(f'| {label} | {fam} | {n} | {usd:.2f} | {usd / total * 100:.0f}% |')
+            print(f'| {label} | {fam} | {n} | {usd:.2f} | {usd / (total or 1) * 100:.0f}% |')
     print(f'| **Total** | | | **{total:.2f}** | |\n')
-    print('By model: ' + ', '.join(f'{k} ${v:.2f} ({v / total * 100:.0f}%)' for k, v in by_model.most_common()))
-    if a.base:
-        lines = ts_lines(a.project, a.base)
-        if lines and lines[0]:
-            print(f'Changed TypeScript lines vs {a.base}: {lines[0]} ({lines[1]} in tests); '
-                  f'${total / lines[0] * 1000:.2f} per 1K lines')
+    print('By model: ' + ', '.join(f'{k} ${v:.2f} ({v / (total or 1) * 100:.0f}%)' for k, v in by_model.most_common()))
+    lines = code_lines(a.project, a.base) if a.base else None
+    if lines and lines[0]:
+        # A fix is judged by its total: a two-line fix makes the cost per line meaningless.
+        per = f'; ${total / lines[0] * 1000:.2f} per 1K lines' if a.flow == 'feature' else ''
+        print(f'Changed code lines vs {a.base}: {lines[0]} ({lines[1]} in tests){per}')
     print('Sessions: ' + ', '.join(f'{meta[s][0] or s[:8]} ({s[:8]})' for s in sorted(sids, key=lambda s: meta[s][2])))
     print('\nUSD are API-equivalent list prices, a proxy for the subscription limit.')
     print_signals(parts, sig)
+    if a.log:
+        write_log({
+            'date': datetime.date.today().isoformat(), 'project': os.path.basename(os.path.abspath(a.project)),
+            'flow': a.flow, 'name': a.name, 'size': a.size, 'usd': round(total, 2),
+            'by_model': {k: round(v, 2) for k, v in by_model.most_common()},
+            'by_part': {label: {'usd': round(p.usd, 2), 'calls': p.calls, 'avg_context': round(p.ctx / p.calls),
+                                'peak_context': p.peak, 'rebuilds': p.rebuilds}
+                        for (_, label), p in sorted(parts.items()) if p.calls},
+            'code_lines': lines[0] if lines else None, 'test_lines': lines[1] if lines else None,
+            'sessions': len(sids)})
+        print(f'\nRecorded in {LOG}')
     return 0
 
 

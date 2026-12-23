@@ -2,7 +2,7 @@
 
 Claude Code skills that carry a software project from the first raw idea to delivered features, for a solo developer or a small team working with AI agents.
 
-Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`, `/dpr-bootstrap`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
+Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`, `/dpr-bootstrap`, `/dpr-fix`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
 ## Intent
 
@@ -23,7 +23,7 @@ Principles:
 ## The project flow (`skills/project-flow/`)
 
 ```
-/dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-bugfix  →  handover
+/dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix  →  handover
  what to build   idea → requirements    plan          repo and tools       one change at a time
 ```
 
@@ -34,7 +34,7 @@ Principles:
 | `/dpr-roadmap` | new, untried | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
 | `/dpr-bootstrap` | new, untried | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
-| `/dpr-bugfix` | planned | The same for bug fixes. |
+| `/dpr-fix` | new, untried | One bug from a raw report to pull request, with a proven cause and a regression test. |
 | handover | planned | Handing the project over. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
@@ -99,12 +99,33 @@ One feature, from grilling to pull request, one phase per session:
 | 4. Finish | Sonnet | the change archived, commit, push and pull request on the user's command, then a token and cost audit with insights on what was efficient and what was overhead |
 
 - **Sizes:** S takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
-- **Measured:** a script reports the cost of each change by phase and model.
+- **Measured:** a script reports the cost of each change by phase and model and records it in a local log.
+
+### `/dpr-fix`
+
+One bug, from a raw report to a pull request. Ceremony follows the size of the fix and the state of the spec:
+
+| Case | Sessions |
+|---|---|
+| S: clear cause, local change | one session for everything |
+| M, the spec is already right | diagnose → fix and finish |
+| M, the spec is wrong or silent (OpenSpec) | diagnose → propose → fix → finish |
+| L: the cause is the design | a stopgap here if a safe one exists; the redesign goes to `/dpr-feature` with the diagnosis |
+
+- **Input:** a description, steps, screenshots, video or an issue link, in any order and detail. Gaps are closed by a grilling with likely answers as options; a complete report gets no questions.
+- **Diagnosis before any edit:** reproduction on a fresh `develop` by the cheapest means (a failing test, a script, the built-in browser), then a root cause proven by evidence. A bug that cannot be reproduced goes to the user with the hypotheses and their evidence.
+- **Decided with the user:** the fix variant when several are equally good, OpenSpec or not, and the go-ahead.
+- **The model follows the difficulty of the fix,** not the area: Haiku or Sonnet when the cause is clear, Opus where the fix itself is hard. Sensitive areas get a stronger review.
+- **Fix:** regression test first, the smallest change at the cause, the same mistake fixed where it repeats, a fresh reviewer, the user's check.
+- **Finish:** specs, docs, ADRs and the roadmap updated only where the fix made them untrue; commit, push and pull request on the user's command; the token audit.
+- **Without git:** works in place with a backup of every changed file, if the user agrees.
 
 ## Shared rules (`shared/`)
 
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
-- `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's.
+- `handoff.md`: how a phase starts the next one in a new session, and the current model ids.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature or a fix by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
+- `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile
 
@@ -115,7 +136,7 @@ One feature, from grilling to pull request, one phase per session:
 ```
 skills/<group>/<name>/  one folder per skill (SKILL.md plus its references, phases, scripts), grouped:
   project-flow/         the project flow above
-shared/                 rules shared by several skills
+shared/                 rules and scripts shared by several skills
 profile.example.md      an example of the user's preferences file
 install.ps1             links everything into ~/.claude
 ```
@@ -138,8 +159,9 @@ Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 ## Requirements
 
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
-- The OpenSpec CLI for `/dpr-feature`.
-- Python 3 for `skills/project-flow/dpr-feature/scripts/token_audit.py`.
+- The OpenSpec CLI for `/dpr-feature`, and for `/dpr-fix` when a fix changes a spec.
+- Python 3 for `shared/scripts/token_audit.py`.
+- Optional: `ffmpeg`, so `/dpr-fix` can read a video of a bug.
 
 ## License
 
