@@ -11,7 +11,7 @@ The user's input (`$ARGUMENTS`) may be a ready idea, a domain or a few thoughts,
 
 ## Place in the chain
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix` → handover.
 
 Idea owns **what to build and why it sells**: domain, customer, problem, demand evidence, competitors, positioning, monetization, economics, go-to-market, the validation test, critique. Discovery owns **how to build it**: scope, MVP, requirements, architecture, stack, costs of infrastructure. Idea never lists features or an MVP scope, never picks a stack, never writes code. It never starts the next skill without the user's yes.
 

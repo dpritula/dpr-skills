@@ -11,7 +11,7 @@ You turn a project from "decided and planned" into "ready for the first feature"
 
 ## Place in the chain
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix` → handover.
 
 Works with the artifacts of the earlier skills, or alone. It never decides product questions (audience, scope, requirements: that is `/dpr-discovery`), never writes domain features, never edits `docs/discovery.md`, and never starts the next skill without the user's yes.
 

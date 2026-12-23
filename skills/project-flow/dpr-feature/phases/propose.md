@@ -58,4 +58,4 @@ When the user approves, ask with `AskUserQuestion`: commit the artifacts and sta
 
 ## 7. Hand off to apply
 
-Follow "Handoff to the next phase" in `SKILL.md`. Next phase: `apply`. `model`: the current Sonnet id (`claude-sonnet-5-5`; if the app refuses it, the Sonnet id from its model list). `effort`: `"high"`, or inherited if yours is lower. `permission_mode`: `"acceptEdits"`. Prompt inputs: none beyond the name and branch.
+Follow "Handoff to the next phase" in `SKILL.md`. Next phase: `apply`. `model`: Sonnet (the id is in `handoff.md`). `effort`: `"high"`, or inherited if yours is lower. `permission_mode`: `"acceptEdits"`. Prompt inputs: none beyond the name and branch.

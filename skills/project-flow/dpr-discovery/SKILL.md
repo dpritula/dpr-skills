@@ -11,7 +11,7 @@ The user's input (`$ARGUMENTS`) is usually raw: an idea, scattered thoughts, wis
 
 ## Place in the chain
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix` → handover.
 
 Discovery is autonomous: it works from the user's input alone, and uses an idea brief only when `/dpr-idea` has left `docs/idea.md` in the project folder (step 0).
 

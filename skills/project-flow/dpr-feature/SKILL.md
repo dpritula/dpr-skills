@@ -43,7 +43,7 @@ Read `CLAUDE.md`, the conventions/workflow doc and the roadmap it links. Determi
 
 - **Base branch** is `develop` and the **branch prefix** is `feat/`, both from `git-flow.md` (a fix or a chore is not a feature: see below).
 - **Roadmap**: the file and the table of planned changes, with their names, numbers, scope, order and status. A roadmap written by `/dpr-roadmap` has an overview table and a card per phase (`### <N>. <name>`): read the overview now, and at step 4 only the card of the matched change.
-- **Other flows** the project defines (bug fixes, UI improvement sets, chores) that are not features.
+- **Other flows** that are not features: bug fixes go to `/dpr-fix`; UI improvement sets and chores to whatever the project defines.
 - Whether the project uses **OpenSpec** (`openspec/` exists). If it does not, run steps 1–6 and end with the brief instead of the handoff.
 
 Then read the user's profile at `~/.claude/dpr/profile.md`, if it exists: the user's standing preferences (stacks, architecture and design approach, tools, languages, process). It only shapes your recommended options in the grilling; the alternatives stay. The project's `CLAUDE.md`, docs and ADRs win over the profile; where you recommend against the profile, say why in one line. No profile: go on without it. Read the shared card rules at `~/.claude/dpr/shared/grilling.md` too.
@@ -55,7 +55,7 @@ Then read the user's profile at `~/.claude/dpr/profile.md`, if it exists: the us
   - A fuzzy match or "the next one" (the first change that is not done, in the roadmap's stated order): name the change you matched with its scope in one line and confirm it with `AskUserQuestion`.
   - A change already marked done or in progress: say so and ask how to proceed.
 - **Not on the roadmap.** Derive a short kebab-case name in the project's style (look at existing change names: usually a noun phrase of 2–4 words, such as `backtest-runs`). Ask with `AskUserQuestion`: your name first, marked as recommended, plus one alternative. The user may type their own name instead; use it as given (normalised to kebab-case). Do not add the change to the roadmap.
-- **Not a feature.** If the input describes a bug, a UI improvement set, a chore or anything else the project handles by its own flow, say which flow applies and why, and offer to switch to it. Continue here only if the user insists.
+- **Not a feature.** If the input describes a bug (the system departs from what was specified or clearly intended), offer `/dpr-fix`, which the user starts; for a UI improvement set, a chore or anything else the project handles by its own flow, say which flow applies and why, and offer to switch to it. A diagnosis handed over by `/dpr-fix` (a bug whose cause needs a redesign) is a feature: read the brief it names and do not diagnose again. Continue here only if the user insists.
 
 Check the name before using it: kebab-case; no `openspec/changes/<name>` (archived ones included: `openspec/changes/archive/*-<name>`); no local or remote branch `feat/<name>`. On a clash, say what exists and ask (continue that change or branch, or pick another name).
 
@@ -165,31 +165,14 @@ Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row referenc
 2. **Self-check the brief.** Could someone who read only the brief and its Context paths write the proposal, every requirement with its scenarios, the design decisions and the tasks without guessing? List what they would still have to guess. Settle each point (ask, or record an assumption), then trim the brief: no repetition, no discussion, nothing the Context paths already say. Then check the pointers mechanically and fix every line the script prints:
 
    ```bash
-   ctx() { sed -n '/^## Context/,/^## /p' .git/dpr-feature/<name>.md | grep '^- '; }
-   ctx | grep -vE '^- `[^`]+` → `[^`]+`' | sed 's/^/malformed: /'
-   ctx | sed -nE 's/^- `([^`]+)` → `([^`]+)`.*/\1\t\2/p' \
-     | while IFS=$'\t' read -r p a; do
-         [ -e "$p" ] || { echo "missing: $p"; continue; }
-         grep -qF -- "$a" "$p" || echo "anchor not found: $p → $a"
-       done
+   bash ~/.claude/dpr/shared/scripts/check_context.sh .git/dpr-feature/<name>.md
    ```
 3. Ask with `AskUserQuestion`: "The grilling session is over. Shall we move on to the OpenSpec proposal?" (in the chat language), with two options: move on (recommended), or "I have more" (continue grilling). Do not move on without this confirmation.
 4. **M**: hand off to the propose phase (below). (An S change never gets here: it follows "S path".)
 
 ## Handoff to the next phase
 
-Every phase ends the same way. The phase file says which phase comes next, what to ask, and its model, effort and permission mode.
-
-1. Ask the user with `AskUserQuestion` whether to start the next phase in a new session (recommended), with the alternative the phase file gives, unless the phase's own last question already got that yes. Do not start it without a yes.
-2. If `mcp__ccd_session__start_session` is not loaded, load it with `ToolSearch` (`select:mcp__ccd_session__start_session`, alone in its message).
-3. Call `start_session`:
-   - `initiation`: `"user_asked"`; `context`: `"fresh"`; `use_worktree`: `false` (same folder and branch: phases run one after another, never at the same time);
-   - `title`: `<Phase>: <name>`; `name`: `<phase>-<name>`, cut to 24 characters;
-   - `model`, `effort`, `permission_mode`: as the phase file says. Omitted means inherited. A session cannot start another one above its own model or effort, so the flow only steps down: grill and propose run at the strongest level, apply and finish on Sonnet (subagents are not bound by this: apply starts Opus subagents where the work needs them);
-   - `prompt`: `Phase <phase> of the dpr-feature flow for change \`<name>\` on branch \`<branch>\`. Read \`<absolute path of this skill>/phases/<phase>.md\` and follow it.` plus the inputs the phase file names, nothing else;
-   - `background`: one paragraph: the project, the change and what the earlier phases left on disk (paths). Do not retell the brief or the artifacts.
-4. If the app refuses the start because this turn was not started by the user, call it again with `initiation: "own_initiative"` (a card) and tell the user in one line to click it.
-5. Tell the user in one line that the phase runs in its own session, with its link. Then stop: this session's work is done. If a note from that session arrives later, answer in one line and make no tool calls.
+Every phase ends the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. Grill and propose run at the strongest level; apply and finish on Sonnet.
 
 ## S path
 

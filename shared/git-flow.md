@@ -21,11 +21,26 @@ Shared by every dpr skill that touches git (installed at `~/.claude/dpr/shared/g
 
 ## Starting work
 
-1. `git status --porcelain` must be clean, else stop and ask (never stash, reset or discard on your own).
-2. `git fetch origin --prune`, `git switch develop`, `git pull --ff-only` (a failed fast-forward: stop and ask).
+1. `git status --porcelain` must be clean.
+2. `git fetch origin --prune`, `git switch develop`, `git pull --ff-only origin develop` (named explicitly: a local `develop` may have no upstream; no remote: skip the fetch and the pull). Check each command's exit code, do not pipe it away.
 3. `git switch -c <prefix><name>`. Do not push.
 
-No `develop` in an existing repository: stop and offer `git branch develop <default branch>`, pushed only on a separate yes. Without a yes, do not continue. A new repository gets both branches from the start (`git init -b main`, root commit, `git branch develop`).
+A new repository gets both branches from the start (`git init -b main`, root commit, `git branch develop`).
+
+Any step that fails: go to the next section.
+
+## When the branch cannot be created
+
+Stop before any edit, tell the user what is in the way in one line, and ask with `AskUserQuestion`. Never stash, reset, discard or work around it on your own.
+
+| Obstacle | Options, recommended first |
+|---|---|
+| Uncommitted changes | the user commits or stashes them, then you retry · stop |
+| `develop` cannot fast-forward, or the fetch fails | the user syncs it, then you retry · branch from the local `develop` as it is · stop |
+| No `develop` | `git branch develop <default branch>` (pushed only on a separate yes) · stop |
+| No git, work on an existing project | work in place with a backup (below) · `git init` with a root commit of the current state, then the normal flow · stop |
+
+**Work in place, no git.** Only for `/dpr-fix` on an existing project; a feature or a bootstrap needs a repository. Before the first edit of a file, copy it to the skill's work folder outside the project, under `backup/` with its relative path; list the files you create in `backup/CREATED.txt`. There is no branch, commit or pull request: the result is the changed files, a diff against the backup (`git diff --no-index` or `diff -u`, file by file) and the backup's path, all named in the final report. To undo: copy the backup over, delete what `CREATED.txt` lists. Delete the backup only when the user says so.
 
 ## Finishing
 
