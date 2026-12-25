@@ -14,17 +14,19 @@ The current branch must be `fix/<name>`. `git status --porcelain` may show only 
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the diagnosis; if the code contradicts the brief, stop and ask.
 - **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`). The specs and `grilling.md` only where a task points to them.
 
+**Gate:** the acceptance criteria are written down and come from the user (S: step 3 or 8 of the diagnosis; M: `## Expected behaviour` in the brief; with OpenSpec: the scenarios of the delta or main spec). Missing, or readable in two ways: no edits; settle them by `SKILL.md` → "Settle the expected behaviour" first, and correct the brief or the spec.
+
 ## 3. Test, then fix
 
 Who writes the code:
 
 - **This session**, by default.
-- **An implementation subagent**, when `Code:` in the brief (or the decision of step 7) names a stronger model than this session's: `Agent`, `subagent_type: "general-purpose"`, that model and effort, description `Implement <name>`. Its prompt: the brief's path (for S: the cause, the fix, the tests and the files, in a few lines), the rules below verbatim, the check command, "do not commit; report in at most 10 lines".
+- **An implementation subagent**, when `Code:` in the brief (or the decision of step 7) names a stronger model than this session's: `Agent`, `subagent_type: "general-purpose"`, that model and effort, description `Implement <name>`. Its prompt: the brief's path (for S: the acceptance criteria, the cause, the fix, the tests and the files, in a few lines), the rules below verbatim, the check command, "do not commit; report in at most 10 lines".
 - **One subagent per group**, when `tasks.md` has more than two groups: run them by `~/.claude/skills/dpr-feature/phases/apply.md` step 3.
 
 Rules for whoever writes it:
 
-1. **The regression test first.** Turn the reproduction into a test at the lowest level that shows the bug; its title names the behaviour, or the spec scenario it covers. See it fail for the reported reason before touching the code.
+1. **The regression test first.** Turn the reproduction into a test at the lowest level that shows the bug; its title names the behaviour, or the spec scenario it covers. It asserts the agreed expected behaviour, not merely that the symptom is gone. See it fail for the reported reason before touching the code.
 2. **Fix the cause,** in the place where the state first goes wrong, and everywhere the brief lists the same cause. The smallest change that is right: no refactoring, renaming or clean-up on the way.
 3. Follow the patterns of the surrounding code and the project's `CLAUDE.md`.
 4. Never weaken, skip or delete a test to get green. A test that asserts the wrong behaviour is changed only if the plan says so; otherwise stop and report it.
@@ -38,20 +40,20 @@ The fix does not work, or the test passes before the fix: the diagnosis is wrong
 ## 4. Check
 
 1. The touched module's tests, then the project's full quiet checks (with OpenSpec: `openspec validate <name> --strict` too). A failure that existed before the fix is named, not fixed.
-2. The original reproduction, the way the user described it. A bug seen in the UI is checked in the running app through the built-in browser, not by tests alone.
+2. The original reproduction, the way the user described it, and every acceptance criterion. A bug seen in the UI is checked in the running app through the built-in browser, not by tests alone.
 3. No leftovers: debug output, instrumentation, temporary files.
 
 ## 5. Review
 
 The reviewer by `references/routing.md` → Review. A subagent works in the foreground, with this prompt filled in:
 
-> Review the uncommitted fix of a bug (branch `<branch>`, repository root `<path>`; see it with `git diff` and `git status --short`, new files are untracked <without git: compare with the backup in `<path>`>). You did not write it. Do it yourself: no skills, no subagents, no edits. The bug: <problem in two lines>. The cause: <one line>. The plan: <brief path, change folder, or three lines>. Check: does the change remove the cause or only the symptom; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); project rules in `CLAUDE.md`; anything beyond the fix's scope. Read by `grep -n` and windows of at most ~150 lines. Report at most 10 findings, most severe first, each: `file:line`, the problem, a concrete failure scenario, the proposed fix. No findings is a valid answer.
+> Review the uncommitted fix of a bug (branch `<branch>`, repository root `<path>`; see it with `git diff` and `git status --short`, new files are untracked <without git: compare with the backup in `<path>`>). You did not write it. Do it yourself: no skills, no subagents, no edits. The bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <brief path, change folder, or three lines>. Check: does the change remove the cause or only the symptom; is every acceptance criterion met; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); project rules in `CLAUDE.md`; anything beyond the fix's scope. Read by `grep -n` and windows of at most ~150 lines. Report at most 10 findings, most severe first, each: `file:line`, the problem, a concrete failure scenario, the proposed fix. No findings is a valid answer.
 
 Fix the real findings and repeat step 4 for what they touch. A finding that changes the agreed behaviour or scope goes to the user as a card. Findings outside the scope go to the report.
 
 ## 6. The user checks the result
 
-Show: the cause in one line, the files changed, the regression test, the checks and their results, the review findings fixed and left, and how to see it fixed (the start command, the page, the original steps). Wait for the verdict. What they report is fixed here the same way, test first; a report that contradicts the plan also corrects the brief or the spec.
+Show: the cause in one line, the files changed, the regression test, each acceptance criterion with how it was checked, the checks and their results, the review findings fixed and left, and how to see it fixed (the start command, the page, the original steps). Wait for the verdict. What they report is fixed here the same way, test first; a report that contradicts the plan also corrects the brief or the spec.
 
 ## 7. Go on
 
