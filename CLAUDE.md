@@ -8,7 +8,7 @@ Claude Code skills for running a software project with AI agents: the project fl
 - Branches and pull requests follow [shared/git-flow.md](shared/git-flow.md): work in `feat/`, `fix/` or `chore/` branches cut from `develop`; every pull request goes into `develop`. Syncing `main` and `develop` is the user's job.
 
 ## Edits are live
-`install.ps1` links every skill into `~/.claude/skills/<name>` and `shared/` into `~/.claude/dpr/shared` (directory junctions). A saved edit changes the skill for every Claude Code session at once, including sessions running a flow in other projects. Keep a skill consistent after each edit; do not leave it half-changed.
+`install.ps1` links every skill into `~/.claude/skills/<name>`, `shared/` into `~/.claude/dpr/shared` and `agents/` into `~/.claude/agents/dpr` (directory junctions). A saved edit changes the skill for every Claude Code session at once, including sessions running a flow in other projects. Keep a skill consistent after each edit; do not leave it half-changed.
 
 ## Layout rules
 - One skill per folder: `skills/<group>/<name>/SKILL.md`, its own `references/`, `phases/`, `scripts/`. Skill names are unique across groups (the skills folder is flat); after adding or renaming a skill, re-run `.\install.ps1`.

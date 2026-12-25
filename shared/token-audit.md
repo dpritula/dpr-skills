@@ -7,37 +7,36 @@ Shared by `/dpr-feature` and `/dpr-fix` (installed at `~/.claude/dpr/shared/toke
 From the project root, with the arguments the skill's finish step gives:
 
 ```bash
-python ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix> --base develop --current --log --size <S|M|L>
+python ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md"
 ```
 
-- `--current` adds this session: a change done in one session has no `<Phase>: <name>` title to find it by.
-- `--log` records one line per change in `~/.claude/dpr/token-log.jsonl` (date, project, flow, size, cost by model and part, context sizes, changed lines). The file is local, never committed, and serves comparisons across changes and projects.
-- No git: leave out `--base`.
-
-It prints the cost table by phase part and model, the changed code lines, and the **signals**: context size, cache-write share and cache rebuilds per part, the heaviest tool results (same call summed over the change) and repeated reads.
+- `--current` adds this session: its title may lack the change's name if it could not be renamed.
+- `--log` records one line per change in `~/.claude/dpr/token-log.jsonl`: cost by model, part and subagent, writes, reads, output, rebuilds, changed lines, and the commit of the skills, so changes made before and after an edit of a skill can be compared. The file is local and never committed.
+- `--out` writes the pull request section. No pull request: leave it out. No git: leave out `--base`.
 
 ## 2. Write the insights
 
-From the signals and the table only; every point cites its number. No generic advice, nothing the numbers do not show. What to look for, together with the rows the skill's finish step adds:
+At most two points per side, each with its number from the output; an empty side is fine. Skip what holds for every change (the conductor is cheap, grill is dear). Read the numbers this way:
 
-| Signal | Effective | Overhead |
-|---|---|---|
-| Model per part | Sonnet on groups, fixes, finish; Opus only for grill, diagnosis, review, hard code | Opus on mechanical work (a group of moves and renames, fixes of typos) |
-| Avg / peak context | subagents well under the conductor's context | a part averaging over ~100K: whole files or docs loaded, a session that ran too long |
-| Cache writes, rebuilds | writes a small share of a part's cost | writes over ~40% of a part: many short subagents each paying a fresh cache; rebuilds > 0: the cache expired (long waits) or the context was rebuilt |
-| Heaviest results | big files read once, by range | the same call in several parts (each subagent re-reads a design or runs the same CLI: put it in the brief or the prompt); a file read whole many times (read by range, split the file) |
-| Repeated reads | none | the same file and offset read again in one context |
+- **Cache writes are the dear part**: a token written to the one-hour cache costs as much as about 40 reads of it. Judge a part by what entered its context, not by how long it ran.
+- **Rebuilds** list the wait before them: a user's pause over an hour (over 5 minutes in a subagent) writes the whole context again.
+- **`woken by notes`** is a finished session answering notes about the next phase: pure loss.
+- **Start ctx** is what a context holds before any work: tools, skills, `CLAUDE.md`.
 
-For each overhead point name its cost (USD or tokens from the output) and the fix with its place: a phase of the skill, the project's `CLAUDE.md` or docs, the subagent prompts. Two to four points per side; fewer when the numbers show fewer.
+| Signal | Overhead worth naming |
+|---|---|
+| Model per part | Opus on mechanical work; a weaker model that failed repeatedly |
+| Fixes against groups | fixes rivalling groups: the spec or the groups were weak |
+| Subagents table | one agent far above its neighbours in calls or peak context: a group too large, or a task that sent it searching |
+| Heaviest results | the same call in several parts, a big file read whole for a few lines |
+
+For each overhead point name its cost and the fix with its place: a phase of the skill, the project's `CLAUDE.md` or docs, a subagent prompt. A cause the output does not show is written as a guess.
 
 ## 3. Show and record
 
-Show the user, in the chat language:
+Show the user, in the chat language, the table with its totals and the insights:
 
 ```markdown
-### Token audit: <name>
-<the table, the By model and the changed lines lines from the script>
-
 ### Token insights
 **Effective**
 - <what worked, with its number>
@@ -45,4 +44,8 @@ Show the user, in the chat language:
 - <what was wasted, its cost, the fix and where it goes>
 ```
 
-If a pull request was opened, add the same block to its body under a `Token audit` heading, with the script's Signals section inside a collapsed `<details>` element for later analysis: write the new body to a file in the scratchpad and run `gh pr edit <number> --body-file <file>`.
+If a pull request was opened, write the insights in English to `<scratchpad>/insights.md` and append both files as they are; do not retype or shorten the script's section, later analysis reads it:
+
+```bash
+cd "<scratchpad>" && gh pr view <url> --json body -q .body > body.md && { cat body.md; echo; cat audit.md; echo; cat insights.md; } > new.md && gh pr edit <url> --body-file new.md
+```

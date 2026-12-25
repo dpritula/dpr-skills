@@ -21,7 +21,7 @@ The current branch must be `fix/<name>`. `git status --porcelain` may show only 
 Who writes the code:
 
 - **This session**, by default.
-- **An implementation subagent**, when `Code:` in the brief (or the decision of step 7) names a stronger model than this session's: `Agent`, `subagent_type: "general-purpose"`, that model and effort, description `Implement <name>`. Its prompt: the brief's path (for S: the acceptance criteria, the cause, the fix, the tests and the files, in a few lines), the rules below verbatim, the check command, "do not commit; report in at most 10 lines".
+- **An implementation subagent**, when `Code:` in the brief (or the decision of step 7) names a stronger model than this session's: `Agent`, `subagent_type: "dpr-worker"` (`general-purpose` when the work needs the web, a browser or a connector, or when the type is missing, for the review too), that model and effort, description `Implement <name>`. Its prompt: the brief's path (for S: the acceptance criteria, the cause, the fix, the tests and the files, in a few lines), the rules below verbatim, the check command, "do not commit; report in at most 10 lines".
 - **One subagent per group**, when `tasks.md` has more than two groups: run them by `~/.claude/skills/dpr-feature/phases/apply.md` step 3.
 
 Rules for whoever writes it:
@@ -45,7 +45,7 @@ The fix does not work, or the test passes before the fix: the diagnosis is wrong
 
 ## 5. Review
 
-The reviewer by `references/routing.md` → Review. A subagent works in the foreground, with this prompt filled in:
+The reviewer by `references/routing.md` → Review. A subagent is a `dpr-worker` in the foreground, description `Review: <name>`, with this prompt filled in:
 
 > Review the uncommitted fix of a bug (branch `<branch>`, repository root `<path>`; see it with `git diff` and `git status --short`, new files are untracked <without git: compare with the backup in `<path>`>). You did not write it. Do it yourself: no skills, no subagents, no edits. The bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <brief path, change folder, or three lines>. Check: does the change remove the cause or only the symptom; is every acceptance criterion met; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); project rules in `CLAUDE.md`; anything beyond the fix's scope. Read by `grep -n` and windows of at most ~150 lines. Report at most 10 findings, most severe first, each: `file:line`, the problem, a concrete failure scenario, the proposed fix. No findings is a valid answer.
 
@@ -57,5 +57,4 @@ Show: the cause in one line, the files changed, the regression test, each accept
 
 ## 7. Go on
 
-- **M with OpenSpec:** hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`. Next phase: `finish`. Model: Sonnet, or inherited if yours is lower; effort and permission mode: inherited. Prompt inputs: "with OpenSpec".
-- **Everything else:** continue with `phases/finish.md` in this session.
+The user's approval is the go-ahead: continue with `phases/finish.md` in this session. The commit still waits for its own yes.

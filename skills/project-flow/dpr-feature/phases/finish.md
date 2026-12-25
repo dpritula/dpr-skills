@@ -1,6 +1,6 @@
 # Phase 4: Finish
 
-Input: the change name and the branch. The ground rules of `SKILL.md` (next to this folder) apply.
+Runs in the session that did the work: the apply session, or the single session of an S change. The ground rules of `SKILL.md` (next to this folder) apply.
 
 The implementation is reviewed and the user is satisfied with it. This phase archives the change, then commits, pushes and opens the pull request on the user's command.
 
@@ -28,10 +28,6 @@ Show in a few lines what goes into the commit (`git status --short`, grouped). A
 
 ## 4. Token audit and insights
 
-The last step, whatever the answer in step 3 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with `--flow feature` and the size from the brief (`openspec/changes/archive/*-<name>/grilling.md`, its second line; an S change has no brief: `S`). One more row for its insights table:
-
-| Signal | Effective | Overhead |
-|---|---|---|
-| Cost split | review and fixes small next to groups | fixes rivalling groups (the review found much: the spec or the groups were weak); grill or propose heavy for the change's size |
+The last step, whatever the answer in step 3 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with `--flow feature` and the size from the brief (`openspec/changes/archive/*-<name>/grilling.md`, its second line; an S change has no brief: `S`). One more thing to look for: grill or propose heavy for the size of the change.
 
 Report in one line what was done, with the PR link. The flow is over.
