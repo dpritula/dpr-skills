@@ -32,7 +32,7 @@ Allowed: sizes whose effort fits hours per week × weeks to the wanted launch, w
 
 ## Priorities
 
-Show the default weights from `scorecard.md` and ask one card: which matters most now (fast first money / the size of the upside / the founder's interest and fit / low risk). Move 5–10 points between criteria accordingly; record the final weights in the draft.
+Show the default weights from `scorecard.md` and ask one card: which matters most now (fast first money / the size of the upside / the founder's interest and fit / low risk). Move 5–10 points between criteria accordingly, keeping demand within the limit `scorecard.md` sets; record the final weights in the draft.
 
 ## Domain
 

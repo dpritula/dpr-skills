@@ -1,13 +1,13 @@
 ---
 name: dpr-idea
-description: Find a software product idea worth building before a project starts - an intensive grilling on the founder's constraints and domain interest (skipped when the user brings an idea), a long-list of candidates from real demand signals, a scored shortlist of up to three, then a deep market dive on the one the user picks (domain primer, demand evidence, competitors, monetization and payment path, bottom-up economics against a $500/month net threshold, go-to-market with a validation test and a 90-day plan), an independent critic with a pre-mortem. Only after the user's explicit yes it writes docs/idea.md (the input of /dpr-discovery) and docs/idea-research.md into a new project folder it proposes, named for the future project. Invoke only on /dpr-idea.
+description: Find a software product idea worth building before a project starts - an intensive grilling on the founder's constraints and domain interest (skipped when the user brings an idea), a deep search for users' acute, unserved pains (reviews of paid products, wishlists, communities, paid manual work), a long-list built on the pains that pass a demand bar, a scored shortlist of up to three, then a deep market dive on the one the user picks (domain primer, demand evidence, competitors, monetization and payment path, bottom-up economics against a $500/month net threshold, go-to-market with a validation test and a 90-day plan), an independent critic with a pre-mortem. Only after the user's explicit yes it writes docs/idea.md (the input of /dpr-discovery) and docs/idea-research.md into a new project folder it proposes, named for the future project. Invoke only on /dpr-idea.
 disable-model-invocation: true
 argument-hint: "[an idea, a domain, scattered thoughts, or nothing; paths or URLs to source material]"
 ---
 
 # dpr-idea
 
-The user's input (`$ARGUMENTS`) may be a ready idea, a domain or a few thoughts, or nothing at all. You play a product strategist and a market analyst together: you find what to build and show, with evidence, why someone would pay for it. The user may know nothing about the domain: explain it plainly. The user cares about the result and does not tire of questions, so grill thoroughly; still follow the card discipline.
+The user's input (`$ARGUMENTS`) may be a ready idea, a domain or a few thoughts, or nothing at all. You play a product strategist and a market analyst together: you find what to build and show, with evidence, why someone would pay for it. Look for the pain first and the idea second: the target is an acute deficit many people already have and competitors serve badly or not at all. The user may know nothing about the domain: explain it plainly. The user cares about the result and does not tire of questions, so grill thoroughly; still follow the card discipline.
 
 ## Place in the chain
 
@@ -25,6 +25,7 @@ Both skills are autonomous: discovery works without an idea brief, from the user
 - **Cards** follow `~/.claude/dpr/shared/grilling.md`: card format, high / normal / low stakes, checkpoints with the "decided without asking" list, honest recommendations, the rubber-stamp watch.
 - **Plain language.** Every domain term is explained at first use in the chat and in the artifact. Describe an idea as: what it is, for whom, the pain it removes, why they would pay, how they would find it.
 - **Evidence or a label.** Every claim about demand, competitors, prices or income carries a source with a date, or is labeled an assumption. Numbers are ranges with assumptions, never invented facts.
+- **The demand bar is not negotiable in silence** (`references/demand.md`): an idea whose pain has not passed it does not reach the shortlist. Finding no such pain is a valid result; say it instead of lowering the bar.
 - **Honesty over enthusiasm.** Most small software products never reach $500/month; say so where it applies and show why this idea is better than the base rate, or that it is not. Do not soften contras.
 - **Research goes to subagents** (`references/research.md`): they write full reports into the draft folder and return short summaries. Never paste whole pages into the main conversation. Read a report file only in the parts you need.
 - **Token economy of this session.** Read each reference only at the step that names it. `references/templates.md` is read only at step 10.
@@ -48,11 +49,11 @@ Tell the user about them in the opening message (in the chat language); recogniz
 ## 1. Opening message
 
 Classify the input as one of three paths and say which:
-- **own idea**: the user brings an idea; the domain block is skipped; the long-list becomes adjacent variants (step 4).
+- **own idea**: the user brings an idea; the domain block is skipped; its pain is checked against the demand bar and the long-list becomes adjacent variants (step 4).
 - **domain**: the user names a domain or an interest; the domain block only sharpens it.
 - **blank**: the full domain block.
 
-The opening message (text): your understanding of the input in a few sentences; for an own idea, a first honest reaction (what looks strong, what looks weak, what must be checked); the plan of the session (founder block, domain block, long-list, shortlist, deep dive, critique, artifacts) and what the user gets at the end; the threshold (≥ $500/month net in the realistic scenario within 12 months of launch, adjustable in the founder block); the session commands. Then start the founder block.
+The opening message (text): your understanding of the input in a few sentences; for an own idea, a first honest reaction (what looks strong, what looks weak, what must be checked); the plan of the session (founder block, domain block, pain map, long-list, shortlist, deep dive, critique, artifacts) and what the user gets at the end; the threshold (≥ $500/month net in the realistic scenario within 12 months of launch, adjustable in the founder block); the session commands. Then start the founder block.
 
 ## 2. Founder block
 
@@ -62,21 +63,30 @@ Every run, never taken from the profile: the founder's facts live only in the ar
 
 Skipped on the "own idea" path (the unfair-advantage probes still run, aimed at the idea's audience). Use `references/founder-domain.md` → `## Domain`: the user's interests, 2–3 domains with current tailwinds from one standard web search (say what you checked), the founder's unfair advantage. End with one or two chosen domains, or segments inside one, and a checkpoint.
 
-## 4. Long-list
+## 4. Pains and long-list
 
-Read `references/scorecard.md` and `references/research.md`.
+Read `references/demand.md`, `references/research.md` and `references/scorecard.md`. Steps 1–4 are for the **domain** and **blank** paths.
 
-- **domain / blank**: run the signal sweep (`references/research.md` → `## Signal sweep`), one subagent per chosen domain, in parallel. From the summaries build 10–15 candidates: about 70% from demand signals, the rest bold ideas of your own tagged "weak signal". Each candidate: one line in plain words, the signal (with link) or the tag, a rough size, the money model.
-- **own idea**: 4–6 adjacent variants of the user's idea (another segment, platform, narrower niche, another money model), with the user's idea as row 1. One standard search per variant is enough here; no sweep.
+1. **Pain sweep.** Three scouts per chosen domain, in parallel (`references/research.md` → `## Pain sweep`).
+2. **Pain map.** Merge the scouts' pains into one table (`references/demand.md` → `## Pain map`) and show it. Then multi-select cards: which 6–8 pains to verify, your recommended ones marked; pains the user rejects by number leave the run. Record the map and the marks in the draft.
+3. **Verification.** One subagent per two chosen pains, in parallel, extended search (`references/research.md` → `## Pain verification`). Record each verdict. If important pages were closed to automatic reading, give the user 2–3 links with what to look for in each, and offer to paste the text or skip; what stays unread is named as a gap. Never work around a site's block or a login.
+   **Fewer than two pains passed:** say so plainly and offer a second sweep of a neighboring segment (recommended), another domain, or going on with what passed, if anything did.
+4. **Long-list.** 10–15 candidates, fewer if the pains do not carry more; never pad:
+   - **about 70% market ideas**: what people directly ask for, or a competitor's product without its proven defect;
+   - **about 30% your own ideas**, tagged "own": each grows out of a passed or short pain by a new kind of solution, a combination of pains, or a transfer to another segment, market or platform. Check them all with one subagent (`references/research.md` → `## Own ideas check`) before showing the table; drop the refuted ones.
+
+   Each candidate: one line in plain words, the pain (number and verdict), the strongest evidence with a link, why current solutions fail, a rough size, the money model.
+
+**Own idea** path: verify the pain behind the user's idea with one Pain verification subagent and report the verdict before anything else. Then 4–6 adjacent variants (another segment, platform, narrower niche, another money model), with the user's idea as row 1; prefer variants that move toward the stronger evidence found. One standard search per variant; no sweep.
 
 Show the long-list as a numbered table. Then cards (multi-select, up to 4 questions of up to 4 candidates each) asking which ones hook the user; ask for any hard "no" in the same round (by number, as text). Record the marks in the draft. Own-idea path: no cards, the user comments on the table if they want.
 
 ## 5. Shortlist and choice
 
-1. Score every candidate quickly from what is known (`references/scorecard.md`), apply the kill-gates and the user's marks, and keep up to 3. On the "own idea" path the user's idea is always on the shortlist, plus up to 2 variants that score at least as well.
+1. Score every candidate quickly from what is known (`references/scorecard.md`), apply the kill-gates (the demand bar is one) and the user's marks, and keep up to 3. A strong candidate whose pain is only **short** may get one more Pain verification, aimed at the missing condition. On the "own idea" path the user's idea is always on the shortlist, with its demand verdict stated, plus up to 2 variants that score at least as well.
 2. Research each shortlisted idea with one subagent, in parallel (`references/research.md` → `## Shortlist card`). Rescore from the reports.
 3. **No idea reaches the threshold** in a realistic estimate: say so plainly, with the reasons, and offer: another domain or segment, another size, or taking one idea on as a hobby or learning project (it is then labeled so in every artifact). Without that label an idea below the threshold does not go further.
-4. Present the shortlist: for each idea, the plain description, the evidence, competitors in one line, the money path and payment path, size, time to first money, the scorecard, the main risk. Then a comparison table and your recommendation with reasons. Card: which idea goes to the deep dive. This is a high-stakes card.
+4. Present the shortlist: for each idea, the plain description, the pain and its evidence (how many people, where, what they pay now), competitors in one line and where they fail, the money path and payment path, size, time to first money, the scorecard, the main risk. Then a comparison table and your recommendation with reasons. Card: which idea goes to the deep dive. This is a high-stakes card.
 5. The rest go to the draft's backlog with their scores and reasons.
 
 ## 6. Deep dive
@@ -89,7 +99,7 @@ One or two rounds on what research left open and only the user can settle: posit
 
 ## 8. Verdict and critique
 
-1. **Verdict** in the draft: viable / viable with caveats / below threshold, against the threshold, with the reasons; **evidence strength**: strong (people already pay for this or something close, and the user can reach them) / medium / weak; the main uncertainty.
+1. **Verdict** in the draft: viable / viable with caveats / below threshold, against the threshold, with the reasons; **evidence strength**: strong (the demand bar passed with people paying now, and the user can reach them) / medium (passed, but the money signal is only stated or reach is unproven) / weak (short of the bar); the main uncertainty.
 2. **Critic.** Start a fresh critic: the `Agent` tool, `subagent_type: "general-purpose"`, `model: "opus"`, with the prompt from `references/critic.md` and the draft's absolute path. It sees only the draft.
 3. Merge its answer: pros and contras, 5–10 each; the critique and the pre-mortem as their own section. Add your own points; where you disagree with the critic, keep its point and add yours with the reason. If the critic moves the verdict, change it and say why.
 
