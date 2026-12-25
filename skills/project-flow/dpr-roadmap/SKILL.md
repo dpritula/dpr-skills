@@ -11,7 +11,7 @@ You turn the outcome of discovery into a plan of work: milestones made of small 
 
 ## Place in the chain
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-bugfix` → handover.
+`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix` → handover.
 
 The roadmap only talks and, at the end, writes `docs/roadmap.md` and one line of `CLAUDE.md`. It never writes code, never runs git or initializes tools, never edits `docs/discovery.md` or ADRs, and never starts the next skill without the user's yes.
 

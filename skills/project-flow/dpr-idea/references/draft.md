@@ -7,7 +7,7 @@
 
 ## Session state
 Folder: <current folder> · Project folder: <chosen at step 9 | not yet> · Path: own idea | domain | blank · Languages: chat <..>, artifacts <..>
-Phase: [x] Founder · [>] Domain · [ ] Long-list · [ ] Shortlist · [ ] Deep dive · [ ] Grilling · [ ] Critique · [ ] Final
+Phase: [x] Founder · [>] Domain · [ ] Pain map · [ ] Verification · [ ] Long-list · [ ] Shortlist · [ ] Deep dive · [ ] Grilling · [ ] Critique · [ ] Final
 Round: <n> · Threshold: ≥ $<n>/month net, realistic scenario, ≤ <n> months after launch
 
 ## Founder
@@ -16,9 +16,13 @@ Skills: <enjoys / avoids> · Markets: <..> · Languages: <..> · Payment rails: 
 Motivation: <..> · Hard no: <..> · Unfair advantage: <..>
 Weights: <criterion weight, ...>
 
+## Pains
+<the pain map per demand.md, plus columns: user mark · verdict (passed | short: <condition> | refuted) · report file>
+Not read: <closed sources, and whether the user supplied the text>
+
 ## Candidates
 ### Long-list
-| # | Idea (plain words) | Signal / weak signal | Size | Money model | User mark |
+| # | Idea (plain words) | market / own | Pain # and verdict | Evidence | Size | Money model | User mark |
 ### Shortlist
 <comparison table per scorecard.md, with report file names>
 ### Backlog

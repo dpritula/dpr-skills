@@ -123,7 +123,7 @@ Prices as of <date>.
 
 ## CLAUDE.md
 
-About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feature` step 1 reads the Conventions section). Never repeat the global `~/.claude/CLAUDE.md` or retell `docs/discovery.md`.
+About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feature` step 1 reads the Conventions section). It must work for anyone who clones the project, so it relies on nobody's own `~/.claude/CLAUDE.md`. Never retell `docs/discovery.md`.
 
 ```markdown
 # <Project>
@@ -154,7 +154,8 @@ About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feat
 - <confirmations, progress feedback, audit trail, settings with hints, ...>
 
 ## Working with AI agents
-- <project-specific only: e.g. run one module's tests while iterating; where the specs live>
+- <the list from `~/.claude/dpr/shared/token-rules.md`, copied>
+- <project-specific: e.g. where the specs live>
 
 ## Docs
 - docs/discovery.md: requirements, scope, NFR, costs, risks (read the brief, not the Audit)

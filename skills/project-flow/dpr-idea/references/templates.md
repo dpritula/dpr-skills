@@ -24,10 +24,13 @@ payment rails, hard no, threshold; a few lines>
 typical day around the problem, seasonality, regulation in one line; then a glossary of 5–15 terms>
 
 ## Customer and problem
-<the first segment precisely; the problem in their words; how they solve it today and what it costs them>
+<the first segment precisely; the problem in their words; how acute and how frequent it is;
+how they solve it today, what it costs them, and why the current solutions fail them>
 
 ## Evidence of demand
-<the strongest signals, each with a link to the research; what is proven and what is not yet>
+<the demand bar verdict: independent sources, the money signal, freshness, why it is still unsolved;
+the strongest signals with numbers, each with a link to the research; what users ask for, ranked by frequency,
+as demand and not as a feature list; what is proven, what is not yet, which sources could not be read>
 
 ## Competitors and niche
 <table: competitor · price · strength · weakness; then the gap this idea takes and the dangerous competitor>
@@ -97,6 +100,9 @@ The evidence. Not read by discovery.
 
 ## Calculations
 <the funnel tables for all three scenarios month by month or by quarter, with every rate and its source>
+
+## Pain map
+<the table with scores, the user's marks and verdicts; sources that could not be read>
 
 ## Candidates
 ### Long-list

@@ -1,4 +1,4 @@
-# Links the skills and shared rules into ~/.claude, so Claude Code loads them from this repository.
+# Links the skills, the subagents and the shared rules into ~/.claude, so Claude Code loads them from this repository.
 # Skills are grouped in folders (skills/<group>/<skill>/SKILL.md); Claude Code's skills folder is flat,
 # so each skill is linked by its own folder name, which must be unique across groups.
 # Directory junctions need no admin rights. Safe to re-run: existing junctions are replaced,
@@ -18,6 +18,7 @@ Get-ChildItem (Join-Path $repo 'skills') -Recurse -Filter 'SKILL.md' -File | For
     $links[$link] = $skill.FullName
 }
 $links[(Join-Path $claude 'dpr\shared')] = Join-Path $repo 'shared'
+$links[(Join-Path $claude 'agents\dpr')] = Join-Path $repo 'agents'  # Claude Code scans agents/ recursively
 
 foreach ($link in $links.Keys) {
     $target = $links[$link]

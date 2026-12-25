@@ -9,9 +9,10 @@ Existing file: change only these, keep everything else.
 - `## Conventions`: the line `- Git flow: ~/.claude/dpr/shared/git-flow.md` (branches `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; PRs into `develop`); the line `- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)`; the commit rule if missing.
 - `## Stack`: each layer with the pinned version line and the ADR link (versions as installed, not as hoped).
 - `## Commands`: the one check command, the fast variant, run, test one module, format, and what each prints on success; only commands that were run.
+- `## Working with AI agents`: if it has no token rules, add the list from `~/.claude/dpr/shared/token-rules.md`.
 - First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: /dpr-feature, <phase N: name | first change>.`
 
-No `CLAUDE.md` (standalone mode): create it, about 60–100 lines, never repeating the global one:
+No `CLAUDE.md` (standalone mode): create it, about 60–100 lines; it must work for anyone who clones the project:
 
 ```markdown
 # <Project>
@@ -37,7 +38,8 @@ No `CLAUDE.md` (standalone mode): create it, about 60–100 lines, never repeati
 - <kinds per layer; every spec scenario has a test; tests ship with each change; quiet runs>
 
 ## Working with AI agents
-- <project-specific only>
+- <the list from `~/.claude/dpr/shared/token-rules.md`, copied>
+- <project-specific>
 
 ## Docs
 - docs/adr/: accepted decisions

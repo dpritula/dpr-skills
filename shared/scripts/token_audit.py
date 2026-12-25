@@ -1,0 +1,488 @@
+#!/usr/bin/env python3
+"""Token and cost audit of one change made with a dpr skill (a feature or a fix).
+
+Reads the local Claude Code transcripts of the project, finds the sessions of the
+change (titles "<name>: <Label>" as in shared/session-names.md, any title that contains <name>, and the first
+session the later ones were launched from) and prints Markdown: the cost by phase and
+model, then the signals: what each part paid for (cache writes, reads, output), its
+context sizes, every subagent, cache rebuilds with the wait before them, the largest
+tool results and repeated reads.
+
+Parts that are not a session of their own: "Finish" starts where the working
+session archives the change or commits; "<Phase>: woken by notes" is a session answering notes about the
+sessions it started, after its own work was over.
+
+Usage: python token_audit.py <change-name> [--flow feature|fix] [--project <root>]
+       [--base <git ref>] [--current] [--sessions <id> <id> ...]
+       [--log --size S|M|L] [--out <file.md>]
+
+--current adds the session the script runs in, whatever its title (a first
+session that could not be renamed has no "<name>: <Label>" title). --log records the result as one line of
+~/.claude/dpr/token-log.jsonl; a re-run for the same change replaces its line.
+--out writes the pull request section: the table, then the signals in <details>.
+
+Prices are list prices per million tokens (input, 5m cache write, 1h cache write,
+cache read, output); they match the totalCostUSD Claude Code records itself.
+"""
+import argparse, collections, contextlib, datetime, glob, io, json, os, re, subprocess, sys
+
+# The phases of each flow, in order. The first one is the session the user
+# started, titled by the flow ("<name>: Feature", "<name>: Fix") or not renamed at all. 'detail' phases show their subagents split by kind.
+FLOWS = {
+    'feature': {'phases': ['Grill', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+    'fix': {'phases': ['Diagnose', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+}
+SINGLE = 'Single session'  # the whole change ran in one session
+LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')
+CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
+        r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
+# Commands that start the finish. An S change is archived before the user's check, so there only the commit counts.
+# Without either, the finish starts at the audit itself.
+FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit|python3? \S*token_audit\.py)\b')
+FINISHING_SINGLE = re.compile(r'(^|[;&|\n])\s*(git commit|python3? \S*token_audit\.py)\b')
+TESTS = r'\.test\.|\.spec\.|_test\.|(^|/)test_|Tests?\.\w+$|(^|/)(e2e|tests?|__tests__)/'
+
+PRICES = {
+    'opus': (4, 5, 8, 0.2, 20),
+    'sonnet': (2, 2.5, 4, 0.1, 10),
+    'haiku': (1, 1.25, 2, 0.1, 5),
+}
+
+
+def price(model):
+    for k, v in PRICES.items():
+        if k in (model or ''):
+            return k, v
+    return None, None
+
+
+def transcript_dir(project):
+    key = re.sub(r'[^A-Za-z0-9]', '-', os.path.abspath(project))
+    return os.path.join(os.path.expanduser('~/.claude/projects'), key)
+
+
+def read_jsonl(path):
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            try:
+                yield json.loads(line)
+            except ValueError:
+                continue
+
+
+def session_meta(base):
+    """sid -> (title, [parent sids], first timestamp)"""
+    meta = {}
+    for f in glob.glob(os.path.join(base, '*.jsonl')):
+        sid = os.path.basename(f)[:-6]
+        title, parents, first = '', [], None
+        try:
+            with open(os.path.join(base, sid, 'custom-title.json'), encoding='utf-8') as t:
+                title = json.load(t).get('customTitle', '')
+        except (OSError, ValueError):
+            pass
+        for d in read_jsonl(f):
+            if d.get('type') == 'derived-from':
+                parents += [s['id'] for s in d.get('sessions') or [] if s.get('id') and s['id'] not in parents]
+            if not first and d.get('timestamp'):
+                first = d['timestamp']
+        meta[sid] = (title, parents, first or '')
+    return meta
+
+
+def norm(text):
+    return re.sub(r'[-_\s]+', ' ', text.lower())
+
+
+def find_sessions(meta, name, phases):
+    low = norm(name)  # "report-indicator-overlays" also matches the title "Report indicator overlays"
+    picked = {sid for sid, (t, _, _) in meta.items() if low in norm(t)}
+    for sid, (t, parents, _) in meta.items():
+        if phase_of(t, phases) != phases[0] and low in norm(t):
+            picked.update(p for p in parents if p in meta)  # the first session
+    return picked
+
+
+def phase_of(title, phases):
+    low = title.lower().strip()
+    for p in phases[1:]:  # "<name>: Apply", or "Apply: <name>" in older changes
+        if low.endswith(': ' + p.lower()) or low.startswith(p.lower() + ':'):
+            return p
+    return phases[0]
+
+
+def session_phase(sid, meta, sids, phases):
+    """In older changes the code phase of a fix is titled "Fix: <name>"; it was started by
+    another session of the same change."""
+    title, parents, _ = meta[sid]
+    if title.lower().startswith('fix:') and any(p in sids and p != sid for p in parents):
+        return 'Apply'
+    return phase_of(title, phases)
+
+
+def sub_info(meta_path):
+    """(kind, description) of a subagent, from the description it was started with."""
+    try:
+        with open(meta_path, encoding='utf-8') as f:
+            m = json.load(f)
+    except (OSError, ValueError):
+        return 'other', '?'
+    name = m.get('description') or '?'
+    d = name.lower()
+    if m.get('spawnDepth', 1) > 1:
+        kind = 'nested'
+    elif d.startswith('review:'):
+        kind = 'review'
+    elif re.match(r'(review )?fix', d):
+        kind = 'fixes'
+    elif re.search(r'\bgroup \w', d):
+        kind = 'groups'
+    elif re.search(r'\bfixes\b', d):
+        kind = 'fixes'
+    elif 'review' in d:
+        kind = 'review'
+    elif d.startswith('implement'):
+        kind = 'groups'
+    elif m.get('agentType') in ('Explore', 'web-fetch'):
+        kind = 'research'
+    else:
+        kind = 'other'
+    return kind, name
+
+
+class Part:
+    """Signals of one table row (phase part), summed over its transcripts."""
+
+    def __init__(self):
+        self.calls = self.ctx = self.peak = self.contexts = self.start = 0
+        self.usd = self.write_usd = self.read_usd = self.out_usd = 0.0
+        self.rebuilds, self.rebuild_usd = 0, 0.0
+        self.models = collections.defaultdict(lambda: [0, 0.0])  # model -> [calls, usd]
+
+
+def call_key(name, inp, project):
+    """The full text of a tool call: the same key means the same call."""
+    if name == 'Read':
+        arg = inp.get('file_path', '')
+        if 'tool-results' in arg:
+            arg = 'saved output ' + os.path.basename(arg.replace('\\', '/'))
+        if inp.get('offset') or inp.get('limit'):
+            arg += f":{inp.get('offset') or 1}+{inp.get('limit') or ''}"
+    elif name in ('Bash', 'PowerShell'):
+        name, arg = 'shell:', re.sub(r'^\s*cd [^;&\n]+(&&|;|\n)\s*', '', inp.get('command', ''))
+    elif name == 'Grep':
+        arg = f"{inp.get('pattern', '')} in {inp.get('path', '.')}"
+    elif name in ('Agent', 'Task'):
+        arg = inp.get('description', '')
+    else:
+        arg = next((v for v in inp.values() if isinstance(v, str)), '')
+    root = os.path.abspath(project)
+    for r in (root, root.replace('\\', '/')):
+        arg = arg.replace(r + os.sep, '').replace(r + '/', '')
+    return f"{name} {' '.join(arg.split())}".strip()
+
+
+def user_text(content):
+    """What a user turn says; '' for a turn that only carries tool results."""
+    if isinstance(content, str):
+        return content
+    return ' '.join(c.get('text', '') for c in content or [] if isinstance(c, dict) and c.get('type') == 'text')
+
+
+def minutes(a, b):
+    try:
+        f = lambda t: datetime.datetime.fromisoformat(t[:19])
+        return (f(b) - f(a)).total_seconds() / 60
+    except (TypeError, ValueError):
+        return 0
+
+
+def text_len(content):
+    if isinstance(content, str):
+        return len(content)
+    return sum(len(c.get('text', '')) for c in content or [] if isinstance(c, dict))
+
+
+def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=None):
+    """Add one transcript to the parts. `key` is its part; `finish` and `woken` are the
+    parts its calls go to after it archives the change or commits, or while it answers notes."""
+    uses, reads = {}, collections.Counter()
+    base_key, note, prev, prev_ts = key, False, None, None
+    own = {'usd': 0.0, 'calls': 0, 'start': 0, 'peak': 0, 'model': None}
+    for d in read_jsonl(path):
+        m = d.get('message') or {}
+        content = m.get('content')
+        if d.get('type') == 'user':
+            text = user_text(content).strip()
+            has_result = isinstance(content, list) and any(
+                isinstance(c, dict) and c.get('type') == 'tool_result' for c in content)
+            if text and not has_result:
+                if 'you started (local_' in text[:400]:
+                    note = True
+                elif not text.startswith('<system-reminder>'):
+                    note = False
+            for c in content if isinstance(content, list) else []:
+                if isinstance(c, dict) and c.get('type') == 'tool_result' and c.get('tool_use_id') not in sig['results_seen']:
+                    sig['results_seen'].add(c.get('tool_use_id'))
+                    sig['results'].append((text_len(c.get('content')), uses.get(c.get('tool_use_id'), '?'), base_key[1]))
+            continue
+        if d.get('type') != 'assistant':
+            continue
+        u = m.get('usage')
+        mid = m.get('id') or d.get('requestId')
+        fam, p = price(m.get('model'))
+        if u and p and mid not in seen:
+            seen.add(mid)
+            part_key = woken if note and woken else base_key
+            part = parts[part_key]
+            w5 = (u.get('cache_creation') or {}).get('ephemeral_5m_input_tokens', 0)
+            wr = u.get('cache_creation_input_tokens', 0)
+            rd = u.get('cache_read_input_tokens', 0)
+            write = (w5 * p[1] + (wr - w5) * p[2]) / 1e6
+            read = (u.get('input_tokens', 0) * p[0] + rd * p[3]) / 1e6
+            out = u.get('output_tokens', 0) * p[4] / 1e6
+            usd = write + read + out
+            ctx = u.get('input_tokens', 0) + wr + rd
+            part.calls += 1
+            part.ctx += ctx
+            part.peak = max(part.peak, ctx)
+            part.usd += usd
+            part.write_usd += write
+            part.read_usd += read
+            part.out_usd += out
+            part.models[fam][0] += 1
+            part.models[fam][1] += usd
+            if prev is None:
+                part.contexts += 1
+                part.start += ctx
+                own.update(start=ctx, model=fam)
+            elif wr > 20000 and prev - rd > 20000:
+                # A cached prefix was written again: the cache expired or the context was compacted.
+                lost = min(prev - rd, wr) * write / wr
+                part.rebuilds += 1
+                part.rebuild_usd += lost
+                sig['rebuilds'].append((lost, part_key[1], agent, minutes(prev_ts, d.get('timestamp')), ctx < prev * 0.7))
+            own['usd'] += usd
+            own['calls'] += 1
+            own['peak'] = max(own['peak'], ctx)
+            prev = ctx
+        prev_ts = d.get('timestamp') or prev_ts
+        for c in content or []:
+            if isinstance(c, dict) and c.get('type') == 'tool_use' and c.get('id') not in uses:
+                inp = c.get('input') or {}
+                uses[c.get('id')] = call_key(c.get('name'), inp, project)
+                if c.get('name') == 'Read':
+                    reads[uses[c.get('id')]] += 1
+                if finish and (FINISHING_SINGLE if base_key[1].startswith(SINGLE) else FINISHING).search(str(inp.get('command') or '')):
+                    base_key = finish
+    sig['rereads'] += [(n, arg, base_key[1]) for arg, n in reads.items() if n > 1]
+    return own
+
+
+def k(n):
+    return f'{n / 1000:.0f}K'
+
+
+def print_signals(parts, sig, agents):
+    total = sum(p.usd for p in parts.values()) or 1
+    split = [sum(getattr(p, f) for p in parts.values()) / total * 100 for f in ('write_usd', 'read_usd', 'out_usd')]
+    print('Whole change: cache writes {:.0f}%, cache reads {:.0f}%, output {:.0f}% of the cost.\n'.format(*split))
+    print('| Part | Contexts | Calls | Start ctx | Avg ctx | Peak ctx | Writes $ | Reads $ | Output $ | Rebuilds |')
+    print('|---|---|---|---|---|---|---|---|---|---|')
+    for (_, label), p in sorted(parts.items()):
+        if p.calls:
+            start = k(p.start / p.contexts) if p.contexts else '-'
+            reb = f'{p.rebuilds} (${p.rebuild_usd:.2f})' if p.rebuilds else '0'
+            print(f'| {label} | {p.contexts or "-"} | {p.calls} | {start} | {k(p.ctx / p.calls)} | {k(p.peak)} | '
+                  f'{p.write_usd:.2f} | {p.read_usd:.2f} | {p.out_usd:.2f} | {reb} |')
+    if agents:
+        print('\n| Subagent | Part | Model | Calls | Start ctx | Peak ctx | USD |\n|---|---|---|---|---|---|---|')
+        for a in agents:
+            print(f"| {a['name'].replace('|', '/')} | {a['part']} | {a['model']} | {a['calls']} | "
+                  f"{k(a['start'])} | {k(a['peak'])} | {a['usd']:.2f} |")
+    if sig['rebuilds']:
+        print('\nCache rebuilds, dearest first (what was written again, after how long a wait):')
+        for usd, label, agent, gap, compacted in sorted(sig['rebuilds'], key=lambda r: -r[0])[:8]:
+            print(f"- ${usd:.2f}  {label}{f' / {agent}' if agent else ''}, after {gap:.0f} min"
+                  f"{', context compacted' if compacted else ''}")
+    groups = collections.defaultdict(lambda: [0, 0, set()])  # call -> [chars, count, parts]
+    for n, arg, label in sig['results']:
+        groups[arg][0] += n
+        groups[arg][1] += 1
+        groups[arg][2].add(label)
+    big = sorted(groups.items(), key=lambda g: -g[1][0])[:8]
+    if big:
+        print('\nHeaviest tool results, identical calls summed (about chars/4 tokens):')
+        for arg, (n, cnt, labels) in big:
+            print(f"- {n / 4000:.1f}K  {cnt}x  `{arg[:110].replace('`', chr(39))}`  ({', '.join(sorted(labels))})")
+    rr = sorted(sig['rereads'], key=lambda r: -r[0])[:5]
+    if rr:
+        print('\nThe same range of a file read again in one context:')
+        for n, arg, label in rr:
+            print(f'- {n}x  {arg}  ({label})')
+
+
+def skills_version():
+    """Commit of the skills repository this script is linked from: tells apart changes made
+    before and after an edit of the skills."""
+    here = os.path.dirname(os.path.realpath(__file__))
+    try:
+        return subprocess.run(['git', '-C', here, 'describe', '--always', '--dirty'],
+                              capture_output=True, text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def code_lines(project, base):
+    try:
+        res = subprocess.run(['git', '-C', project, 'diff', '--numstat', base],
+                             capture_output=True, text=True, check=True).stdout
+        unt = subprocess.run(['git', '-C', project, 'ls-files', '--others', '--exclude-standard'],
+                             capture_output=True, text=True, check=True).stdout.split()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    code = tests = 0
+    rows = [l.split('\t') for l in res.splitlines() if l.count('\t') == 2]
+    for f in unt:
+        try:
+            with open(os.path.join(project, f), encoding='utf-8', errors='ignore') as h:
+                rows.append([str(sum(1 for _ in h)), '0', f])
+        except OSError:
+            pass
+    for added, _, f in rows:
+        if not re.search(CODE, f) or re.search(r'fixture|golden|snap', f) or added == '-':
+            continue
+        code += int(added)
+        if re.search(TESTS, f):
+            tests += int(added)
+    return code, tests
+
+
+def write_log(entry):
+    """One JSON line per change; the line of an earlier run for the same change is replaced."""
+    key = lambda e: (e.get('project'), e.get('flow'), e.get('name'))
+    kept = []
+    if os.path.exists(LOG):
+        with open(LOG, encoding='utf-8') as f:
+            for line in f:
+                try:
+                    if key(json.loads(line)) == key(entry):
+                        continue
+                except (ValueError, AttributeError):
+                    pass  # not ours to drop
+                if line.strip():
+                    kept.append(line.rstrip('\n'))
+    kept.append(json.dumps(entry, ensure_ascii=False))
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    tmp = LOG + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(kept) + '\n')
+    os.replace(tmp, LOG)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('name')
+    ap.add_argument('--project', default='.')
+    ap.add_argument('--base', help='git ref to count changed code lines against, e.g. develop')
+    ap.add_argument('--flow', choices=sorted(FLOWS), default='feature')
+    ap.add_argument('--current', action='store_true', help='include the session this runs in')
+    ap.add_argument('--log', action='store_true', help='record the result in ' + LOG)
+    ap.add_argument('--size', choices=['S', 'M', 'L'], help='size of the change, for the log')
+    ap.add_argument('--out', help='write the pull request section to this file')
+    ap.add_argument('--sessions', nargs='*', help='session ids (prefixes) instead of the title search')
+    a = ap.parse_args()
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except AttributeError:
+        pass
+
+    flow = FLOWS[a.flow]
+    phases = flow['phases']
+    base = transcript_dir(a.project)
+    meta = session_meta(base)
+    if a.sessions:
+        sids = {s for s in meta if any(s.startswith(x) for x in a.sessions)}
+    else:
+        sids = find_sessions(meta, a.name, phases)
+    if a.current:
+        cur = os.environ.get('CLAUDE_CODE_SESSION_ID')
+        if cur in meta:
+            sids.add(cur)
+        else:
+            print(f'Current session not found in {base}: the table may be incomplete.\n')
+    if not sids:
+        print(f'No sessions found for "{a.name}" in {base}')
+        return 1
+
+    single = len(sids) == 1 and session_phase(min(sids), meta, sids, phases) == phases[0]
+    order = [SINGLE, phases[-1]] if single else phases
+    detail = {SINGLE} if single else flow['detail']
+    seen, agents = set(), []
+    parts = collections.defaultdict(Part)
+    sig = {'results': [], 'results_seen': set(), 'rereads': [], 'rebuilds': []}
+    for sid in sorted(sids, key=lambda s: meta[s][2]):
+        ph = SINGLE if single else session_phase(sid, meta, sids, phases)
+        i = order.index(ph)
+        main_label = f'{ph}: conductor' if ph == 'Apply' and a.flow == 'feature' else f'{ph}: main' if ph in detail else ph
+        scan(os.path.join(base, sid + '.jsonl'), seen, parts, sig, (i, main_label), a.project,
+             finish=(len(order) - 1, phases[-1]) if ph in detail else None, woken=(i, f'{ph}: woken by notes'))
+        for sf in sorted(glob.glob(os.path.join(base, sid, 'subagents', '*.jsonl')), key=os.path.getmtime):
+            kind, name = sub_info(sf[:-6] + '.meta.json')
+            label = f'{ph}: {kind}' if ph in detail else f'{ph}: subagents'
+            own = scan(sf, seen, parts, sig, (i, label), a.project, agent=name)
+            if own['calls']:
+                agents.append({'name': name, 'part': label, **own, 'usd': round(own['usd'], 2)})
+
+    total = sum(p.usd for p in parts.values())
+    by_model = collections.Counter()
+    for p in parts.values():
+        for fam, (_, usd) in p.models.items():
+            by_model[fam] += usd
+    lines = code_lines(a.project, a.base) if a.base else None
+    version = skills_version()
+    table, signals = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(table):
+        print('| Phase | Model | Calls | USD | Share |\n|---|---|---|---|---|')
+        for (_, label), p in sorted(parts.items()):
+            for fam, (n, usd) in sorted(p.models.items(), key=lambda x: -x[1][1]):
+                print(f'| {label} | {fam} | {n} | {usd:.2f} | {usd / (total or 1) * 100:.0f}% |')
+        print(f'| **Total** | | | **{total:.2f}** | |\n')
+        print('By model: ' + ', '.join(f'{f} ${v:.2f} ({v / (total or 1) * 100:.0f}%)' for f, v in by_model.most_common()))
+        if lines and lines[0]:
+            # A fix is judged by its total: a two-line fix makes the cost per line meaningless.
+            per = f'; ${total / lines[0] * 1000:.2f} per 1K lines' if a.flow == 'feature' else ''
+            print(f'Changed code lines vs {a.base}: {lines[0]} ({lines[1]} in tests){per}')
+        print(f"Flow {a.flow}, size {a.size or '?'}, sessions {len(sids)}, skills {version or '?'}. "
+              'USD are API-equivalent list prices, a proxy for the subscription limit; '
+              'what the session spends after this run is not counted.')
+    with contextlib.redirect_stdout(signals):
+        print_signals(parts, sig, agents)
+    print(f'### Token audit: {a.name}\n\n{table.getvalue()}')
+    print('Sessions: ' + ', '.join(f'{meta[s][0] or s[:8]} ({s[:8]})' for s in sorted(sids, key=lambda s: meta[s][2])))
+    print('\n#### Signals\n\n' + signals.getvalue())
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8') as f:
+            f.write(f'## Token audit\n\n{table.getvalue()}\n<details><summary>Signals</summary>\n\n'
+                    f'{signals.getvalue()}\n</details>\n')
+        print(f'Pull request section written to {a.out}')
+    if a.log:
+        write_log({
+            'date': datetime.date.today().isoformat(), 'project': os.path.basename(os.path.abspath(a.project)),
+            'flow': a.flow, 'name': a.name, 'size': a.size, 'usd': round(total, 2),
+            'by_model': {k: round(v, 2) for k, v in by_model.most_common()},
+            'skills': version,
+            'by_part': {label: {'usd': round(p.usd, 2), 'write_usd': round(p.write_usd, 2),
+                                'read_usd': round(p.read_usd, 2), 'output_usd': round(p.out_usd, 2),
+                                'calls': p.calls, 'contexts': p.contexts, 'avg_context': round(p.ctx / p.calls),
+                                'peak_context': p.peak, 'rebuilds': p.rebuilds, 'rebuild_usd': round(p.rebuild_usd, 2)}
+                        for (_, label), p in sorted(parts.items()) if p.calls},
+            'subagents': agents,
+            'code_lines': lines[0] if lines else None, 'test_lines': lines[1] if lines else None,
+            'sessions': len(sids)})
+        print(f'\nRecorded in {LOG}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
