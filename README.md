@@ -114,8 +114,9 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 | L: the cause is the design | a stopgap here if a safe one exists; the redesign goes to `/dpr-feature` with the diagnosis |
 
 - **Input:** a description, steps, screenshots, video or an issue link, in any order and detail. Gaps are closed by a grilling with likely answers as options; a complete report gets no questions.
+- **Expected behaviour first:** what the user states is the base of the fix. If it is missing or unclear, the skill analyses what "correct" could mean and offers variants to confirm; no fix starts before the acceptance criteria are settled.
 - **Diagnosis before any edit:** reproduction on a fresh `develop` by the cheapest means (a failing test, a script, the built-in browser), then a root cause proven by evidence. A bug that cannot be reproduced goes to the user with the hypotheses and their evidence.
-- **Decided with the user:** the fix variant when several are equally good, OpenSpec or not, and the go-ahead.
+- **Decided with the user:** the expected behaviour when the report leaves it open, the fix variant when several are equally good, OpenSpec or not, and the go-ahead.
 - **The model follows the difficulty of the fix,** not the area: Haiku or Sonnet when the cause is clear, Opus where the fix itself is hard. Sensitive areas get a stronger review.
 - **Fix:** regression test first, the smallest change at the cause, the same mistake fixed where it repeats, a fresh reviewer, the user's check.
 - **Finish:** specs, docs, ADRs and the roadmap updated only where the fix made them untrue; commit, push and pull request on the user's command; the token audit.
