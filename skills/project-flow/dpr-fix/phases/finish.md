@@ -36,7 +36,7 @@ List what was updated and what was checked and left, in a few lines.
 
 ## 4. Token audit and insights
 
-The last step, whatever the answer in step 3 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with `--flow fix` and the size of the fix. More rows for its insights table:
+The last step, whatever the answer in step 3 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with `--flow fix` and the size of the fix. More to look for:
 
 | Signal | Effective | Overhead |
 |---|---|---|

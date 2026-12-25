@@ -16,9 +16,9 @@ The user's input (`$ARGUMENTS` and attachments) describes wrong behaviour. It ma
 | 1. Diagnose | this one | this file | always |
 | 2. Propose | new, model inherited | `phases/propose.md` | only M with OpenSpec |
 | 3. Fix | S: this one; M: new, model by difficulty | `phases/fix.md` | always |
-| 4. Finish | after M with OpenSpec: new, Sonnet; otherwise the fix session | `phases/finish.md` | always |
+| 4. Finish | the fix session | `phases/finish.md` | always |
 
-So: **S** is one session. **M without OpenSpec** is two: diagnose, then fix and finish. **M with OpenSpec** is one phase per session, as in `/dpr-feature`. **L** is not fixed here: a stopgap at most, and the redesign goes to `/dpr-feature` (step 8).
+So: **S** is one session. **M without OpenSpec** is two: diagnose, then fix and finish. **M with OpenSpec** is three: diagnose, propose, then fix and finish. **L** is not fixed here: a stopgap at most, and the redesign goes to `/dpr-feature` (step 8).
 
 `phases/` and `references/` are next to this file. Read a phase file only when its phase starts.
 
@@ -90,7 +90,7 @@ If the variants depend on the cause, go on with steps 4–7, which edit nothing,
 
 1. Derive a kebab-case name of 2–4 words from the wrong behaviour (`duplicate-invoice-rows`, not `fix-bug`). Do not ask; the user can rename it. On a clash with a branch, an OpenSpec change (archived included) or a work folder, say what exists and ask.
 2. Create `fix/<name>` by `git-flow.md` → Starting work. If it cannot be created (no git, no `develop`, uncommitted changes, ...), follow its "When the branch cannot be created": the user decides.
-3. Report in one line: the branch, the base and its short hash, or "in place, backup at <path>".
+3. Report in one line: the branch, the base and its short hash, or "in place, backup at <path>". Name this session by `~/.claude/dpr/shared/session-names.md`.
 
 Every fix starts from `develop`, an urgent production one too: releasing it to `main` is the user's job. Say so when the report is about production.
 

@@ -1,6 +1,6 @@
 ---
 name: dpr-feature
-description: Run a feature through its whole flow, one phase per session - branch from a fresh base, a deep grilling session over the user's raw thoughts that ends in a compact spec-ready brief, then OpenSpec propose, apply (a Sonnet conductor; task groups and the review run as fresh subagents on the model each needs) with the user's check, and finish (archive, commit, push, PR). Each phase hands the next one a minimal brief and starts it in a new Claude Desktop session after the user's approval. Invoke only on /dpr-feature.
+description: Run a feature through its whole flow in three sessions - branch from a fresh base, a deep grilling session over the user's raw thoughts that ends in a compact spec-ready brief, then OpenSpec propose, apply (a Sonnet conductor; task groups and the review run as fresh subagents on the model each needs) with the user's check, and finish in the same session (archive, commit, push, PR). Grill, propose and apply each run in their own Claude Desktop session, started after the user's approval with a minimal brief. Invoke only on /dpr-feature.
 disable-model-invocation: true
 argument-hint: "[roadmap change name or #, or raw thoughts, ideas and questions about the feature]"
 ---
@@ -11,21 +11,21 @@ The user's input (`$ARGUMENTS`) is usually raw: thoughts, sketches of ideas, que
 
 ## The flow
 
-Each phase runs in its own session, so every session starts from a small, clean context. The files on disk (the brief, then the OpenSpec change) carry everything between phases. Every transition waits for the user's approval.
+Grill, propose and apply each run in their own session, so every session starts from a small, clean context. The files on disk (the brief, then the OpenSpec change) carry everything between phases. Every transition waits for the user's approval.
 
 | Phase | Session | Instructions | Ends with |
 |---|---|---|---|
 | 1. Grill | this one | this file | branch + brief → approval |
 | 2. Propose | new, model inherited | `phases/propose.md` | artifacts reviewed, committed → approval |
-| 3. Apply | new, Sonnet, `acceptEdits` | `phases/apply.md` | task groups done by subagents on their header's model, review by a fresh Opus subagent, findings fixed, the user checked the result → approval |
-| 4. Finish | new, Sonnet | `phases/finish.md` | archived, committed, pushed, PR, token audit with insights |
+| 3. Apply | new, Sonnet, `acceptEdits` | `phases/apply.md` | task groups done by subagents on their header's model, review by a fresh Opus subagent, findings fixed, the user checked the result |
+| 4. Finish | the apply session | `phases/finish.md` | archived, committed, pushed, PR, token audit with insights |
 
 `phases/` is next to this file, in this skill's directory (given when the skill loads). This file covers phase 1 and the handoff procedure that every phase uses.
 
 **Change size** decides how much of the flow runs (step 4 proposes it, the user confirms it):
 
-- **S** (a day or less, one area, no new model or contract of note): the light path in "S path" below: one session, two stops, a mini-spec and tests, no handoffs.
-- **M**: the full flow above.
+- **S** (one module with its wiring and texts, up to about 1000 changed lines with tests; no migration, no new external contract, no tricky concurrency): the light path in "S path" below: one session, two stops, a mini-spec and tests, no handoffs.
+- **M** (anything S excludes): the full flow above.
 - **L** (several capabilities, or more than one apply session per area): propose a split into several changes, each of them S or M, with names, scope and order. Update the roadmap only with the user's approval. Then continue with the first change.
 
 ## Ground rules
@@ -61,7 +61,7 @@ Check the name before using it: kebab-case; no `openspec/changes/<name>` (archiv
 
 ## 3. Create the branch from a fresh base
 
-Follow `git-flow.md` → Starting work (base `develop`, branch `feat/<name>`), then report in one line: the branch, the base and its short commit hash. Do not push.
+Follow `git-flow.md` → Starting work (base `develop`, branch `feat/<name>`), then report in one line: the branch, the base and its short commit hash. Do not push. Name this session by `~/.claude/dpr/shared/session-names.md`.
 
 ## 4. Research before asking
 
@@ -172,18 +172,18 @@ Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row referenc
 
 ## Handoff to the next phase
 
-Every phase ends the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. Grill and propose run at the strongest level; apply and finish on Sonnet.
+Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. Grill and propose run at the strongest level; apply, with finish in it, on Sonnet.
 
 ## S path
 
-For an S change. One session, two stops; the spec and the tests stay, the ceremony goes. If the change turns out bigger on the way (a real design decision, several areas, a new contract), stop, say so, and offer the M flow.
+For an S change. One session, two stops; the spec and the tests stay, the ceremony goes. If the change turns out bigger on the way (anything the S definition excludes, or a real design decision), stop, say so, and offer the M flow.
 
 1. Steps 1–3 as usual. Step 4 only for the code and the specs the change touches. No brief file: this session holds the context.
 2. **Grilling:** one round at most (`grilling.md` applies), only on what changes behaviour or scope; everything else is an assumption.
 3. **Stop 1.** On one screen: scope, behaviour and edge cases, the assumptions, the scenarios the delta spec will hold, the tests, the files to touch. Ask: go (recommended) or adjust.
 4. **Mini-spec.** Invoke `openspec-propose` with `args`: the change name; "an S change: write `proposal.md`, the delta specs and `tasks.md` only, no `design.md`; a flat task list without model headers, each task naming its scenarios, tests first; do not ask questions, the plan is approved"; and the approved plan. Then run `phases/propose.md` step 4, items 2 and 3 (validate, coverage).
 5. **Implement here,** without subagents: for each task, the tests for its scenarios first (each test title carries its scenario's name), then the code. Run the touched module's tests quietly while working, then the project's full quiet checks.
-6. **Review** by one fresh subagent with the prompt of `phases/apply.md` step 5, but `model: "sonnet"`, `effort: "medium"`; `opus` only when the change touches money, concurrency or data-integrity logic. Fix the real findings here and re-run the checks.
+6. **Review** by one fresh `dpr-worker` subagent with the prompt and the `description` of `phases/apply.md` step 5, but `model: "sonnet"`, `effort: "medium"`; `opus` only when the change touches money, concurrency or data-integrity logic. Fix the real findings here and re-run the checks.
 7. **Archive** as in `phases/finish.md` step 2, the docs and roadmap part kept brief.
 8. **Stop 2.** Show the files changed (grouped), the checks and their results, the review findings fixed and left, and how to see the change working. Wait for the user's check; fix what they report.
 9. Then `phases/finish.md` steps 3 and 4 (commit, push and pull request on the user's command; token audit with insights). An S change goes into one commit: artifacts, code and archive together.

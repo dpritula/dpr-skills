@@ -12,7 +12,7 @@ Principles:
 
 - **Grill before building.** Each stage starts with an intensive interview over the user's raw thoughts. Questions come as cards with a recommended answer and a few reasonable alternatives, so most of them can be answered with one click. Ambiguity is the most expensive bug, so it is settled before any spec or code exists.
 - **Spec-driven, with tests.** Requirements live in specs (OpenSpec); every spec scenario is covered by a test; tests ship with each change, never later.
-- **One phase per session.** Long contexts get worse and dearer. Each phase runs in a fresh session; the files on disk (briefs, specs, tasks) carry everything between phases, and a new session gets only a short pointer to them.
+- **One phase per session.** Long contexts get worse and dearer. Each phase runs in a fresh session, except a short closing one that follows the work it closes; the files on disk (briefs, specs, tasks) carry everything between phases, and a new session gets only a short pointer to them.
 - **Token economy as a design goal.** The right model for each job (strong models for grilling and review, cheaper ones for implementation), reference files loaded only at the step that needs them, quiet test output, deterministic CLIs for mechanical work. Cost is measured per change, not guessed.
 - **Independent review.** A fresh subagent that did not write the work reviews it: the code after implementation, the plan after discovery. A long agreeable dialogue is no basis for self-critique.
 - **Human in the loop.** Every phase transition, artifact and commit waits for an explicit yes. Nothing is committed or pushed without the user's command.
@@ -90,17 +90,17 @@ Turns a decided and planned project into one ready for its first feature. Works 
 
 ### `/dpr-feature`
 
-One feature, from grilling to pull request, one phase per session:
+One feature, from grilling to pull request, in three sessions:
 
 | Phase | Session | Ends with |
 |---|---|---|
 | 1. Grill | the strongest model | a branch from a fresh base and a compact brief that settles scope, behaviour and edge cases |
 | 2. Propose | the strongest model | OpenSpec artifacts (proposal, specs, design, tasks) reviewed once by the user and committed |
 | 3. Apply | Sonnet as a conductor | task groups implemented by fresh subagents on the model each group needs, tests first; a fresh Opus review; the user checks the result |
-| 4. Finish | Sonnet | the change archived, commit, push and pull request on the user's command, then a token and cost audit with insights on what was efficient and what was overhead |
+| 4. Finish | the apply session | the change archived, commit, push and pull request on the user's command, then a token and cost audit with insights on what was efficient and what was overhead |
 
-- **Sizes:** S takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
-- **Measured:** a script reports the cost of each change by phase and model and records it in a local log.
+- **Sizes:** S (one module, up to about 1000 changed lines, no migration or new external contract) takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
+- **Measured:** a script reports the cost of each change by phase, model and subagent, and where it went (cache writes, reads, output, rebuilds, finished sessions woken by notes), and records it in a local log with the version of the skills.
 
 ### `/dpr-fix`
 
@@ -110,7 +110,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 |---|---|
 | S: clear cause, local change | one session for everything |
 | M, the spec is already right | diagnose → fix and finish |
-| M, the spec is wrong or silent (OpenSpec) | diagnose → propose → fix → finish |
+| M, the spec is wrong or silent (OpenSpec) | diagnose → propose → fix and finish |
 | L: the cause is the design | a stopgap here if a safe one exists; the redesign goes to `/dpr-feature` with the diagnosis |
 
 - **Input:** a description, steps, screenshots, video or an issue link, in any order and detail. Gaps are closed by a grilling with likely answers as options; a complete report gets no questions.
@@ -126,6 +126,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: how a phase starts the next one in a new session, and the current model ids.
+- `session-names.md`: one title rule for every session of a change: `<name>: Feature` or `<name>: Fix` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-audit.md` with `scripts/token_audit.py`: the cost of a feature or a fix by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
@@ -139,6 +140,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 skills/<group>/<name>/  one folder per skill (SKILL.md plus its references, phases, scripts), grouped:
   project-flow/         the project flow above
 shared/                 rules and scripts shared by several skills
+agents/                 subagent types the skills start (`dpr-worker`: file, search and shell tools only, so its context starts small)
 profile.example.md      an example of the user's preferences file
 install.ps1             links everything into ~/.claude
 ```
