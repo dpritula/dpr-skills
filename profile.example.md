@@ -18,6 +18,9 @@ The user's standing preferences, read by the dpr skills (`/dpr-idea`, `/dpr-disc
 - Chat: Russian.
 - Artifacts (code, comments, specs, docs, commits): English.
 
+## Idea research
+- English-language sources first (mature markets and audiences); a local scout for Russian- and Ukrainian-language sources in every search. A local idea is welcome when its demand is well confirmed.
+
 ## Architecture and design
 - Simple, but not primitive: flexible enough to grow without the architecture becoming the problem.
 - Default shape: modular monolith, modules by domain area, layers inside (domain / application / infrastructure), ports and adapters at the external boundaries, DI.
