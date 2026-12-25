@@ -127,6 +127,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: how a phase starts the next one in a new session, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature` or `<name>: Fix` first, then `<name>: Propose` and `<name>: Apply`.
+- `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
 - `token-audit.md` with `scripts/token_audit.py`: the cost of a feature or a fix by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
@@ -154,16 +155,18 @@ install.ps1             links everything into ~/.claude
 It creates directory junctions (no admin rights needed):
 
 - `~/.claude/skills/<name>` → `skills/<group>/<name>` for every skill (Claude Code's skills folder is flat, so skill names must be unique across groups; the script stops on a duplicate);
-- `~/.claude/dpr/shared` → `shared`.
+- `~/.claude/dpr/shared` → `shared`;
+- `~/.claude/agents/dpr` → `agents`.
 
-Edits in this repository take effect at once; re-run the script after adding a skill. Start a new Claude Code session to see a new skill.
+Edits in this repository take effect at once; re-run the script after adding a skill. Start a new Claude Code session to see a new skill or subagent.
 
 Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 
 ## Requirements
 
+- Windows: `install.ps1` and two scripts of `/dpr-bootstrap` need PowerShell; macOS and Linux are not supported yet.
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
-- The OpenSpec CLI for `/dpr-feature`, and for `/dpr-fix` when a fix changes a spec.
+- The OpenSpec CLI and its Claude Code skills `openspec-propose` and `openspec-sync-specs`, for `/dpr-feature`, and for `/dpr-fix` when a fix changes a spec. `openspec init --tools claude` in the project adds the skills; `/dpr-bootstrap` runs it for you.
 - Python 3 for `shared/scripts/token_audit.py`.
 - Optional: `ffmpeg`, so `/dpr-fix` can read a video of a bug.
 

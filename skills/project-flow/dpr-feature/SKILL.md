@@ -34,6 +34,7 @@ Grill, propose and apply each run in their own session, so every session starts 
 - Chat in the language the project prescribes for chat (default: the user's language). Branch names, the brief and OpenSpec artifacts follow the project's artifact language (default: English).
 - **Planning only in this phase.** Never edit product code here. No commits and no pushes.
 - **Commits.** A phase commits only its own work, only on the user's command, and never another phase's work. Propose commits the artifacts; finish commits the implementation and the archive.
+- **Tokens.** Follow `~/.claude/dpr/shared/token-rules.md`, read it now.
 - Every file change after step 3 happens in the new branch.
 - Always offer the best option you can see. A question the user can answer with "ok" beats an open one.
 

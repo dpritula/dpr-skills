@@ -79,7 +79,7 @@ A priority that grows with the project's size.
 - Code shaped for small contexts: modules with narrow public APIs, small files, explicit types, conventional layout.
 - Tests: fast, deterministic, quiet reporters; per-module test runs.
 - Conventions the dpr skills read: roadmap location, commit rules.
-- Project-specific token rules only; the global `~/.claude/CLAUDE.md` is not repeated.
+- Token rules: the standard list (`~/.claude/dpr/shared/token-rules.md`) goes into the project's `CLAUDE.md` by itself; discuss only what this project adds or changes.
 
 ### 13. LLM in the product
 Only if the product uses an LLM.

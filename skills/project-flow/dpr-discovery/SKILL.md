@@ -118,7 +118,7 @@ Merge its answer into the draft: pros and contras, 5–10 each. Add your own poi
 ## 7. Write the artifacts
 
 1. Read `references/templates.md` and write, in the artifact language: `CLAUDE.md`, `docs/discovery.md`, `docs/adr/NNNN-<slug>.md` (3–7 ADRs, only for decisions that are hard to reverse).
-2. Check: `CLAUDE.md` is about 100 lines or less and does not repeat the global `~/.claude/CLAUDE.md` or `docs/discovery.md`; every path it links exists; ADR numbers are sequential; the decisions in `docs/discovery.md` link to the ADRs instead of retelling them.
+2. Check: `CLAUDE.md` is about 100 lines or less, holds the token rules and does not repeat `docs/discovery.md`; every path it links exists; ADR numbers are sequential; the decisions in `docs/discovery.md` link to the ADRs instead of retelling them.
 3. Report the files in one short list. Edits on request.
 4. Delete `~/.claude/dpr-discovery/<key>/`: its content is now in the Audit of `docs/discovery.md`.
 5. **Profile.** List stable preferences this session revealed that the profile lacks or contradicts (a few lines). Ask whether to add them; with no profile, offer to create it from this session. Edit only on a yes.
