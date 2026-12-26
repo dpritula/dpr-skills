@@ -1,6 +1,6 @@
 # Phase 3: Fix
 
-Input: the name, the branch (or "no git" and the work folder), and one of: this conversation (S), the brief's path (M), an OpenSpec change (M with OpenSpec). The ground rules of `SKILL.md` (next to this folder) apply.
+Input: the name, the branch (or "no git" and the work folder), and one of: this conversation (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
 
 No commits in this phase.
 
@@ -10,7 +10,7 @@ The current branch must be `fix/<name>`. `git status --porcelain` may show only 
 
 ## 2. Load the plan
 
-- **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/skills/dpr-feature/SKILL.md` → "S path", item 4 (read only that section), with the approved plan of step 8.
+- **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/dpr/shared/flow/mini-spec.md`, with the approved plan of step 8.
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the diagnosis; if the code contradicts the brief, stop and ask.
 - **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`). The specs and `grilling.md` only where a task points to them.
 
@@ -18,11 +18,7 @@ The current branch must be `fix/<name>`. `git status --porcelain` may show only 
 
 ## 3. Test, then fix
 
-Who writes the code:
-
-- **This session**, by default.
-- **An implementation subagent**, when `Code:` in the brief (or the decision of step 7) names a stronger model than this session's: `Agent`, `subagent_type: "dpr-worker"` (`general-purpose` when the work needs the web, a browser or a connector, or when the type is missing, for the review too), that model and effort, description `Implement <name>`. Its prompt: the brief's path (for S: the acceptance criteria, the cause, the fix, the tests and the files, in a few lines), the rules below verbatim, the check command, "do not commit; report in at most 10 lines".
-- **One subagent per group**, when `tasks.md` has more than two groups: run them by `~/.claude/skills/dpr-feature/phases/apply.md` step 3.
+Who writes the code: `~/.claude/dpr/shared/flow/implement.md`; the stronger model, if any, is `Code:` in the brief or the decision of step 7. For an S fix the subagent's prompt gives the acceptance criteria, the cause, the fix, the tests and the files.
 
 Rules for whoever writes it:
 
@@ -45,16 +41,19 @@ The fix does not work, or the test passes before the fix: the diagnosis is wrong
 
 ## 5. Review
 
-The reviewer by `references/routing.md` → Review. A subagent is a `dpr-worker` in the foreground, description `Review: <name>`, with this prompt filled in:
+Follow `~/.claude/dpr/shared/flow/review.md` with:
 
-> Review the uncommitted fix of a bug (branch `<branch>`, repository root `<path>`; see it with `git diff` and `git status --short`, new files are untracked <without git: compare with the backup in `<path>`>). You did not write it. Do it yourself: no skills, no subagents, no edits. The bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <brief path, change folder, or three lines>. Check: does the change remove the cause or only the symptom; is every acceptance criterion met; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); project rules in `CLAUDE.md`; anything beyond the fix's scope. Read by `grep -n` and windows of at most ~150 lines. Report at most 10 findings, most severe first, each: `file:line`, the problem, a concrete failure scenario, the proposed fix. No findings is a valid answer.
+- reviewer: `~/.claude/dpr/shared/flow/models.md` → Review;
+- subject: "the uncommitted fix of a bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <brief path, change folder, or three lines>";
+- check list: "does the change remove the cause or only the symptom; is every acceptance criterion met; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); anything beyond the fix's scope";
+- limit: 10.
 
-Fix the real findings and repeat step 4 for what they touch. A finding that changes the agreed behaviour or scope goes to the user as a card. Findings outside the scope go to the report.
+After fixing the findings repeat step 4 for what they touch.
 
 ## 6. The user checks the result
 
-Show: the cause in one line, the files changed, the regression test, each acceptance criterion with how it was checked, the checks and their results, the review findings fixed and left, and how to see it fixed (the start command, the page, the original steps). Wait for the verdict. What they report is fixed here the same way, test first; a report that contradicts the plan also corrects the brief or the spec.
+The same file → The user checks the result. Show also the cause in one line, the regression test, and each acceptance criterion with how it was checked; "how to see it" starts from the original steps. What the user reports is fixed test first.
 
 ## 7. Go on
 
-The user's approval is the go-ahead: continue with `phases/finish.md` in this session. The commit still waits for its own yes.
+Continue with `phases/finish.md` in this session.

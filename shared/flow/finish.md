@@ -1,0 +1,48 @@
+# Flow: finish
+
+Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/finish.md`). Runs in the session that did the work, after the user accepted the result. The skill's finish phase gives the commit type, the body of the pull request, what to do with the roadmap and the audit's flow and size, and wins over this file.
+
+## 1. Check the start
+
+The current branch is the change's branch; with OpenSpec, every task in `tasks.md` is done. Otherwise stop and ask.
+
+## 2. Archive the OpenSpec change
+
+Only if there is one. Follow the project's archive rules (`openspec/config.yaml`, `operations.archive`). Where it says nothing:
+
+1. `openspec archive <name> --yes`. The CLI applies every kind of delta (ADDED, MODIFIED, REMOVED, RENAMED) mechanically and refuses a MODIFIED block that would drop a scenario the main spec still has.
+2. Check the result with `git diff --stat openspec/specs`: only the capabilities the change touches.
+3. Only if the CLI refuses: sync the specs with the `openspec-sync-specs` skill, then `openspec archive <name> --yes --skip-specs`.
+
+## 3. Bring the artifacts up to date
+
+Only what the change made untrue or incomplete. Start from the brief's "Docs and ADRs affected", then search for the changed behaviour, names and commands (`grep -rn` in `docs/`, `README.md`, `CLAUDE.md`) instead of reading the docs.
+
+| Artifact | When |
+|---|---|
+| `docs/`, `README.md` | they describe the old state, or the change adds something they should explain: the model, reasons and links, no restated requirements |
+| ADR | a decision that is hard to reverse or that later work must respect, the rationale in `design.md` included; a superseded ADR keeps its text, its status line points to the new one |
+| Open questions, known issues | the change settles one |
+| Roadmap | as the skill says |
+| Changelog | the project keeps one |
+| `CLAUDE.md` | a command or a convention it states changed: update it. One new line that would prevent a likely mistake: propose it, add it only on a yes |
+
+Run the project's quiet checks again if anything they cover changed. List in a few lines what was updated and what was checked and left.
+
+## 4. Commit, push, pull request
+
+**With git.** Show in a few lines what goes into the commit (`git status --short`, grouped). Ask with `AskUserQuestion`: commit, push and open a pull request into `develop` (recommended); commit only; not yet.
+
+- **Commit:** everything of this change, one Conventional Commit (`<type>(<scope>): <summary>`), with the attribution lines the session gives. Never commit files that look like secrets.
+- **Push:** `git push -u origin <branch>`.
+- **Pull request:** `gh pr create --base develop`, short: what the skill lists, and the checks that passed. `Refs #<n>` for an issue (a merge into `develop` does not close it; closing it is the user's call). Step 5 adds the token audit to it. Then follow the app's rules for a new pull request. No remote or no `gh`: commit only, and say so.
+
+**Without git.** No commit: report the changed and created files, the diff against the backup, the backup's path and how to undo.
+
+## 5. Token audit and insights
+
+The last step of the work, whatever the answer in step 4 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with the skill's `--flow` and the size of the change.
+
+## 6. Close
+
+Report in a few lines: what was done, the artifacts updated, the pull request link, what is left and what still needs the user. The work folder may stay; it is never committed. The flow is over, unless the skill says what follows.

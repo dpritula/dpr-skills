@@ -1,4 +1,4 @@
-# Size, OpenSpec, model
+# Size and OpenSpec
 
 Read at step 7, when the cause is known. Judge the fix, not the area it is in or the drama of the symptom.
 
@@ -27,26 +27,6 @@ By the state of the spec, not by the size. No `openspec/` in the project: withou
 
 Behaviour invisible to a spec (performance, a crash in tooling, layout) is usually **without**.
 
-## Model and effort of the code
+## Model and review
 
-The least model that will get it right, judged by the difficulty of this change once the cause is known. A sensitive area raises the bar for the review, not automatically the model of the code: a one-line permission check with a clear cause is Sonnet work.
-
-| Model | When |
-|---|---|
-| Haiku, `low` | mechanical: a text, a constant, a rename, the same edit in many places |
-| Sonnet, `medium` | the default: a clear cause and a known way to fix it, whatever the area |
-| Opus, `medium` or `high` | the fix itself needs hard reasoning: concurrency and ordering, money or data-integrity algorithms, auth and security logic with more than one path, migrations of live data, an architectural seam |
-
-How it gets that model:
-
-- **S:** this session writes the code. If this session's model is below the one needed, an implementation subagent on that model writes it (`phases/fix.md` step 3).
-- **M:** the new session runs on that model. Haiku-level work in an M fix: a Sonnet session. If the model needed is above this session's, the new session runs on this session's model and starts an implementation subagent on the stronger one.
-- **M with OpenSpec:** the fix session is chosen the same way after propose; groups in `tasks.md` carry their own `> Model:` lines.
-
-## Review
-
-| Change | Reviewer |
-|---|---|
-| a few lines without logic (a text, a style, a constant) | self-review of the diff, no subagent |
-| Sonnet or Haiku code, ordinary area | fresh subagent, `sonnet`, `medium` |
-| Opus code, or any change to money, security, concurrency, migrations or data integrity | fresh subagent, `opus`, `high` |
+`~/.claude/dpr/shared/flow/models.md`: judged by the difficulty of the fix once the cause is known.
