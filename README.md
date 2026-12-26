@@ -1,24 +1,14 @@
 # dpr-skills
 
-Claude Code skills that carry a software project from the first raw idea to delivered features, for a solo developer or a small team working with AI agents.
+A software factory made of Claude Code skills: it takes a project from a raw idea towards production, for a solo developer or a small team working with AI agents. Today it reaches merged, reviewed features; release and operation are planned.
 
-Status: early. In daily use by the author; the newer skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap`, `/dpr-bootstrap`, `/dpr-fix`, `/dpr-chore`) have not yet been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
+Status: early. In daily use by the author; the table below says how far each skill has been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
 ## Intent
 
 AI agents write code fast, but on a project of any size they fail in predictable ways: they guess where requirements are vague, lose the thread in long sessions, praise their own work, let docs drift away from the code, and burn tokens re-reading context. These skills are a process built against those failures, while keeping the developer in charge of every decision that matters.
 
-Principles:
-
-- **Grill before building.** Each stage starts with an intensive interview over the user's raw thoughts. Questions come as cards with a recommended answer and a few reasonable alternatives, so most of them can be answered with one click. Ambiguity is the most expensive bug, so it is settled before any spec or code exists.
-- **Spec-driven, with tests.** Requirements live in specs (OpenSpec); every spec scenario is covered by a test; tests ship with each change, never later.
-- **One phase per session.** Long contexts get worse and dearer. Each phase runs in a fresh session, except a short closing one that follows the work it closes; the files on disk (briefs, specs, tasks) carry everything between phases, and a new session gets only a short pointer to them.
-- **Token economy as a design goal.** The right model for each job (strong models for grilling and review, cheaper ones for implementation), reference files loaded only at the step that needs them, quiet test output, deterministic CLIs for mechanical work. Cost is measured per change, not guessed.
-- **Independent review.** A fresh subagent that did not write the work reviews it: the code after implementation, the plan after discovery. A long agreeable dialogue is no basis for self-critique.
-- **Human in the loop.** Every phase transition, artifact and commit waits for an explicit yes. Nothing is committed or pushed without the user's command.
-- **Simple, but not primitive.** The simplest design that can grow without the architecture becoming the problem: a modular monolith with clear boundaries, OOP in the domain core, ports at the external boundaries. Deferred complexity gets a recorded trigger instead of being built up front.
-- **One source per fact.** Specs hold requirements, ADRs hold decisions, docs explain and link; nothing is retold in two places.
-- **Ceremony in proportion.** Small changes take a genuinely light path; the full flow is for work that needs it.
+In short: clarity before code, one owner per question, evidence over plausibility, ceremony in proportion, and the user decides. When these conflict, quality comes first, then the user's attention, then tokens, then speed. The principles, the method and what each station owns are in [docs/principles.md](docs/principles.md); known gaps and plans are in [docs/backlog.md](docs/backlog.md).
 
 ## The project flow (`skills/project-flow/`)
 
@@ -30,12 +20,15 @@ Principles:
 | Skill | Status | In one line |
 |---|---|---|
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence, economics and go-to-market. |
-| `/dpr-discovery` | new, untried | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
-| `/dpr-roadmap` | new, untried | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
-| `/dpr-bootstrap` | new, untried | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
+| `/dpr-discovery` | used once | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
+| `/dpr-roadmap` | used once | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
+| `/dpr-bootstrap` | used once, reworked since | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
-| `/dpr-fix` | new, untried | One bug from a raw report to pull request, with a proven cause and a regression test. |
+| `/dpr-fix` | in use | One bug from a raw report to pull request, with a proven cause and a regression test. |
 | `/dpr-chore` | new, untried | One change that is neither: infrastructure, CI, dependencies, tooling, refactoring, docs; live systems step by step. |
+| `/dpr-prototype` | planned | Optional, between discovery and roadmap: directions for UI, identity, texts, name and tone, simple prototypes, and design rules for the features. |
+| release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
+| skill review | planned | Reads the journal of findings of a project and proposes changes to the skills. |
 | handover | planned | Handing the project over. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
@@ -168,6 +161,7 @@ skills/<group>/<name>/  one folder per skill (SKILL.md plus its references, phas
   project-flow/         the project flow above
 shared/                 rules and scripts shared by several skills
 agents/                 subagent types the skills start (`dpr-worker`: file, search and shell tools only, so its context starts small)
+docs/                   principles of the factory and the backlog
 profile.example.md      an example of the user's preferences file
 install.ps1             links everything into ~/.claude
 ```
@@ -190,7 +184,7 @@ Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 
 ## Requirements
 
-- Windows: `install.ps1` and two scripts of `/dpr-bootstrap` need PowerShell; macOS and Linux are not supported yet.
+- Windows: `install.ps1` and two scripts of `/dpr-bootstrap` need PowerShell; macOS and Linux are not supported yet and come early in the [backlog](docs/backlog.md).
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
 - The OpenSpec CLI and its Claude Code skills `openspec-propose` and `openspec-sync-specs`, for `/dpr-feature`, and for `/dpr-fix` and `/dpr-chore` when they change a spec. `openspec init --tools claude` in the project adds the skills; `/dpr-bootstrap` runs it for you.
 - Bash (Git Bash on Windows) for the small check scripts in `shared/scripts/`, and Python 3 for `token_audit.py`.

@@ -1,6 +1,16 @@
 # dpr-skills
 
-Claude Code skills for running a software project with AI agents: the project flow (`skills/project-flow/`) and, later, other groups. Overview and install: [README.md](README.md). To be published on GitHub.
+A software factory: Claude Code skills that take a project from a raw idea to production and back. The project flow is in `skills/project-flow/`; other groups may follow. Overview and install: [README.md](README.md). The repository is public.
+
+## Principles
+**Before changing or adding a skill, a shared rule or a script, read [docs/principles.md](docs/principles.md)** and hold the change to it. In short:
+- Conflicts are settled in this order: quality → the user's attention → tokens → speed.
+- One owner per question; stations are independent and joined only by files.
+- The second use of a rule, step, prompt or artifact form moves it to `shared/`.
+- A change of a skill names the fact behind it (a journal entry, an audit number, a remark of the user).
+- Everything works on Windows, macOS and Linux: no new PowerShell-only or GNU-only scripts.
+
+Known departures and planned work: [docs/backlog.md](docs/backlog.md). Take the item's text from there, delete it when done, add what you find on the way instead of fixing it unasked. A request that contradicts a principle: say so before doing it; a changed principle is edited in `docs/principles.md` first.
 
 ## Conventions
 - Chat: Russian. Everything in the repository (skills, docs, commit messages): English.
@@ -20,11 +30,11 @@ Claude Code skills for running a software project with AI agents: the project fl
 - `SKILL.md` holds the process; anything needed only at one step goes to a reference file read at that step, so it does not sit in the context all session.
 - Imperative, compact, concrete; tables and lists over prose. Recommended options first; questions through `AskUserQuestion` following `shared/grilling.md`.
 - Mechanical work goes to deterministic commands and scripts in the skill (`scripts/`), not to generated text.
-- No personal data and no project-specific names (paths with user names, e-mails, client or project names): the repository will be public.
+- No personal data and no project-specific names (paths with user names, e-mails, client or project names): the repository is public. This covers `docs/` too: evidence is cited without naming the project.
 - When a skill changes status or a new one appears, update the table in `README.md`.
 
 ## Checking a change
-There are no automated tests. After changing a skill: check that every path it names exists (relative and installed), and that the files it says to read at a step are the ones it needs there. The real test is a run in a fresh session on a real or realistic project; findings come back here.
+There are no automated checks yet (backlog B3). After changing a skill: check that every path it names exists (relative and installed), and that the files it says to read at a step are the ones it needs there. The real test is a run in a fresh session on a real or realistic project; findings come back through the journal (`docs/principles.md` → Journal of findings; until it exists, the user brings them).
 
 ## Token economy
 Read only the skill being changed, and only the parts the change touches (`grep -n`, then a range). Do not load other skills "for context".
