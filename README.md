@@ -83,11 +83,12 @@ Turns a decided and planned project into one ready for its first feature. Works 
 
 - **Input:** phase 0's card, `CLAUDE.md`, ADRs and discovery where they exist; the user's input; otherwise a technical grilling. Architecture, conventions, stack and ADRs are found in the artifacts, taken from the input or settled in the grilling; product questions are never grilled.
 - **Modes:** roadmap (the card is the contract), standalone, lite for size S, and gap-filling for an existing repository (an inventory of present / add / conflict; nothing is overwritten).
-- **Grilling** over technical blocks: stack and current versions, layout and the architecture's dependency direction, tooling and the one check command, test wiring, local environment and secrets, the walking skeleton, CI, OpenSpec config and a baseline spec, git and licence, docs and agent files, a cross-platform sweep.
+- **Grilling** over technical blocks: stack and current versions, layout and the architecture's dependency direction, tooling and the one check command, test wiring, local environment and secrets, the walking skeleton, CI, OpenSpec config, git and licence, docs and agent files, a cross-platform sweep.
 - **Plan first, then a fresh Opus critic** reads only the plan, the roadmap card and the ADRs. The plan lives outside the project until the user's yes, so an interrupted run resumes.
-- **Execution in one session:** the conductor stays small; task groups run in fresh Sonnet subagents; installs, remote creation and pushes each need a separate yes; the branch is `<prefix>bootstrap` from an empty root commit.
+- **Sessions:** `bootstrap: Plan` (grilling, plan, and the foundation: repository, tooling, local environment, OpenSpec) → `bootstrap: Propose` (the walking skeleton's artifacts) → `bootstrap: Apply` (the skeleton, CI, docs, checks, finish). Lite mode and a repository that already has a working path stay in one session. Task groups run in fresh subagents; installs, commits, remote creation and pushes each need a separate yes; the branch is `chore/bootstrap`, in a new repository from an empty root commit.
+- **The walking skeleton is the first OpenSpec change:** its scenarios are approved with the plan, tests come first, and it is archived at the end. This tries the project's spec rules before the first feature, leaves the first main spec and an example change, and keeps the bootstrap plan in the archive. Repository, tooling and CI stay outside OpenSpec: they have no behaviour to specify. Lite mode and a repository that already has such a path get a baseline spec instead.
 - **Verification:** the one command runs in a fresh copy of the tree, a deliberately broken check must turn it red, the skeleton path is shown, and a fresh Opus subagent reviews the result against the plan and the card.
-- **Output:** a repository with OpenSpec initialized (`openspec/config.yaml` carries the project's rules), tooling, a skeleton with a test, CI, a PR template, `.claude/settings.json` and `.ignore`; `CLAUDE.md` Commands and Stack, ADRs, `README.md` and the roadmap status brought up to date; a commit series only on the user's command.
+- **Output:** a repository with OpenSpec initialized (`openspec/config.yaml` carries the project's rules), tooling, a skeleton with its spec, tests and archived change, CI, a PR template, `.claude/settings.json` and `.ignore`; `CLAUDE.md` Commands and Stack, ADRs, `README.md` and the roadmap status brought up to date; a commit series only on the user's command; a token audit by phase, added to the pull request if there is one.
 
 ### `/dpr-feature`
 
@@ -143,17 +144,17 @@ One change to what the product stands on, with the product behaving as before: i
 
 ## Shared rules (`shared/`)
 
-- `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common, one file per step, read when the step comes; the skills keep only what is their own:
+- `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common (`/dpr-bootstrap` uses some of them), one file per step, read when the step comes; the skills keep only what is their own:
   - `rules.md`: ground rules and loading the project's conventions; `start.md`: name, work folder, branch;
   - `grill-session.md`: research and the course of a grilling; `brief.md`: the form of the brief and its self-check;
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
-- `handoff.md`: how a phase starts the next one in a new session, and the current model ids.
-- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix` or `<name>: Chore` first, then `<name>: Propose` and `<name>: Apply`.
+- `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
+- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix or a chore by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile

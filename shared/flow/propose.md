@@ -1,12 +1,12 @@
 # Flow: write the OpenSpec artifacts
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/propose.md`). The propose phase of each skill names the brief, its differences and the handoff, and wins over this file.
+Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/propose.md`); `/dpr-bootstrap` uses it for its walking skeleton. The propose phase of each skill names the brief, its differences and the handoff, and wins over this file.
 
 The brief is the result of work the user already went through: do not ask again about anything it settles, and do not repeat its research or diagnosis.
 
 ## 1. Check the start
 
-`git branch --show-current` must be the change's branch, and `git status --porcelain` clean. Otherwise stop and ask.
+`git branch --show-current` must be the change's branch, and `git status --porcelain` clean. Otherwise stop and ask. Without git there is no branch to check and no commit in step 6: approval alone starts the next phase.
 
 ## 2. Read the brief
 

@@ -134,9 +134,9 @@ Then one round of cards (`grilling.md`), only those that apply:
 
 - **S:** no brief. Go on with `phases/fix.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`; the go-ahead of step 8 is the yes.
-  - With OpenSpec: next phase `propose`. Model, effort and permission mode: inherited.
-  - Without: next phase `fix`. Model and effort: from `flow/models.md`, never above this session's. `permission_mode`: `"acceptEdits"`, or inherited if yours is lower.
-  - Prompt inputs: the brief's absolute path; in place without git, "no git, work folder `<path>`" instead of the branch.
+  - With OpenSpec: next phase `propose`.
+  - Without: next phase `fix`; its model and effort, chosen by `flow/models.md`, stand in the brief's header line.
+  - Prompt inputs: the brief's absolute path.
 
 ### The brief
 

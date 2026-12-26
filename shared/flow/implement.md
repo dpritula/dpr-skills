@@ -1,6 +1,6 @@
 # Flow: who does the work
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/implement.md`). Read when the work starts.
+Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/implement.md`); `/dpr-bootstrap` uses only Task groups. Read when the work starts.
 
 - **This session,** by default.
 - **One implementation subagent,** when the plan names a stronger model than this session's.

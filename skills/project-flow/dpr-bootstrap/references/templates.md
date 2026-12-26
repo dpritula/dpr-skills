@@ -1,6 +1,6 @@
 # Artifact templates and edits
 
-Read at step 8 (and when a group needs a template). Artifacts are in the artifact language. Adapt to the stack; keep every file short.
+Read in the finish phase (and when a group needs a template). Artifacts are in the artifact language. Adapt to the stack; keep every file short.
 
 ## CLAUDE.md edits
 
@@ -94,7 +94,9 @@ rules:
 
 ## Baseline spec
 
-`openspec/specs/<capability>/spec.md`, one small capability about the project's own checks or health (e.g. `project-checks`). Form (verify with `openspec validate --specs`):
+Only when there is no skeleton change (`SKILL.md` → The flow).
+
+`openspec/specs/<capability>/spec.md`, one small capability: the observable behaviour of the path that exists (e.g. `system-health`). Form (verify with `openspec validate --specs`):
 
 ```markdown
 # <capability> Specification

@@ -16,7 +16,7 @@ Only if there is one. Follow the project's archive rules (`openspec/config.yaml`
 
 ## 3. Bring the artifacts up to date
 
-Only what the change made untrue or incomplete. Start from the brief's "Docs and ADRs affected", then search for the changed behaviour, names and commands (`grep -rn` in `docs/`, `README.md`, `CLAUDE.md`) instead of reading the docs.
+Only what the change made untrue or incomplete. Start from the brief's "Docs and ADRs affected" (with OpenSpec the brief is `grilling.md` in the archived change: read its header line and that section now if this session has not), then search for the changed behaviour, names and commands (`grep -rn` in `docs/`, `README.md`, `CLAUDE.md`) instead of reading the docs.
 
 | Artifact | When |
 |---|---|

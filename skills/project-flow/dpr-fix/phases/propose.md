@@ -1,6 +1,6 @@
 # Phase 2: Propose (M with OpenSpec)
 
-Input: the change name, the branch, and the brief at `.git/dpr-fix/<name>/brief.md`. Read `~/.claude/dpr/shared/flow/rules.md` first.
+Input: the change name, the branch, and the brief at the path the prompt gives. Read `~/.claude/dpr/shared/flow/rules.md` first.
 
 Follow `~/.claude/dpr/shared/flow/propose.md` with these differences. The brief holds a finished diagnosis: do not question its decisions.
 
@@ -11,4 +11,4 @@ Follow `~/.claude/dpr/shared/flow/propose.md` with these differences. The brief 
 - `design.md`: only when the brief records a choice between variants or a change of a contract, schema or concurrency; otherwise tell it to write none;
 - `tasks.md`: usually one to three groups. The first task writes the regression test for the reported case and sees it fail for the right reason (start from the reproduction in the work folder). No separate group for shared contracts unless the fix changes them.
 
-**Hand off** by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`. Next phase: `fix`. Model and effort: from the brief's header line, never above this session's; with more than two groups, Sonnet as a conductor. `permission_mode`: `"acceptEdits"`, or inherited if yours is lower. Prompt inputs: "with OpenSpec".
+**Hand off** by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`. Next phase: `fix`. Prompt inputs: "with OpenSpec".
