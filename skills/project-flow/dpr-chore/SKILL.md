@@ -132,9 +132,9 @@ The go-ahead covers the repository steps. It does not cover live steps: each of 
 
 - **S:** no brief, but the plan with live steps goes to `plan.md` in the work folder. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-chore`; the go-ahead of step 7 is the yes.
-  - With OpenSpec: next phase `propose`. Model, effort and permission mode: inherited.
-  - Without: next phase `apply`. Model and effort: from `flow/models.md`, never above this session's. `permission_mode`: `"acceptEdits"`, or inherited if yours is lower.
-  - Prompt inputs: the brief's absolute path; without git, "no git, work folder `<path>`" instead of the branch.
+  - With OpenSpec: next phase `propose`.
+  - Without: next phase `apply`; its model and effort, chosen by `flow/models.md`, stand in the brief's header line.
+  - Prompt inputs: the brief's absolute path.
 
 ### The brief
 

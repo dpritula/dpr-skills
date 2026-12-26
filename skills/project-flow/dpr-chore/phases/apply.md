@@ -12,7 +12,8 @@ The current branch must be `chore/<name>`. `git status --porcelain` may show onl
 
 - **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/dpr/shared/flow/mini-spec.md`, with the approved plan.
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the research; if what you find contradicts the brief, stop and ask.
-- **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`); of `grilling.md` only `## Done when`, `## Must stay the same` and the live steps of `## Plan`.
+- **M,** both kinds: the values to compare with are in `baseline.md` of the work folder.
+- **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`); of `grilling.md` (the brief) only the header line, `## Goal`, `## Done when`, `## Must stay the same` and the live steps of `## Plan`.
 
 **Gate:** "Done when" and "Must stay the same" are written down and confirmed by the user, and every step has its check and its way back. Missing: no edits; settle them first by `SKILL.md` → "Settle what counts as done".
 

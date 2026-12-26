@@ -98,7 +98,7 @@ Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row referenc
 
 ## Handoff to the next phase
 
-Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. Grill and propose run at the strongest level; apply, with finish in it, on Sonnet.
+Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. After the grill the next phase is `propose`; prompt inputs: the brief's absolute path.
 
 ## S path
 

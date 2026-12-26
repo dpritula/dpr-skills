@@ -54,7 +54,7 @@ Tell the user about them in the opening message (in the chat language); recogniz
 
 From the input and the sources, form your understanding and a size with one line of reasons:
 
-- **S**: days of work, one area, no significant data or integrations. Say that discovery is overkill and offer **lite mode** (recommended); a full run if the user insists. Lite mode is genuinely light: no draft file, no agenda walk, no realism estimate beyond one line, no critic, no questionnaire. At most 3 rounds, only on the stack, the conventions (languages, branches, spec-driven with tests) and the key risks; then the summary, one confirmation, and only `CLAUDE.md`; `/dpr-feature` is the next step.
+- **S**: days of work, one area, no significant data or integrations. Say that discovery is overkill and offer **lite mode** (recommended); a full run if the user insists. Lite mode is genuinely light: no draft file, no agenda walk, no realism estimate beyond one line, no critic, no questionnaire. At most 3 rounds, only on the stack, the conventions (languages, branches, spec-driven with tests) and the key risks; then the summary, one confirmation, and only `CLAUDE.md`, with its `## Scope`: it is all the next sessions get; `/dpr-bootstrap` is the next step, or `/dpr-feature` if the project already has a repository with its tooling.
 - **M / L / XL**: the full flow.
 
 Full run: create the draft (`references/draft.md`), with the raw input verbatim in its Audit.
@@ -126,9 +126,7 @@ Merge its answer into the draft: pros and contras, 5–10 each. Add your own poi
 ## 8. Handoff
 
 1. If `~/.claude/skills/dpr-roadmap/SKILL.md` does not exist, say that the next step is the roadmap skill, still to be written, and stop.
-2. Ask with `AskUserQuestion`: start `/dpr-roadmap` in a new session (recommended) or "later, myself". Lite mode: the next step is `/dpr-feature` instead. Start nothing without a yes.
-3. If `mcp__ccd_session__start_session` is not loaded, load it with `ToolSearch` (`select:mcp__ccd_session__start_session`, alone in its message). Call it with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, `title: "Roadmap: <project>"`, `prompt: "/dpr-roadmap"` followed by one line naming `docs/discovery.md` and `CLAUDE.md` as the input, and a one-paragraph `background` (the project and the paths discovery left; no retelling).
-4. If the app refuses because this turn was not started by the user, call it again with `initiation: "own_initiative"` and tell the user to click the card. Then stop.
+2. Follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-roadmap`, inputs `docs/discovery.md` and `CLAUDE.md`. Lite mode: `/dpr-bootstrap` instead (a feature needs a repository and a check command), or `/dpr-feature` if the project already has them; input `CLAUDE.md`. Then stop.
 
 ## Revision mode
 

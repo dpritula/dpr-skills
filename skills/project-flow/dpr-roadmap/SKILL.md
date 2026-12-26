@@ -48,7 +48,7 @@ Tell the user about them in the opening message (in the chat language); recogniz
 2. **Draft.** If `~/.claude/dpr-roadmap/<key>/draft.md` exists, show its state in two lines and ask: continue (recommended) or start over (rename the old one to `draft-<date>.md`).
 3. **Revision mode.** If the roadmap file exists (`CLAUDE.md` → Conventions → Roadmap; default `docs/roadmap.md`), follow "Revision mode" below.
 4. **Read** `CLAUDE.md`, `docs/discovery.md` up to `## Audit`, and the ADR titles and statuses (the first heading and the status line of each `docs/adr/*.md`).
-5. **Size S.** If discovery ran in lite mode or sized the project S, say that a roadmap is overkill and `/dpr-feature` is the next step. Continue only if the user insists.
+5. **Size S.** If discovery ran in lite mode or sized the project S, say that a roadmap is overkill and the next step is `/dpr-bootstrap` (its lite mode), or `/dpr-feature` if the project already has a repository with its tooling. Continue only if the user insists.
 6. **No `docs/discovery.md`.** Say that the roadmap builds on discovery and ask with `AskUserQuestion`: run `/dpr-discovery` first (recommended), or plan from what exists. Planning from what exists: read `CLAUDE.md` and the product and architecture docs it links, sweep existing code with the Explore agent (what is built, what the tooling is), and take the user's input as the source of scope. The planning grilling then also settles the MVP scope, non-goals, team, capacity and horizon; every gap becomes a `[risk]` assumption. Already built work becomes one "Already built" line in the header, not phases; with a working repository and tooling there is no phase 0.
 7. Read the profile, `~/.claude/dpr/shared/grilling.md`, `references/agenda.md` and `references/draft.md`.
 
@@ -116,10 +116,8 @@ Merge its answer: fix what you agree with; where you disagree, keep its point wi
 ## 8. Handoff
 
 1. **M0 first.** If the plan starts with a validation gate, the next step is the test itself, not bootstrap: say so, with the threshold and kill criteria, and stop.
-2. If the plan has no phase 0, the next step is `/dpr-feature` on phase 1.
-3. Ask with `AskUserQuestion`: start `/dpr-bootstrap` in a new session (recommended) or "later, myself". Start nothing without a yes.
-4. If `mcp__ccd_session__start_session` is not loaded, load it with `ToolSearch` (`select:mcp__ccd_session__start_session`, alone in its message). Call it with `initiation: "user_asked"`, `context: "fresh"`, `use_worktree: false`, `title: "Bootstrap: <project>"`, `prompt: "/dpr-bootstrap"` followed by one line naming phase 0 of `docs/roadmap.md`, `CLAUDE.md` and `docs/adr/` as the input, and a one-paragraph `background` (the project and the paths; no retelling).
-5. If the app refuses because this turn was not started by the user, call it again with `initiation: "own_initiative"` and tell the user to click the card. Then stop.
+2. If the plan has no phase 0, the next skill in step 3 is `/dpr-feature`, inputs the name of phase 1 and `docs/roadmap.md`.
+3. Follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-bootstrap`, inputs phase 0 of `docs/roadmap.md`, `CLAUDE.md` and `docs/adr/`. Then stop.
 
 ## Revision mode
 

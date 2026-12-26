@@ -125,10 +125,15 @@ Prices as of <date>.
 
 About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feature` step 1 reads the Conventions section). It must work for anyone who clones the project, so it relies on nobody's own `~/.claude/CLAUDE.md`. Never retell `docs/discovery.md`.
 
+Lite mode writes only this file, so it must hold what the next sessions need: "Size: S (lite)" and "next step: bootstrap" in the first line, the `## Scope` section, no ADR links, no `docs/` lines and no roadmap line.
+
 ```markdown
 # <Project>
 
 <one line: what it is and for whom>. Discovery done <date>; next step: roadmap.
+
+## Scope
+<lite mode only, 5–10 lines: what the first version does and for whom, the key scenarios, non-goals, key risks>
 
 ## Conventions
 - Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
