@@ -40,7 +40,7 @@ Stop before any edit, tell the user what is in the way in one line, and ask with
 | No `develop` | `git branch develop <default branch>` (pushed only on a separate yes) · stop |
 | No git, work on an existing project | work in place with a backup (below) · `git init` with a root commit of the current state, then the normal flow · stop |
 
-**Work in place, no git.** Only for `/dpr-fix` on an existing project; a feature or a bootstrap needs a repository. Before the first edit of a file, copy it to the skill's work folder outside the project, under `backup/` with its relative path; list the files you create in `backup/CREATED.txt`. There is no branch, commit or pull request: the result is the changed files, a diff against the backup (`git diff --no-index` or `diff -u`, file by file) and the backup's path, all named in the final report. To undo: copy the backup over, delete what `CREATED.txt` lists. Delete the backup only when the user says so.
+**Work in place, no git.** Only for `/dpr-fix` and `/dpr-chore` on an existing project; a feature or a bootstrap needs a repository. Before the first edit of a file, copy it to the skill's work folder outside the project, under `backup/` with its relative path; list the files you create in `backup/CREATED.txt`. There is no branch, commit or pull request: the result is the changed files, a diff against the backup (`git diff --no-index` or `diff -u`, file by file) and the backup's path, all named in the final report. To undo: copy the backup over, delete what `CREATED.txt` lists. Delete the backup only when the user says so.
 
 ## Finishing
 

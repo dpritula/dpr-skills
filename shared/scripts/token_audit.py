@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token and cost audit of one change made with a dpr skill (a feature or a fix).
+"""Token and cost audit of one change made with a dpr skill (a feature, a fix or a chore).
 
 Reads the local Claude Code transcripts of the project, finds the sessions of the
 change (titles "<name>: <Label>" as in shared/session-names.md, any title that contains <name>, and the first
@@ -12,7 +12,7 @@ Parts that are not a session of their own: "Finish" starts where the working
 session archives the change or commits; "<Phase>: woken by notes" is a session answering notes about the
 sessions it started, after its own work was over.
 
-Usage: python token_audit.py <change-name> [--flow feature|fix] [--project <root>]
+Usage: python token_audit.py <change-name> [--flow feature|fix|chore] [--project <root>]
        [--base <git ref>] [--current] [--sessions <id> <id> ...]
        [--log --size S|M|L] [--out <file.md>]
 
@@ -27,10 +27,11 @@ cache read, output); they match the totalCostUSD Claude Code records itself.
 import argparse, collections, contextlib, datetime, glob, io, json, os, re, subprocess, sys
 
 # The phases of each flow, in order. The first one is the session the user
-# started, titled by the flow ("<name>: Feature", "<name>: Fix") or not renamed at all. 'detail' phases show their subagents split by kind.
+# started, titled by the flow ("<name>: Feature", "<name>: Fix", "<name>: Chore") or not renamed at all. 'detail' phases show their subagents split by kind.
 FLOWS = {
     'feature': {'phases': ['Grill', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
     'fix': {'phases': ['Diagnose', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+    'chore': {'phases': ['Plan', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
 }
 SINGLE = 'Single session'  # the whole change ran in one session
 LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')

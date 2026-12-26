@@ -1,6 +1,6 @@
 # Handoff to the next phase
 
-Shared by the dpr skills that run one change in several sessions, `/dpr-feature` and `/dpr-fix` (installed at `~/.claude/dpr/shared/handoff.md`). Read it only when a phase ends. The phase file says which phase comes next, what to ask, and its model, effort and permission mode.
+Shared by the dpr skills that run one change in several sessions, `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/handoff.md`). Read it only when a phase ends. The phase file says which phase comes next, what to ask, and its model, effort and permission mode.
 
 1. Ask the user with `AskUserQuestion` whether to start the next phase in a new session (recommended), with the alternative the phase file gives, unless the phase's own last question already got that yes. Do not start it without a yes.
 2. If `mcp__ccd_session__start_session` is not loaded, load it with `ToolSearch` (`select:mcp__ccd_session__start_session`, alone in its message).
