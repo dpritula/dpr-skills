@@ -1,13 +1,13 @@
 # Token audit and insights
 
-Shared by `/dpr-feature` and `/dpr-fix` (installed at `~/.claude/dpr/shared/token-audit.md`). The last step of a change, so it covers almost all of its cost, this session included. It runs whatever the user answered about the commit. The audit never blocks the finish: if the script finds no sessions or fails, say so in one line and end the flow.
+Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/token-audit.md`). The last step of a change, so it covers almost all of its cost, this session included. It runs whatever the user answered about the commit. The audit never blocks the finish: if the script finds no sessions or fails, say so in one line and end the flow.
 
 ## 1. Run the script
 
 From the project root, with the arguments the skill's finish step gives:
 
 ```bash
-python ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md"
+python ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix|chore> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md"
 ```
 
 - `--current` adds this session: its title may lack the change's name if it could not be renamed.
