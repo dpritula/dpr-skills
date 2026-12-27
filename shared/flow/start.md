@@ -9,8 +9,9 @@ Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/d
 
    On a clash say what exists, its state in two lines, and ask: continue it, start over, or pick another name.
 2. **Create the branch** `<prefix><name>` by `git-flow.md` → Starting work. Do not push. If it cannot be created, follow its "When the branch cannot be created": the user decides.
-3. **Report in one line:** the branch, the base and its short hash, or "in place, backup at `<path>`".
-4. **Name this session** by `~/.claude/dpr/shared/session-names.md`.
+3. **Mark the roadmap.** Only if the change is a phase of a roadmap with a status column: set its row to `In progress`, nothing else in the file. Without git, back the file up first. The edit stays uncommitted and goes into the first commit of the change. No branch yet: do it when the branch is created.
+4. **Report in one line:** the branch, the base and its short hash, or "in place, backup at `<path>`".
+5. **Name this session** by `~/.claude/dpr/shared/session-names.md`.
 
 ## Work folder
 

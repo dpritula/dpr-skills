@@ -40,6 +40,8 @@ Read `flow/rules.md` now; it applies to every phase. In addition:
 
 If the input names a chore whose work folder (`flow/start.md` → Work folder) holds `rollout.md`, this is its rollout: read `phases/rollout.md` and follow it instead of the steps below.
 
+If the input names a phase of the roadmap (its name or number), or asks for the next one, read the overview and that phase's card: its scope and "Done when" are the request. Which phase is next, whether it can start and whether it is a chore: `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap. Another skill's phase, a spike or one in progress or done: say so and stop unless the user insists.
+
 ## 2. Read the request
 
 State in a few lines: what changes, why now, what prompted it. Find its kind; it decides what to research and what proves the result:

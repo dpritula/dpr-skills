@@ -6,7 +6,7 @@ The brief is the result of work the user already went through: do not ask again 
 
 ## 1. Check the start
 
-`git branch --show-current` must be the change's branch, and `git status --porcelain` clean. Otherwise stop and ask. Without git there is no branch to check and no commit in step 6: approval alone starts the next phase.
+`git branch --show-current` must be the change's branch, and `git status --porcelain` clean, except for the roadmap with this change's row set to `In progress` (`start.md`). Otherwise stop and ask. Without git there is no branch to check and no commit in step 6: approval alone starts the next phase.
 
 ## 2. Read the brief
 
@@ -51,6 +51,6 @@ Stop and wait for the user. Make the changes they ask for, here, and re-run step
 
 ## 6. Commit the artifacts
 
-When the user approves, ask with `AskUserQuestion`: commit the artifacts and start the next phase in a new session (recommended); commit only; not yet. On a commit answer, commit only `openspec/changes/<name>/` with a Conventional Commit such as `docs(openspec): propose <name>`. Do not push.
+When the user approves, ask with `AskUserQuestion`: commit the artifacts and start the next phase in a new session (recommended); commit only; not yet. On a commit answer, commit only `openspec/changes/<name>/`, and the roadmap if its row was set to `In progress`, with a Conventional Commit such as `docs(openspec): propose <name>`. Do not push.
 
 Then hand off as the skill's propose phase says.
