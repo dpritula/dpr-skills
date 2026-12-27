@@ -385,5 +385,20 @@ class Bootstrap(TempCase):
         self.assertEqual(sorted(self.project.rglob("*")), before)
 
 
+class Lint(TempCase):
+    def test_owner_only_in_copyright_line(self):
+        repo, home = self.tmp / "work", self.tmp / "home"
+        write(repo / "scripts/lint.py", (ROOT / "scripts/lint.py").read_text(encoding="utf-8"))
+        write(home / ".claude/dpr/denylist.txt", "jdoe\n")
+        owner = "Copyright (c) 2026 jdoe"
+        write(repo / "LICENSE", f"MIT License\n\n{owner}\n\nwritten by jdoe\n")
+        write(repo / "README.md", f"{owner}\n")
+        write(repo / "docs/LICENSE", f"{owner}\n")
+        code, out = run(sys.executable, repo / "scripts/lint.py", HOME=str(home), USERPROFILE=str(home))
+        self.assertEqual(code, 1, out)
+        found = [line.split(": [")[0] for line in out.splitlines() if "[personal]" in line]
+        self.assertEqual(sorted(found), ["LICENSE:5", "README.md:1", "docs/LICENSE:1"], out)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -212,4 +212,4 @@ The second runs the tests of the scripts; GitHub Actions runs both on Windows, m
 
 ## License
 
-Not chosen yet.
+[MIT](LICENSE)
