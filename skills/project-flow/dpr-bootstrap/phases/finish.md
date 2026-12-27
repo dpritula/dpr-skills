@@ -30,6 +30,6 @@ Read `references/templates.md` for the exact edits.
 ## 4. Wrap up
 
 1. Report in one short list: what was created, the one-command checks and their result, the archived skeleton change as the example for the first feature, ADRs, anything manual left (declined installs, unverified CI), and the deviations from the roadmap.
-2. Once the commits are made, delete `~/.claude/dpr-bootstrap/<key>/` (and temp copies of the verification).
-3. **Token audit.** Read `~/.claude/dpr/shared/token-audit.md` and follow it, whatever was answered about commits and the remote: name `bootstrap` (or this run's name), `--flow bootstrap`, `--size` `S` for lite, else `M`. It goes into the pull request if step 3 opened one.
+2. Once the commits are made and step 3 is done, delete `~/.claude/dpr-bootstrap/<key>/` (and temp copies of the verification).
+3. **Audit, quality and journal.** Read `~/.claude/dpr/shared/token-audit.md` and follow it, whatever was answered about commits and the remote: name `bootstrap` (or this run's name), `--flow bootstrap`, `--size` `S` for lite, else `M`; the review counters are those of the result review (`blocking` is serious), none for lite. The audit goes into the pull request if step 3 opened one.
 4. **Next.** Follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-feature`, inputs the next phase's name and `docs/roadmap.md`. No roadmap: input `CLAUDE.md` (its `## Scope` after a lite discovery) and the first change if the user named one; a project of size M or more without a plan: suggest `/dpr-roadmap` first.

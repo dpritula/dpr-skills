@@ -147,7 +147,7 @@ One change to what the product stands on, with the product behaving as before: i
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves to `.dpr/journal.md` of the project, outside git.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile

@@ -39,10 +39,10 @@ Run the project's quiet checks again if anything they cover changed. List in a f
 
 **Without git.** No commit: report the changed and created files, the diff against the backup, the backup's path and how to undo.
 
-## 5. Token audit and insights
+## 5. Audit, quality and journal
 
-The last step of the work, whatever the answer in step 4 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with the skill's `--flow` and the size of the change.
+The last step of the work, whatever the answer in step 4 was. Read `~/.claude/dpr/shared/token-audit.md` and follow it with the skill's `--flow`, the size of the change and the quality counters: the review's findings and the user's remarks from this session, the late questions from the brief and this session.
 
 ## 6. Close
 
-Report in a few lines: what was done, the artifacts updated, the pull request link, what is left and what still needs the user. The work folder may stay; it is never committed. The flow is over, unless the skill says what follows.
+Report in a few lines: what was done, the artifacts updated, the pull request link, the journal entries, what is left and what still needs the user. The work folder may stay; it is never committed. The flow is over, unless the skill says what follows.
