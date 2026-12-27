@@ -27,6 +27,9 @@ The user's standing preferences, read by the dpr skills (`/dpr-idea`, `/dpr-disc
 - OOP in the core (Fowler, GoF), SOLID, patterns only with a reason; stack idioms at the edges (UI, scripts, infrastructure).
 - Deferred complexity gets an evolution trigger and a cheap step now.
 
+## Environment
+- Development and tests on Windows with Docker Desktop (WSL2): scripts and tooling must be cross-platform (no bash-only npm scripts).
+
 ## Stack
 - No fixed preferences yet. Discovery adds them when they turn out to be stable.
 

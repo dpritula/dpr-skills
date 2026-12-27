@@ -34,7 +34,7 @@ Known departures and planned work: [docs/backlog.md](docs/backlog.md). Take the 
 - When a skill changes status or a new one appears, update the table in `README.md`.
 
 ## Checking a change
-There are no automated checks yet (backlog B3). After changing a skill: check that every path it names exists (relative and installed), and that the files it says to read at a step are the ones it needs there. The real test is a run in a fresh session on a real or realistic project; findings come back through the journal (`docs/principles.md` → Journal of findings; until it exists, the user brings them).
+**Run `python scripts/lint.py` before every commit**, and after each edit of a skill, since edits are live; commit only when it reports no errors. What it checks is in its header. A new entry in `scripts/lint_exceptions.txt` needs the user's yes; a removed repeat takes its entry with it. By hand, check what it cannot see: that the files a skill says to read at a step are the ones it needs there, and that no paragraph is a reworded copy. The real test is a run in a fresh session on a real or realistic project; findings come back through the journal (`docs/principles.md` → Journal of findings; until it exists, the user brings them).
 
 ## Token economy
 Read only the skill being changed, and only the parts the change touches (`grep -n`, then a range). Do not load other skills "for context".
