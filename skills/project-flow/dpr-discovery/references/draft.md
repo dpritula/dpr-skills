@@ -8,15 +8,15 @@
 # Discovery draft: <project>
 
 ## Session state
-Folder: <absolute path> · Mode: own | client (<client>) · Size: <S|M|L|XL> (lite | full | revision)
+Folder: <absolute path> · Type: <per shared/demand.md> · Mode: own | client (<client>) · Size: <S|M|L|XL> (lite | full | revision)
 Team: <who, capacity> · Horizon: <...> · Languages: chat <..>, artifacts <..>
 Agenda: [x] Problem and goals · [>] Users, scenarios and domain · [ ] ... · N/A: <block> (<reason>)
-Round: <n> · Questionnaires: client-questions-1.md (sent | answered)
+Round: <n> · `/dpr-idea` offered: no | yes, <answer> · Questionnaires: client-questions-1.md (sent | answered)
 
 ## Brief
 <the future sections of docs/discovery.md, under these headings (## level), filled as
 the session goes; a section with nothing settled yet stays out>
-Summary · Problem and goals · Validation · Users and scenarios · Domain · Scope · UI/UX and platforms ·
+Summary · Problem and goals · Demand · Users and scenarios · Domain · Scope · UI/UX and platforms ·
 Data · Architecture · Integrations · Non-functional requirements · Security and privacy ·
 Reliability and operations · AI-assisted development and token economy · LLM in the product ·
 Costs · Realism · Pros · Contras · Risks · Assumptions · Deferred

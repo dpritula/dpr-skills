@@ -13,6 +13,7 @@ Each phase is meant to be one change for a spec-driven feature workflow: size S 
 Check, and be concrete: every point names a phase number, a milestone or a discovery section. No flattery, no generic advice, no nitpicks.
 
 - **Coverage**: MVP scope items with no phase; phases with no basis in discovery; non-goals that crept in; `[risk]` assumptions and deferred questions never settled.
+- **Demand test**: a test planned in discovery's Demand block that has no place in the plan. Demand itself is not yours to judge: do not ask for evidence or for a test the block does not hold.
 - **Order**: dependencies that point forward; risky unknowns left late; the core value scenario reached later than it could be; layers built in isolation where a vertical slice would do.
 - **Size and shape**: phases too big for one change, or too small to stand alone; more than one capability in a phase.
 - **Checkability**: "Done when" that nobody can actually run; technical checks where a user check was possible.

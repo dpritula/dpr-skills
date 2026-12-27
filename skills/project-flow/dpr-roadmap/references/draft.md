@@ -6,11 +6,12 @@
 # Roadmap draft: <project>
 
 ## Session state
-Folder: <absolute path> · Mode: new | revision | without discovery · Step: <grilling | draft | review | final>
+Folder: <absolute path> · Type: <per shared/demand.md> · Mode: new | revision | without discovery · Step: <grilling | draft | review | final>
 Agenda: [x] Deadlines and release points · [>] MVP priority and cut line · [ ] ... 
 Round: <n>
 
 ## Planning inputs
+- Demand test: <what, status | none>; without discovery, the whole Demand block
 - Deadlines and releases: ...
 - Core scenario and ranking: ... · Cut line: ...
 - Spikes: ...

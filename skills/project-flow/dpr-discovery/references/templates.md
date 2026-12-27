@@ -19,10 +19,8 @@ The input of `/dpr-roadmap`. It reads the brief part and stops at `## Audit`. A 
 - Success metrics: <MVP> · <in a year>
 - Constraints: ...
 
-## Validation
-- Evidence so far: ...
-- Riskiest assumption: ...
-- Test before the main build: ... · Threshold: ... · Kill criteria: ...
+## Demand
+<the block of `~/.claude/dpr/shared/demand.md`, all six lines>
 
 ## Users and scenarios
 | Role | Needs | Key scenarios |
@@ -134,6 +132,7 @@ Lite mode writes only this file, so it must hold what the next sessions need: "S
 
 ## Scope
 <lite mode only, 5–10 lines: what the first version does and for whom, the key scenarios, non-goals, key risks>
+- Project type: <..> · Demand: <strength> · Test: <what, status | not needed> · Threshold: <..>
 
 ## Conventions
 - Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
