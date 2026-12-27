@@ -1,6 +1,6 @@
 # Flow: ground rules
 
-Shared by the skills that take one change to a pull request, `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/rules.md`). Every session of a flow reads it first. The skill or phase file that sent you here adds its own rules and wins where it says more.
+Shared by the skills that take one change to a pull request, `/dpr-feature`, `/dpr-fix` and `/dpr-chore`, and by `/dpr-spike` (installed at `~/.claude/dpr/shared/flow/rules.md`). Every session of a flow reads it first. The skill or phase file that sent you here adds its own rules and wins where it says more.
 
 ## Ground rules
 

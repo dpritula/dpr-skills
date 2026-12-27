@@ -74,6 +74,7 @@ Go block by block through the agenda. For each block, use its probes in `referen
 - Ask about everything that materially changes scope, architecture, cost, risk or the realism verdict. Decide minor points yourself and record them as assumptions.
 - Depth follows size and risk: a payment flow or personal data deserves more than a settings page.
 - **Red flags at once.** A blocker that changes the course (an unrealistic requirement, a legal stop, a contradiction, a budget that cannot cover the plan) is named immediately, with options, not saved for the end. Everything else accumulates in the draft for the final review.
+- **Only an experiment can answer,** and the architecture or the verdict hangs on it: `~/.claude/dpr/shared/flow/grill-session.md` → When only an experiment can answer. Anything less stays a `[risk]` assumption: the roadmap plans a spike for it.
 - **Costs** as soon as hosting and vendors are chosen: monthly ranges now and in a year, from current price lists, dated, with sources.
 - **Block checkpoint:** end it with a card: next block (recommended), go deeper, or accept defaults for what is left of the block.
 

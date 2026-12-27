@@ -1,6 +1,6 @@
 # Template: an ADR
 
-Shared by `/dpr-discovery` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/templates/adr.md`). Read when an ADR is written.
+Shared by `/dpr-discovery`, `/dpr-bootstrap` and `/dpr-spike` (installed at `~/.claude/dpr/shared/templates/adr.md`). Read when an ADR is written.
 
 `docs/adr/NNNN-<slug>.md`, next free number, in the artifact language, half a page. Only for decisions that are hard to reverse: architecture shape, language and framework, database, hosting, authentication, repository layout, and a few more at most.
 

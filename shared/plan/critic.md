@@ -1,10 +1,10 @@
 # Plan: the independent critic
 
-Shared by `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/critic.md`). Your judgment is bent by a long, agreeable dialogue; the critic sees only the result. The skill gives the prompt, the files the critic may read, and what always goes to the user.
+Shared by `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap`, and by `/dpr-spike` for a decision that is hard to reverse (installed at `~/.claude/dpr/shared/plan/critic.md`). Your judgment is bent by a long, agreeable dialogue; the critic sees only the result. The skill gives the prompt, the files the critic may read, and what always goes to the user.
 
 ## Start
 
-A fresh `Agent`: `subagent_type: "general-purpose"`, `model: "opus"`, `description: "Review: draft"` (`"Review: plan"` in `/dpr-bootstrap`), with the skill's prompt. Fill its placeholders: files by absolute path, `<language>` by the artifact language. Give it nothing else: no conversation, no justification.
+A fresh `Agent`: `subagent_type: "general-purpose"`, `model: "opus"`, `description: "Review: draft"` (`"Review: plan"` in `/dpr-bootstrap`, `"Review: spike"` in `/dpr-spike`), with the skill's prompt. Fill its placeholders: files by absolute path, `<language>` by the artifact language. Give it nothing else: no conversation, no justification.
 
 ## The answer
 

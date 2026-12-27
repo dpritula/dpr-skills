@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token and cost audit of one change made with a dpr skill (a feature, a fix, a chore or a project's bootstrap).
+"""Token and cost audit of one change made with a dpr skill (a feature, a fix, a chore, a spike or a project's bootstrap).
 
 Reads the local Claude Code transcripts of the project, finds the sessions of the
 change (titles "<name>: <Label>" as in shared/session-names.md, any title that contains <name>, and the first
@@ -13,7 +13,7 @@ session archives the change or commits; "<Phase>: woken by notes" is a session a
 sessions it started, after its own work was over. The first session of a bootstrap
 holds two phases: "Foundation" starts where it creates the repository or its branch.
 
-Usage: bash py.sh token_audit.py <change-name> [--flow feature|fix|chore|bootstrap] [--project <root>]
+Usage: bash py.sh token_audit.py <change-name> [--flow feature|fix|chore|spike|bootstrap] [--project <root>]
        [--base <git ref>] [--current] [--sessions <id> <id> ...]
        [--log --size S|M|L] [--out <file.md>]
        [--review-findings N --review-serious N] [--user-remarks N] [--late-questions N] [--fix-of <change-name>]
@@ -33,11 +33,12 @@ cache read, output); they match the totalCostUSD Claude Code records itself.
 import argparse, collections, contextlib, datetime, glob, io, json, os, re, subprocess, sys
 
 # The phases of each flow, in order. The first one is the session the user
-# started, titled by the flow ("<name>: Feature", "<name>: Fix", "<name>: Chore", "bootstrap: Plan") or not renamed at all. 'detail' phases show their subagents split by kind.
+# started, titled by the flow ("<name>: Feature", "<name>: Fix", "<name>: Chore", "<name>: Spike", "bootstrap: Plan") or not renamed at all. 'detail' phases show their subagents split by kind.
 FLOWS = {
     'feature': {'phases': ['Grill', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
     'fix': {'phases': ['Diagnose', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
     'chore': {'phases': ['Plan', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+    'spike': {'phases': ['Research', 'Finish'], 'detail': {'Research'}},  # one session as a rule
     # 'split': the command that moves the first session, and one that resumes it, to the second phase.
     'bootstrap': {'phases': ['Plan', 'Foundation', 'Propose', 'Apply', 'Finish'], 'detail': {'Plan', 'Foundation', 'Apply'},
                   'split': re.compile(r'(^|[;&|\n])\s*git (init|switch -c|checkout -b)\b')},

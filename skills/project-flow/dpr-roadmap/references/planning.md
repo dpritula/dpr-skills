@@ -8,7 +8,7 @@ Balanced by default:
 
 1. **M0 validation gate**, when the Demand block holds a test with the status `planned`, whatever the project type. Any other status, or no test: no M0, and nothing is said about missing evidence. Later milestones depend on its outcome. A test that needs something built first goes right after the phase that builds it, as the exit criterion of that milestone. The user may skip the gate; then the header records it, for a commercial project as a risk.
 2. **Phase 0**, the bootstrap.
-3. **Risky unknowns early**: a spike is a phase of a day or less with a checkable answer (a prototype result, benchmark numbers, a contract test, an ADR). Only risks that can change the plan; the rest wait for the phase that meets them.
+3. **Risky unknowns early**: a spike is a phase of a day or less with a checkable answer (does the API do it, benchmark numbers, which library). Only risks that can change the plan; the rest wait for the phase that meets them.
 4. **The core value scenario end-to-end** as early as possible: vertical slices through every layer, thin first and thickened later, rather than one layer at a time.
 5. **The rest** by value and dependency; mark the cut line.
 
@@ -22,11 +22,11 @@ Every phase names the skill that does it. Ask what the phase leaves behind:
 |---|---|---|
 | `feature` | new or different behaviour of the product | a scenario, a screen, an API, a core engine |
 | `chore` | the product behaving as before, on a better footing | a deploy pipeline, backups, a restore drill, monitoring, an upgrade, a refactoring |
-| `spike` | an answer that can change the plan; its code is thrown away | a benchmark, a trial of an unknown API |
+| `spike` | an answer that can change the plan; its code is thrown away; done by `/dpr-spike` | a benchmark, a trial of an unknown API |
 | `bootstrap` | the project's base | phase 0 only |
 
 - Work of two kinds is two phases, unless one part is trivial beside the other.
-- No skill runs a spike yet: the phase is marked `spike` and done by hand. Its "Done when" names the answer and where it is written down (an ADR, a doc).
+- A spike answers one question; two questions are two phases. Its card gives `/dpr-spike` the question (Goal), the decision it blocks (Settles) and the result that means yes ("Done when": "`docs/spikes/` answers whether ..., by <the measure>"). The phases that fall with a "no" name it in Depends: that is how they are held back.
 
 ## Effort
 

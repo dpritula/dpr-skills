@@ -21,8 +21,8 @@ Read at step 0. The planning grilling runs before any phase is sketched. Ask onl
 ## 3. Risks and spikes
 
 - Candidates from discovery: complexity drivers, Risks, `[risk]` assumptions, integrations with unknown APIs or limits, performance unknowns, LLM quality.
-- Which need an early spike, and in what form: a prototype, a benchmark, a contract test against the real service, an ADR.
-- Timebox (a day or less) and what result settles it.
+- Which need an early spike: the one question each answers, and what in the plan changes if the answer is no. Nothing changes: no spike.
+- What result settles it; a day of effort or less.
 - Tolerance for rework; which risks can wait until the phase that meets them.
 
 ## 4. Acceptance

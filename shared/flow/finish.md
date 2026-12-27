@@ -1,6 +1,6 @@
 # Flow: finish
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/finish.md`). Runs in the session that did the work, after the user accepted the result. The skill's finish phase gives the commit type, the body of the pull request, what to do with the roadmap and the audit's flow and size, and wins over this file.
+Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and, in part, `/dpr-spike` (installed at `~/.claude/dpr/shared/flow/finish.md`). Runs in the session that did the work, after the user accepted the result. The skill's finish phase gives the commit type, the body of the pull request, what to do with the roadmap and the audit's flow and size, and wins over this file.
 
 ## 1. Check the start
 
@@ -59,4 +59,4 @@ Report in a few lines: what was done, the artifacts updated, the pull request li
 
 **The work folder** (`start.md`) goes last: once the change is committed and pushed (no remote: committed), delete the folder of this change and no other. The commit, the pull request and the archived change hold what matters. Keep it, and say why in the report, if the commit or the push still waits, if there is no git (the backup is in it), or if it holds what is still to be read: `rollout.md`, `live-log.md` or `redesign.md`.
 
-**Next,** the last line, only if the project has a roadmap with statuses: the next phase and the command that starts it, by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap, counting this change as it now stands in the table. For example: "Next: #7 `db-backups`, after the merge: `/dpr-chore db-backups`". A spike: the line names it as work by hand. Live steps of this change still wait for the merge: they come first in the line. Only the line: do not start the phase.
+**Next,** the last line, only if the project has a roadmap with statuses: the next phase and the command that starts it, by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap, counting this change as it now stands in the table. For example: "Next: #7 `db-backups`, after the merge: `/dpr-chore db-backups`". Live steps of this change still wait for the merge: they come first in the line. Only the line: do not start the phase.

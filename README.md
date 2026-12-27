@@ -15,6 +15,8 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 ```
 /dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix, /dpr-chore
  what to build   idea → requirements    plan          repo and tools       one change at a time
+
+/dpr-spike, at any point: one question answered with evidence
 ```
 
 | Skill | Status | In one line |
@@ -26,6 +28,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
 | `/dpr-fix` | in use | One bug from a raw report to pull request, with a proven cause and a regression test. |
 | `/dpr-chore` | new, untried | One change that is neither: infrastructure, CI, dependencies, tooling, refactoring, docs; live systems step by step. |
+| `/dpr-spike` | new, untried | One question that blocks a decision, answered with evidence: research, the smallest experiment, a verdict. |
 | `/dpr-retro` | new, untried | Reviews the skills themselves: findings of real projects become changes with a measure, and earlier changes are checked against theirs. |
 | `/dpr-prototype` | planned | Optional, between discovery and roadmap: directions for UI, identity, texts, name and tone, simple prototypes, and design rules for the features. |
 | release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
@@ -65,7 +68,7 @@ The plan of work after discovery: milestones made of small phases, each phase on
 - **Input:** `docs/discovery.md` (up to its Audit), the ADRs and `CLAUDE.md`; optionally the user's priorities and deadlines. Without discovery it recommends running it, or plans from the project's docs and code with the gaps flagged as risks.
 - **Planning grilling first,** before any phase is sketched: deadlines and release points, MVP priority and the cut line, risks and spikes, who accepts phases and how.
 - **Ordering, balanced:** a validation gate (M0) when discovery planned a demand test, then phase 0 (the bootstrap scope for `/dpr-bootstrap`), risky unknowns early as small spikes, the core value scenario end-to-end as early as possible in vertical slices, the rest by value and dependency.
-- **Phases:** each names its skill: `/dpr-feature`, `/dpr-chore`, or a spike, which is done by hand until it has a skill. Effort in days, usually up to 5; one capability each; a stable number and a kebab-case name that becomes the change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
+- **Phases:** each names its skill: `/dpr-feature`, `/dpr-chore` or `/dpr-spike`. Effort in days, usually up to 5; one capability each; a stable number and a kebab-case name that becomes the change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
 - **Draft, then grilling of the draft** milestone by milestone; a timeline per milestone checked against discovery's range; every MVP item, risk and deferred question mapped to the phase that settles it.
 - **Independent review:** a fresh Opus subagent checks coverage, order, skills, efforts, checkability, phase 0 and the timeline.
 - **Output, only after an explicit yes:** `docs/roadmap.md` (an overview table with statuses, a Definition of done, a card per phase: goal, scope, "Done when", refs, what it settles, why here; Later milestones in one line each) and one line of `CLAUDE.md` pointing to the next step.
@@ -136,6 +139,18 @@ One change to what the product stands on, with the product behaving as before: i
 - **Order by the way of delivery:** what a system gets from the repository is rolled out after the merge (`/dpr-chore <name>` again); what is changed by hand is applied and proven before the pull request.
 - **Finish:** docs, ADRs, and a runbook for a procedure that will be repeated; one-off live steps are recorded in the pull request; the token audit.
 
+### `/dpr-spike`
+
+An answer to one question that talk cannot settle, with its evidence. At any point: a spike phase of the roadmap, a question raised by a discovery, a feature, a fix or a chore, or one of your own.
+
+- **Kinds:** capability (can this API do it), choice (which library), limit (does it hold under the load), quality (is the model or the way of making content good enough), cost.
+- **Criterion and limit first:** what means yes, what means no, and how many options, attempts and how much money, written down before the research. If every answer leads to the same action, there is no spike.
+- **Research, then the smallest experiment** on the riskiest claim. What it installs, calls and pays is listed and approved beforehand. Live systems of the project and real people's data stay out. An answer found in a primary source takes a light path without an experiment.
+- **Verdict:** yes, no or not proven, with the confidence and its reason; a fresh Opus critic when the decision is hard to reverse.
+- **Output:** `docs/spikes/<date>-<name>.md`, readable from its first screen, with all that is needed to repeat the check. Product code never changes.
+- **Afterwards:** a "no" holds back the roadmap phases that rested on it until `/dpr-roadmap` revises the plan; an ADR is written on your yes.
+- **Place:** its own branch `chore/spike-<name>` and pull request, or, for work that waits, the branch and the pull request of that work.
+
 ### `/dpr-retro`
 
 What must change in the factory itself, and did the last change help? Run in a clone of this repository, after a milestone or when a flow says that ten entries wait.
@@ -150,7 +165,7 @@ What must change in the factory itself, and did the last change help? Run in a c
 
 - `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common (`/dpr-bootstrap` uses some of them), one file per step, read when the step comes; the skills keep only what is their own:
   - `rules.md`: ground rules and loading the project's conventions; `start.md`: name, branch, and the work folder of a change (`.git/dpr/<name>/`);
-  - `grill-session.md`: research and the course of a grilling; `brief.md`: the form of the brief and its self-check;
+  - `grill-session.md`: research, when to offer a spike, and the course of a grilling; `brief.md`: the form of the brief and its self-check;
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
@@ -162,9 +177,9 @@ What must change in the factory itself, and did the last change help? Run in a c
 - `architecture.md`: the default architecture; `edge-cases.md`: what every plan and feature is checked against.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
-- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
+- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore`, `<name>: Spike` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore, a spike or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile

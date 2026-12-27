@@ -46,6 +46,7 @@ How the principles are carried out in every flow:
 | `/dpr-prototype` (optional, planned) | How does it look, read and feel? |
 | `/dpr-roadmap` | In which order and in which pieces? |
 | `/dpr-bootstrap` | What does the project stand on? |
+| `/dpr-spike` (when needed) | What is the answer to this one question, and what proves it? |
 | `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
 | release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
 | `/dpr-retro` | What must change in the factory itself, and did the last change help? |
@@ -76,6 +77,10 @@ All other stations are agnostic to the type.
 ### Prototype
 
 Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording, name and tone. It leaves design rules that features follow and throwaway prototypes. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
+
+### Spike
+
+Runs at any point, for the roadmap, for work that waits, or for the user. It owns the answer to one question and its evidence, in `docs/spikes/`. It never changes product code, requirements or the plan: a "no" holds back the roadmap phases that rested on it, and `/dpr-roadmap` replans. For work that waits, that work takes the decision and writes the ADR.
 
 ### Journal of findings
 
