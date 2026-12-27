@@ -23,7 +23,7 @@ Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a 
 
 - **Options about stack, architecture or tooling** also say how they affect work with AI agents (`references/agenda.md` → `## Agent-friendliness`).
 - **`[client]`** is a second tag, beside `[risk]`, for an assumption only the client can settle.
-- **Simplicity, not primitivism.** The default is the simplest solution that is flexible enough to grow: the baseline in `references/agenda.md` → `## Architecture baseline`. Every extra complexity must be justified by a stated requirement; every deferred one gets an evolution trigger and the cheap step to take now.
+- **Simplicity, not primitivism.** The default is the simplest solution that is flexible enough to grow: the baseline in `~/.claude/dpr/shared/architecture.md`. Every extra complexity must be justified by a stated requirement; every deferred one gets an evolution trigger and the cheap step to take now.
 - **Numbers are ranges with assumptions,** never invented facts. Prices carry a date and a source.
 - **Web research** only where a question needs fresh facts (current versions, vendor prices and limits, competitors and analogues): standard search, and say what you are checking. Extended search only with the user's yes.
 
@@ -109,8 +109,8 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 ## 7. Write the artifacts
 
-1. Read `references/templates.md` and write, in the artifact language: `CLAUDE.md`, `docs/discovery.md`, `docs/adr/NNNN-<slug>.md` (3–7 ADRs, only for decisions that are hard to reverse).
-2. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: `CLAUDE.md` is about 100 lines or less, holds the token rules and does not repeat `docs/discovery.md`; every path it links exists; ADR numbers are sequential; the decisions in `docs/discovery.md` link to the ADRs instead of retelling them.
+1. Write, in the artifact language: `CLAUDE.md` by `~/.claude/dpr/shared/templates/claude-md.md`, `docs/discovery.md` by `references/templates.md`, and 3–7 ADRs by `~/.claude/dpr/shared/templates/adr.md`. Lite mode: only `CLAUDE.md`, so read only its template.
+2. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: `CLAUDE.md` is about 100 lines or less, holds the token rules, does not repeat `docs/discovery.md` and names no path under `~/.claude` (the check in its template); every path it links exists; ADR numbers are sequential; the decisions in `docs/discovery.md` link to the ADRs instead of retelling them.
 
 ## 8. Handoff
 

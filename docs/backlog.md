@@ -10,7 +10,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 |---|---|---|---|---|
 | A4 | Roadmap calls every phase "one change for `/dpr-feature`". The real plan held a deploy pipeline, backups with monitoring and a restore drill, which are chores | `dpr-roadmap/SKILL.md`, `references/planning.md`, `templates.md` | a Flow column (feature or chore) in the overview; the handoff follows it | 2 |
 | A5 | S and M mean different things: days of work in roadmap, lines and kinds of risk in feature, reversibility in chore. A roadmap S with a migration is an M in feature | `planning.md` → Sizes, `dpr-feature/SKILL.md`, both `routing.md` | roadmap gives effort under another name, or one definition in `shared/` | 10 |
-| A6 | Bootstrap writes a link to `~/.claude/dpr/shared/git-flow.md` into the project's `CLAUDE.md`, which by discovery's rule must work for anyone who clones the project | `dpr-bootstrap/references/templates.md` → CLAUDE.md edits | write the rule itself in one line | 3, 12 |
 | A7 | `In progress` is a roadmap status that `/dpr-feature` checks, but no skill sets it. The real roadmap also needed `Postponed` and `Waits for #N` | `dpr-roadmap/references/templates.md`, `flow/start.md` | set it when the branch is created, or drop it; add the two statuses | 10 |
 | A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
 | A11 | A skill renamed or removed in the repository leaves its dead link in `~/.claude/skills` | `install.py` | remove links that point into the copy or this folder and lead nowhere | 12 |
@@ -29,11 +28,9 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Fix | P |
 |---|---|---|---|
-| C2 | Two templates of the project's `CLAUDE.md` and of an ADR, already different | `shared/templates/`, used by discovery and bootstrap | 10 |
 | C3 | Work folders follow three schemes: `~/.claude/dpr-<skill>/<key>/`, `.git/dpr-feature/<name>.md`, `.git/<skill>/<name>/` | `~/.claude/dpr/work/<key>/` for planning and one folder per change under `.git/dpr/` | 10 |
 | C4 | The working phase is `phases/fix.md` in fix and `apply.md` elsewhere, with exceptions for it in the handoff and in the audit script | rename to `apply.md` | 10 |
 | C5 | Bootstrap has its own group prompt, review and report limit beside `implement.md` and `review.md`, always on Sonnet and `general-purpose` | use `flow/implement.md`, `flow/models.md` and `flow/review.md`; keep only the check lists | 10 |
-| C6 | Architecture defaults and edge cases are listed in discovery, bootstrap and feature, architecture also in the profile | one list each in `shared/` | 10 |
 
 ## D. Cost, with evidence
 
@@ -49,8 +46,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 ## Order
 
 1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
-2. **C2**: `shared/templates/`.
-3. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
-4. **B5**, then **B4**.
+2. **A4, A5, A7, A8, A11, C3–C5, D1–D6** in small changes, grouped by file.
+3. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.

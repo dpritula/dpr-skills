@@ -148,6 +148,8 @@ One change to what the product stands on, with the product behaving as before: i
   - `rules.md`: ground rules, work folder and draft, session commands, the start of a session and the course of its rounds;
   - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
 - `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
+- `templates/`: the forms of files that more than one skill writes into a project: `claude-md.md` (the project's `CLAUDE.md`) and `adr.md`.
+- `architecture.md`: the default architecture; `edge-cases.md`: what every plan and feature is checked against.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
@@ -157,7 +159,7 @@ One change to what the product stands on, with the product behaving as before: i
 
 ## Profile
 
-`~/.claude/dpr/profile.md` holds the user's standing preferences: team, process, languages, architecture approach, stacks, how estimates are made. The skills use it to pick their recommended options; the alternatives always stay, and a project's own `CLAUDE.md` and ADRs win over it. `profile.example.md` is an example.
+`~/.claude/dpr/profile.md` holds the user's standing preferences: team, process, languages, departures from the default architecture, stacks, how estimates are made. The skills use it to pick their recommended options; the alternatives always stay, and a project's own `CLAUDE.md` and ADRs win over it. `profile.example.md` is an example.
 
 ## Layout
 
