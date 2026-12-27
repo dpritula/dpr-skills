@@ -48,6 +48,7 @@ How the principles are carried out in every flow:
 | `/dpr-bootstrap` | What does the project stand on? |
 | `/dpr-spike` (when needed) | What is the answer to this one question, and what proves it? |
 | `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
+| `/dpr-explain` (at any point) | How is the project built, and why that way? |
 | release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
 | `/dpr-retro` | What must change in the factory itself, and did the last change help? |
 
@@ -81,6 +82,10 @@ Runs between discovery and roadmap, or right after idea. Discovery owns platform
 ### Spike
 
 Runs at any point, for the roadmap, for work that waits, or for the user. It owns the answer to one question and its evidence, in `docs/spikes/`. It never changes product code, requirements or the plan: a "no" holds back the roadmap phases that rested on it, and `/dpr-roadmap` replans. For work that waits, that work takes the decision and writes the ADR.
+
+### Explain
+
+Runs at any point, on any project. Its page is derived and stays out of git: the facts live in the code, the specs and the ADRs, and where these disagree the page follows the code. It changes nothing: disagreements and bugs it meets go to a list for `/dpr-chore`, `/dpr-fix` or the user. The page serves a handover as it is; the change of owner (accounts, keys, payments) is nobody's yet.
 
 ### Journal of findings
 

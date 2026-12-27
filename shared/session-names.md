@@ -4,7 +4,7 @@ Shared by every dpr skill that takes one change through a flow (installed at `~/
 
 | Session | Label |
 |---|---|
-| The first one, which the user started | the flow: `Feature` (`/dpr-feature`), `Fix` (`/dpr-fix`), `Chore` (`/dpr-chore`), `Spike` (`/dpr-spike`), `Plan` (`/dpr-bootstrap`, whose change name is `bootstrap`); a new skill adds its own row here |
+| The first one, which the user started | the flow: `Feature` (`/dpr-feature`), `Fix` (`/dpr-fix`), `Chore` (`/dpr-chore`), `Spike` (`/dpr-spike`), `Explain` (`/dpr-explain`), `Plan` (`/dpr-bootstrap`, whose change name is `bootstrap`); a new skill adds its own row here |
 | One that writes the OpenSpec artifacts | `Propose` |
 | One that does the work, in any flow | `Apply` |
 | One that applies live steps after the merge (`/dpr-chore`) | `Rollout` |
