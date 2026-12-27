@@ -1,6 +1,6 @@
 # Draft format
 
-`~/.claude/dpr-idea/<key>/draft.md`, next to the `research/` folder of report files. The working memory of the session: it survives compaction and lets `/dpr-idea` resume in a new session. Write it in the artifact language. Every statement in the Brief is settled or tagged; the discussion lives in the Audit.
+`draft.md` in the work folder, next to the `research/` folder of report files. The general rules and the form of the Audit are in `~/.claude/dpr/shared/plan/rules.md` → The draft.
 
 ```markdown
 # Idea draft: <working name or "(none yet)">
@@ -8,7 +8,8 @@
 ## Session state
 Folder: <current folder> · Project folder: <chosen at step 9 | not yet> · Path: own idea | domain | blank · Languages: chat <..>, artifacts <..>
 Phase: [x] Founder · [>] Domain · [ ] Pain map · [ ] Verification · [ ] Long-list · [ ] Shortlist · [ ] Deep dive · [ ] Grilling · [ ] Critique · [ ] Final
-Round: <n> · Threshold: ≥ $<n>/month net, realistic scenario, ≤ <n> months after launch
+Type: <per shared/demand.md> · Demand research: on | off
+Round: <n> · Threshold: <commercial: ≥ $<n>/month net, realistic scenario, ≤ <n> months after launch | the sign of success>
 
 ## Founder
 Capacity: <h/week, for how long> · Allowed sizes: <..> (<reason>) · Horizon: <..> · Budget: <..>
@@ -17,7 +18,7 @@ Motivation: <..> · Hard no: <..> · Unfair advantage: <..>
 Weights: <criterion weight, ...>
 
 ## Pains
-<the pain map per demand.md, plus columns: user mark · verdict (passed | short: <condition> | refuted) · report file>
+<with research off: the need in the user's or the client's words. Else the pain map per demand.md, plus columns: user mark · verdict (passed | short: <condition> | refuted) · report file>
 Not read: <closed sources, and whether the user supplied the text>
 
 ## Candidates
@@ -36,12 +37,5 @@ a section with nothing settled yet stays out>
 - <question still to ask, with the phase it belongs to>
 
 ## Audit
-### Raw input
-<the user's original message verbatim; later raw thoughts, dated>
-### Decision trail
-- <topic>: asked | user's own | assumption | assumption [risk] | from research | from critic
-### Critic review
-<verbatim, when it arrives>
+<the common form; one more source in the trail: from research; the critic's answer verbatim>
 ```
-
-Tags on assumption lines: `[risk]` an unconfirmed value the verdict depends on; every `[risk]` line also appears under Risks in the Brief.

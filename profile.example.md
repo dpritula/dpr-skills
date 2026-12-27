@@ -20,12 +20,13 @@ The user's standing preferences, read by the dpr skills (`/dpr-idea`, `/dpr-disc
 
 ## Idea research
 - English-language sources first (mature markets and audiences); a local scout for Russian- and Ukrainian-language sources in every search. A local idea is welcome when its demand is well confirmed.
+- Local sites for that scout: <professional communities, tech and business media, freelance boards of your market>.
 
 ## Architecture and design
-- Simple, but not primitive: flexible enough to grow without the architecture becoming the problem.
-- Default shape: modular monolith, modules by domain area, layers inside (domain / application / infrastructure), ports and adapters at the external boundaries, DI.
-- OOP in the core (Fowler, GoF), SOLID, patterns only with a reason; stack idioms at the edges (UI, scripts, infrastructure).
-- Deferred complexity gets an evolution trigger and a cheap step now.
+- The default of the skills (`~/.claude/dpr/shared/architecture.md`). Write here only what you want otherwise.
+
+## Environment
+- Development and tests on Windows with Docker Desktop (WSL2): scripts and tooling must be cross-platform (no bash-only npm scripts).
 
 ## Stack
 - No fixed preferences yet. Discovery adds them when they turn out to be stable.

@@ -8,9 +8,9 @@ Shared by every dpr skill that touches git (installed at `~/.claude/dpr/shared/g
 |---|---|---|---|
 | `main` | Released state | - | - |
 | `develop` | Integration branch; may feed a test environment (a project decision, no effect on the rules) | `main` | - |
-| `feat/<name>` | A feature, or the bootstrap (`feat/bootstrap`) | `develop` | `develop`, by pull request |
+| `feat/<name>` | A feature | `develop` | `develop`, by pull request |
 | `fix/<name>` | A fix | `develop` | `develop`, by pull request |
-| `chore/<name>` | Work that is neither a feature nor a fix: CI, docs, refactoring, dependencies | `develop` | `develop`, by pull request |
+| `chore/<name>` | Work that is neither a feature nor a fix: CI, docs, refactoring, dependencies; the project's bootstrap (`chore/bootstrap`) | `develop` | `develop`, by pull request |
 | `release/<name>` | Release preparation; reserved, no dpr skill creates it yet | `develop` | by the user |
 
 - `<name>` is kebab-case; for a roadmap change it is the change name.

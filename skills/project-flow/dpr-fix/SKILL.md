@@ -15,8 +15,8 @@ The user's input (`$ARGUMENTS` and attachments) describes wrong behaviour. It ma
 |---|---|---|---|
 | 1. Diagnose | this one | this file | always |
 | 2. Propose | new, model inherited | `phases/propose.md` | only M with OpenSpec |
-| 3. Fix | S: this one; M: new, model by difficulty | `phases/fix.md` | always |
-| 4. Finish | the fix session | `phases/finish.md` | always |
+| 3. Apply | S: this one; M: new | `phases/apply.md` | always |
+| 4. Finish | the apply session | `phases/finish.md` | always |
 
 So: **S** is one session. **M without OpenSpec** is two: diagnose, then fix and finish. **M with OpenSpec** is three: diagnose, propose, then fix and finish. **L** is not fixed here: a stopgap at most, and the redesign goes to `/dpr-feature` (step 8).
 
@@ -128,15 +128,15 @@ Then one round of cards (`grilling.md`), only those that apply:
 - **Damaged data**, if any: a repair as part of this fix, separately, or none.
 - **Go-ahead**: start the fix (recommended), adjust, or stop with the diagnosis only.
 
-**Size L.** Explain why the cause needs a redesign and ask: a stopgap in `fix/<name>` plus the redesign as a feature (recommended when a safe stopgap exists), the redesign only, or the stopgap only. The stopgap continues here as S or M, with its own acceptance criteria confirmed by the user; it names in the code and the pull request what it does not solve. For the redesign write the brief (below) as `.git/dpr-fix/<name>/redesign.md` and give the user the line to start it: `/dpr-feature <name for the redesign>: diagnosis in <absolute path>`.
+**Size L.** Explain why the cause needs a redesign and ask: a stopgap in `fix/<name>` plus the redesign as a feature (recommended when a safe stopgap exists), the redesign only, or the stopgap only. The stopgap continues here as S or M, with its own acceptance criteria confirmed by the user; it names in the code and the pull request what it does not solve. For the redesign write the brief (below) as `<work folder>/redesign.md` and give the user the line to start it: `/dpr-feature <name for the redesign>: diagnosis in <absolute path>`.
 
 ## 9. Hand over
 
-- **S:** no brief. Go on with `phases/fix.md` here.
+- **S:** no brief. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`; the go-ahead of step 8 is the yes.
-  - With OpenSpec: next phase `propose`. Model, effort and permission mode: inherited.
-  - Without: next phase `fix`. Model and effort: from `flow/models.md`, never above this session's. `permission_mode`: `"acceptEdits"`, or inherited if yours is lower.
-  - Prompt inputs: the brief's absolute path; in place without git, "no git, work folder `<path>`" instead of the branch.
+  - With OpenSpec: next phase `propose`.
+  - Without: next phase `apply`.
+  - Prompt inputs: the brief's absolute path.
 
 ### The brief
 

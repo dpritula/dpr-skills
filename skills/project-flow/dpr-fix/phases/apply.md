@@ -1,4 +1,4 @@
-# Phase 3: Fix
+# Phase 3: Apply
 
 Input: the name, the branch (or "no git" and the work folder), and one of: this conversation (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
 
@@ -12,7 +12,7 @@ The current branch must be `fix/<name>`. `git status --porcelain` may show only 
 
 - **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/dpr/shared/flow/mini-spec.md`, with the approved plan of step 8.
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the diagnosis; if the code contradicts the brief, stop and ask.
-- **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`). The specs and `grilling.md` only where a task points to them.
+- **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`). Of `grilling.md` (the brief) the header line, `## Problem`, `## Expected behaviour`, `## Reproduction`, `## Root cause` and `## Fix`: the checks, the review and the pull request need them. The specs only where a task points to them.
 
 **Gate:** the acceptance criteria are written down and come from the user (S: step 3 or 8 of the diagnosis; M: `## Expected behaviour` in the brief; with OpenSpec: the scenarios of the delta or main spec). Missing, or readable in two ways: no edits; settle them by `SKILL.md` → "Settle the expected behaviour" first, and correct the brief or the spec.
 

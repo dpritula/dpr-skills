@@ -15,7 +15,7 @@ Technical blocks only. For each block: skip what the artifacts settle (state it 
 - Package manager and workspace form (single package, workspaces, solution with projects).
 
 ## 3. Architecture and repository layout
-- Shape from the ADRs (default: modular monolith, modules by domain area, layers domain / application / infrastructure, ports and adapters at the external boundaries, DI).
+- Shape from the ADRs; where they are silent, from `~/.claude/dpr/shared/architecture.md` (read it only then).
 - The folder layout: top-level folders, where modules live, where tests live (beside the code or in a mirror tree), where docs, scripts and infra live.
 - One empty example module showing the layers and the dependency direction; how dependency direction is enforced (architecture test, linter rule, project references) and whether the skeleton includes that check.
 - Single repo vs several; one deployable vs several.
@@ -41,6 +41,7 @@ Technical blocks only. For each block: skip what the artifacts settle (state it 
 ## 7. Walking skeleton
 - The thin path through every layer, as the card or the architecture implies (e.g. health endpoint → database → UI page; CLI command → core → storage). The smallest path that proves the wiring; no domain features.
 - Its test, run by the one command and in CI, and what it proves.
+- Its spec: the capability's name and 2–4 scenarios of observable behaviour that later features keep (e.g. `system-health`: "Database reachable", "Database down"). They become the project's first OpenSpec change; lite mode or an existing path: a baseline spec instead.
 - How it is run by hand for the user's check (command, URL, expected output).
 
 ## 8. CI and deploy
@@ -53,15 +54,14 @@ Technical blocks only. For each block: skip what the artifacts settle (state it 
 - OpenSpec CLI: installed or to install; version.
 - `openspec init` with the Claude tool; where the generated agent files go; they are tracked, vendor skills are never edited (project rules go into `openspec/config.yaml`).
 - `openspec/config.yaml`: context (stack, conventions, links to docs, not retold) and per-artifact rules. Defaults: every scenario has a test; tasks list the scenarios they cover and put tests first; changes stay small, one capability each; names in the project's style. Ask for project-specific rules (e.g. bilingual specs, ID formats).
-- The baseline spec: one small capability about the project's own checks or health, so that the first feature has a spec to build beside and the scenario-to-test convention is exercised. Its name and scenarios.
 - Where specs and ADRs split (specs: requirements; ADRs: decisions); archive handling (`.ignore`).
 
 ## 10. Git and GitHub
-- Branches: fixed by `~/.claude/dpr/shared/git-flow.md` (`main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; the bootstrap branch is `feat/bootstrap`), not discussed; Conventional Commits, commit and push rule (default: only on the user's command).
+- Branches: fixed by `~/.claude/dpr/shared/git-flow.md` (`main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; the bootstrap branch is `chore/bootstrap`), not discussed; Conventional Commits, commit and push rule (default: only on the user's command).
 - `.gitattributes` and line endings (LF in the repository, and how Windows checkouts behave), `.gitignore` for the stack.
 - LICENSE: the choice is asked (client or commercial work often means none or proprietary); copyright holder.
 - PR template: the checklist (spec, tests, ADR if a decision changed, docs).
-- Remote: exists? URL? create? visibility? (Asked at the end, step 9; here only learn whether it is wanted, so CI can be planned.)
+- Remote: exists? URL? create? visibility? (Asked in the finish phase; here only learn whether it is wanted, so CI can be planned.)
 
 ## 11. Docs and agent files
 - `CLAUDE.md`: the sections to fill (Commands, Stack, Architecture rules, Testing, Working with AI agents); what is already there is kept.

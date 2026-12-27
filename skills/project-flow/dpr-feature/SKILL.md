@@ -44,8 +44,10 @@ Read `flow/rules.md` now; it applies to every phase. In addition: **planning onl
 
 - **Roadmap change.** The input names a planned change (its name, its number such as `#10`, or "the next one").
   - An exact match by name or number: use the roadmap's change name. Do not ask.
-  - A fuzzy match or "the next one" (the first change that is not done, in the roadmap's stated order): name the change you matched with its scope in one line and confirm it with `AskUserQuestion`.
-  - A change already marked done or in progress: say so and ask how to proceed.
+  - "The next one" in a `/dpr-roadmap` roadmap: by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap; in another one, the first change that is not done, in its stated order.
+  - A fuzzy match or "the next one": name the change you matched with its scope in one line and confirm it with `AskUserQuestion`.
+  - A change already marked done or in progress: say so and ask how to proceed. Postponed or waiting for another phase: the same.
+  - A phase whose skill is not `feature` (the same section of `handoff.md`, older roadmaps included): do not start it here. Name its command, or say that a spike is done by hand.
 - **Not on the roadmap.** Derive a short kebab-case name in the project's style (look at existing change names: usually a noun phrase of 2–4 words, such as `backtest-runs`). Ask with `AskUserQuestion`: your name first, marked as recommended, plus one alternative. The user may type their own name instead; use it as given (normalised to kebab-case). Do not add the change to the roadmap.
 - **Not a feature.** If the input describes a bug (the system departs from what was specified or clearly intended), offer `/dpr-fix`; if it changes no product behaviour (infrastructure, CI, dependencies, tooling, refactoring, docs), offer `/dpr-chore`; the user starts either. For a UI improvement set or anything else the project handles by its own flow, say which flow applies and why, and offer to switch to it. A diagnosis handed over by `/dpr-fix` (a bug whose cause needs a redesign) is a feature: read the brief it names and do not diagnose again. Continue here only if the user insists.
 
@@ -68,13 +70,13 @@ The goal: a deep, thorough session that leaves no question, contradiction, ambig
 Run it by `flow/grill-session.md` (opening message, rounds). For a feature:
 
 - **The opening** also gives the size you propose and the agenda. Choose the relevant topics: scope and non-goals, user scenarios, behaviour and states, data model and storage, API and contracts, UI, permissions and audit, errors and edge cases, settings and their defaults, limits and performance, recovery after restart or failure, migration and compatibility, testing and acceptance criteria, docs and ADRs to update, dependencies on other changes. Confirm the size in the first round.
-- **Edge cases to probe:** empty and missing data, limits and very large inputs, concurrency and repeated actions (idempotency), partial failure, restart and recovery, time zones and date boundaries, deleting or changing related entities, permissions and denied access, invalid input.
+- **Edge cases to probe:** the list in `~/.claude/dpr/shared/edge-cases.md`.
 - **The project's product rules** (audit, progress feedback, confirmations, settings with hints, and whatever the conventions list): check the feature against each one and ask where it applies non-obviously.
 - **Scope:** what is deliberately left out (non-goals), what belongs to another change on the roadmap.
 
 ### The brief
 
-`flow/brief.md` gives its form, the common sections and the self-check. Keep it at `.git/dpr-feature/<name>.md` and update it after every round. Header line and own sections:
+`flow/brief.md` gives its form, the common sections and the self-check. Keep it as `brief.md` in the work folder (`flow/start.md`) and update it after every round. Header line and own sections:
 
 ```markdown
 Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row reference or "not on the roadmap">
@@ -98,7 +100,7 @@ Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row referenc
 
 ## Handoff to the next phase
 
-Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. Grill and propose run at the strongest level; apply, with finish in it, on Sonnet.
+Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when the phase is over and follow it, with `<skill>` = `dpr-feature`. After the grill the next phase is `propose`; prompt inputs: the brief's absolute path.
 
 ## S path
 

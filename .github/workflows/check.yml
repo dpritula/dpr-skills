@@ -1,0 +1,34 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      # No setup-python on purpose: py.sh must find the Python the system has.
+      - name: Lint the skills
+        run: bash shared/scripts/py.sh scripts/lint.py
+      - name: Test the scripts
+        run: bash shared/scripts/py.sh scripts/test_scripts.py -v
+      - name: Install twice
+        run: |
+          bash shared/scripts/py.sh install.py --here
+          bash shared/scripts/py.sh install.py --here
+          test -f ~/.claude/skills/dpr-feature/SKILL.md
+          bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/skills/dpr-bootstrap/scripts/inventory.py

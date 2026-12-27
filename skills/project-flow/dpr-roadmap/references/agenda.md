@@ -2,7 +2,7 @@
 
 Read at step 0. The planning grilling runs before any phase is sketched. Ask only what `docs/discovery.md` and the user's input leave open; state the rest as understood.
 
-**Settled by discovery, not asked again:** team and capacity, horizon, stack, architecture, the MVP / Later / non-goals lists, NFRs, costs. Without discovery (step 0.6), settle the MVP scope, non-goals, team, capacity and horizon first.
+**Settled by discovery, not asked again:** team and capacity, horizon, stack, architecture, the MVP / Later / non-goals lists, NFRs, costs. Without discovery (step 0.5), settle the MVP scope, non-goals, team, capacity and horizon first.
 
 ## 1. Deadlines and release points
 
@@ -22,7 +22,7 @@ Read at step 0. The planning grilling runs before any phase is sketched. Ask onl
 
 - Candidates from discovery: complexity drivers, Risks, `[risk]` assumptions, integrations with unknown APIs or limits, performance unknowns, LLM quality.
 - Which need an early spike, and in what form: a prototype, a benchmark, a contract test against the real service, an ADR.
-- Timebox (a spike is S) and what result settles it.
+- Timebox (a day or less) and what result settles it.
 - Tolerance for rework; which risks can wait until the phase that meets them.
 
 ## 4. Acceptance

@@ -1,0 +1,6 @@
+# Paragraphs that still stand in several skills (docs/backlog.md, part C). Temporary: the list only shrinks.
+# <skills> | <the paragraph in lower case, without punctuation>, as scripts/lint.py prints it.
+dpr-chore, dpr-fix | 2 propose new model inherited phases propose md only m with openspec
+dpr-chore, dpr-fix | phases and references are next to this file read a phase file only when its phase starts steps shared with the other flows live in claude dpr shared flow named below as flow file read each one when its step comes
+dpr-chore, dpr-fix | read flow rules md now it applies to every phase in addition
+dpr-chore, dpr-feature, dpr-fix | input the change name the branch and the brief at the path the prompt gives read claude dpr shared flow rules md first

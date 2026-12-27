@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Token and cost audit of one change made with a dpr skill (a feature, a fix or a chore).
+"""Token and cost audit of one change made with a dpr skill (a feature, a fix, a chore or a project's bootstrap).
 
 Reads the local Claude Code transcripts of the project, finds the sessions of the
 change (titles "<name>: <Label>" as in shared/session-names.md, any title that contains <name>, and the first
@@ -10,16 +10,22 @@ tool results and repeated reads.
 
 Parts that are not a session of their own: "Finish" starts where the working
 session archives the change or commits; "<Phase>: woken by notes" is a session answering notes about the
-sessions it started, after its own work was over.
+sessions it started, after its own work was over. The first session of a bootstrap
+holds two phases: "Foundation" starts where it creates the repository or its branch.
 
-Usage: python token_audit.py <change-name> [--flow feature|fix|chore] [--project <root>]
+Usage: bash py.sh token_audit.py <change-name> [--flow feature|fix|chore|bootstrap] [--project <root>]
        [--base <git ref>] [--current] [--sessions <id> <id> ...]
        [--log --size S|M|L] [--out <file.md>]
+       [--review-findings N --review-serious N] [--user-remarks N] [--late-questions N] [--fix-of <change-name>]
 
 --current adds the session the script runs in, whatever its title (a first
 session that could not be renamed has no "<name>: <Label>" title). --log records the result as one line of
 ~/.claude/dpr/token-log.jsonl; a re-run for the same change replaces its line.
 --out writes the pull request section: the table, then the signals in <details>.
+
+The quality counters are logged as given; one left out is null, "not known", and a re-run keeps the
+number logged before. --fix-of names the change a fix repairs: "later_fixes" of that change is
+counted from these names. Lines logged before the counters existed have no such fields.
 
 Prices are list prices per million tokens (input, 5m cache write, 1h cache write,
 cache read, output); they match the totalCostUSD Claude Code records itself.
@@ -27,20 +33,24 @@ cache read, output); they match the totalCostUSD Claude Code records itself.
 import argparse, collections, contextlib, datetime, glob, io, json, os, re, subprocess, sys
 
 # The phases of each flow, in order. The first one is the session the user
-# started, titled by the flow ("<name>: Feature", "<name>: Fix", "<name>: Chore") or not renamed at all. 'detail' phases show their subagents split by kind.
+# started, titled by the flow ("<name>: Feature", "<name>: Fix", "<name>: Chore", "bootstrap: Plan") or not renamed at all. 'detail' phases show their subagents split by kind.
 FLOWS = {
     'feature': {'phases': ['Grill', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
     'fix': {'phases': ['Diagnose', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
     'chore': {'phases': ['Plan', 'Propose', 'Apply', 'Finish'], 'detail': {'Apply'}},
+    # 'split': the command that moves the first session, and one that resumes it, to the second phase.
+    'bootstrap': {'phases': ['Plan', 'Foundation', 'Propose', 'Apply', 'Finish'], 'detail': {'Plan', 'Foundation', 'Apply'},
+                  'split': re.compile(r'(^|[;&|\n])\s*git (init|switch -c|checkout -b)\b')},
 }
+QUALITY = ['review_findings', 'review_serious', 'user_remarks', 'late_questions']
 SINGLE = 'Single session'  # the whole change ran in one session
 LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')
 CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
         r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
 # Commands that start the finish. An S change is archived before the user's check, so there only the commit counts.
-# Without either, the finish starts at the audit itself.
-FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit|python3? \S*token_audit\.py)\b')
-FINISHING_SINGLE = re.compile(r'(^|[;&|\n])\s*(git commit|python3? \S*token_audit\.py)\b')
+# Without either, the finish starts at the audit itself. An empty commit is the root commit of a new repository.
+FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit(?![^;&|\n]*--allow-empty)|(?:python3?|bash \S*py\.sh) \S*token_audit\.py)\b')
+FINISHING_SINGLE = re.compile(r'(^|[;&|\n])\s*(git commit(?![^;&|\n]*--allow-empty)|(?:python3?|bash \S*py\.sh) \S*token_audit\.py)\b')
 TESTS = r'\.test\.|\.spec\.|_test\.|(^|/)test_|Tests?\.\w+$|(^|/)(e2e|tests?|__tests__)/'
 
 PRICES = {
@@ -95,7 +105,9 @@ def norm(text):
     return re.sub(r'[-_\s]+', ' ', text.lower())
 
 
-def find_sessions(meta, name, phases):
+def find_sessions(meta, name, phases, exact=False):
+    if exact:  # "bootstrap" is a common word: only the titles "bootstrap: <Label>"
+        return {sid for sid, (t, _, _) in meta.items() if norm(t).strip() in {norm(f'{name}: {p}') for p in phases}}
     low = norm(name)  # "report-indicator-overlays" also matches the title "Report indicator overlays"
     picked = {sid for sid, (t, _, _) in meta.items() if low in norm(t)}
     for sid, (t, parents, _) in meta.items():
@@ -204,9 +216,14 @@ def text_len(content):
     return sum(len(c.get('text', '')) for c in content or [] if isinstance(c, dict))
 
 
-def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=None):
+def first_time(path):
+    return next((d['timestamp'] for d in read_jsonl(path) if d.get('timestamp')), '')
+
+
+def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=None, split=None):
     """Add one transcript to the parts. `key` is its part; `finish` and `woken` are the
-    parts its calls go to after it archives the change or commits, or while it answers notes."""
+    parts its calls go to after it archives the change or commits, or while it answers notes;
+    `split` is (command pattern, part) for a session that holds two phases."""
     uses, reads = {}, collections.Counter()
     base_key, note, prev, prev_ts = key, False, None, None
     own = {'usd': 0.0, 'calls': 0, 'start': 0, 'peak': 0, 'model': None}
@@ -274,6 +291,8 @@ def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=No
                 uses[c.get('id')] = call_key(c.get('name'), inp, project)
                 if c.get('name') == 'Read':
                     reads[uses[c.get('id')]] += 1
+                if split and base_key == key and split[0].search(str(inp.get('command') or '')):
+                    base_key, sig['split'] = split[1], d.get('timestamp') or ''
                 if finish and (FINISHING_SINGLE if base_key[1].startswith(SINGLE) else FINISHING).search(str(inp.get('command') or '')):
                     base_key = finish
     sig['rereads'] += [(n, arg, base_key[1]) for arg, n in reads.items() if n > 1]
@@ -359,26 +378,61 @@ def code_lines(project, base):
     return code, tests
 
 
+def log_key(e):
+    return e.get('project'), e.get('flow'), e.get('name')
+
+
+def read_log():
+    """[line, its object or None if it is not ours to touch]"""
+    if not os.path.exists(LOG):
+        return []
+    rows = []
+    with open(LOG, encoding='utf-8') as f:
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                e = json.loads(line)
+            except ValueError:
+                e = None
+            rows.append([line.rstrip('\n'), e if isinstance(e, dict) else None])
+    return rows
+
+
 def write_log(entry):
-    """One JSON line per change; the line of an earlier run for the same change is replaced."""
-    key = lambda e: (e.get('project'), e.get('flow'), e.get('name'))
-    kept = []
-    if os.path.exists(LOG):
-        with open(LOG, encoding='utf-8') as f:
-            for line in f:
-                try:
-                    if key(json.loads(line)) == key(entry):
-                        continue
-                except (ValueError, AttributeError):
-                    pass  # not ours to drop
-                if line.strip():
-                    kept.append(line.rstrip('\n'))
-    kept.append(json.dumps(entry, ensure_ascii=False))
+    """One JSON line per change; the line of an earlier run for the same change is replaced.
+    Returns whether the change named by `fix_of` is in the log."""
+    rows = [r for r in read_log() if not r[1] or log_key(r[1]) != log_key(entry)]
+    rows.append(['', entry])
+    ours = [r for r in rows if r[1] and r[1].get('project') == entry['project']]
+    fixes = collections.Counter()  # id of the repaired change's row -> number of its fixes
+    found = False
+    for _, e in ours:
+        if e.get('fix_of'):
+            same = [r for r in ours if r[1].get('name') == e['fix_of'] and r[1] is not e]
+            # A fix may bear the name of the feature it repairs: the feature is meant.
+            same = [r for r in same if r[1].get('flow') != 'fix'] or same
+            if same:
+                fixes[id(same[-1])] += 1
+                found = found or e is entry
+    for r in ours:
+        n = fixes[id(r)]
+        if r[1] is entry or n != (r[1].get('later_fixes') or 0):
+            r[1]['later_fixes'] = n
+            r[0] = json.dumps(r[1], ensure_ascii=False)
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     tmp = LOG + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(kept) + '\n')
+        f.write('\n'.join(r[0] for r in rows) + '\n')
     os.replace(tmp, LOG)
+    return found
+
+
+def count(text):
+    n = int(text)
+    if n < 0:
+        raise ValueError
+    return n
 
 
 def main():
@@ -392,7 +446,16 @@ def main():
     ap.add_argument('--size', choices=['S', 'M', 'L'], help='size of the change, for the log')
     ap.add_argument('--out', help='write the pull request section to this file')
     ap.add_argument('--sessions', nargs='*', help='session ids (prefixes) instead of the title search')
+    ap.add_argument('--review-findings', type=count, help='real findings of the review')
+    ap.add_argument('--review-serious', type=count, help='the serious ones among them')
+    ap.add_argument('--user-remarks', type=count, help="corrections asked for at the user's check")
+    ap.add_argument('--late-questions', type=count, help='questions on behaviour or scope after the grilling')
+    ap.add_argument('--fix-of', help='name of the change this fix repairs')
     a = ap.parse_args()
+    if a.fix_of and a.flow != 'fix':
+        ap.error('--fix-of needs --flow fix')
+    if a.review_serious is not None and (a.review_findings is None or a.review_serious > a.review_findings):
+        ap.error('--review-serious is a part of --review-findings')
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except AttributeError:
@@ -405,7 +468,7 @@ def main():
     if a.sessions:
         sids = {s for s in meta if any(s.startswith(x) for x in a.sessions)}
     else:
-        sids = find_sessions(meta, a.name, phases)
+        sids = find_sessions(meta, a.name, phases, exact='split' in flow)
     if a.current:
         cur = os.environ.get('CLAUDE_CODE_SESSION_ID')
         if cur in meta:
@@ -416,22 +479,34 @@ def main():
         print(f'No sessions found for "{a.name}" in {base}')
         return 1
 
-    single = len(sids) == 1 and session_phase(min(sids), meta, sids, phases) == phases[0]
+    split = flow.get('split')
+    single = not split and len(sids) == 1 and session_phase(min(sids), meta, sids, phases) == phases[0]
     order = [SINGLE, phases[-1]] if single else phases
     detail = {SINGLE} if single else flow['detail']
+    has_apply = any(session_phase(s, meta, sids, phases) == 'Apply' for s in sids)
     seen, agents = set(), []
     parts = collections.defaultdict(Part)
-    sig = {'results': [], 'results_seen': set(), 'rereads': [], 'rebuilds': []}
+    sig = {'results': [], 'results_seen': set(), 'rereads': [], 'rebuilds': [], 'split': None}
     for sid in sorted(sids, key=lambda s: meta[s][2]):
         ph = SINGLE if single else session_phase(sid, meta, sids, phases)
+        if split and ph == phases[0] and sig['split'] is not None:
+            ph = phases[1]  # an earlier session had already begun the second phase
+        cuts = split and ph == phases[0]
+        # The first session of a bootstrap commits its foundation: no finish there if an apply session follows.
+        finishes = ph in detail and (not split or ph == 'Apply' or not has_apply)
         i = order.index(ph)
-        main_label = f'{ph}: conductor' if ph == 'Apply' and a.flow == 'feature' else f'{ph}: main' if ph in detail else ph
+        main_label = f'{ph}: conductor' if ph == 'Apply' and a.flow in ('feature', 'bootstrap') else f'{ph}: main' if ph in detail else ph
         scan(os.path.join(base, sid + '.jsonl'), seen, parts, sig, (i, main_label), a.project,
-             finish=(len(order) - 1, phases[-1]) if ph in detail else None, woken=(i, f'{ph}: woken by notes'))
+             finish=(len(order) - 1, phases[-1]) if finishes else None, woken=(i, f'{ph}: woken by notes'),
+             split=(split, (1, f'{phases[1]}: main')) if cuts else None)
         for sf in sorted(glob.glob(os.path.join(base, sid, 'subagents', '*.jsonl')), key=os.path.getmtime):
             kind, name = sub_info(sf[:-6] + '.meta.json')
-            label = f'{ph}: {kind}' if ph in detail else f'{ph}: subagents'
-            own = scan(sf, seen, parts, sig, (i, label), a.project, agent=name)
+            if cuts and sig['split'] is not None and first_time(sf) >= sig['split']:
+                sub_ph, sub_i = phases[1], 1
+            else:
+                sub_ph, sub_i = ph, i
+            label = f'{sub_ph}: {kind}' if sub_ph in detail else f'{sub_ph}: subagents'
+            own = scan(sf, seen, parts, sig, (sub_i, label), a.project, agent=name)
             if own['calls']:
                 agents.append({'name': name, 'part': label, **own, 'usd': round(own['usd'], 2)})
 
@@ -442,6 +517,13 @@ def main():
             by_model[fam] += usd
     lines = code_lines(a.project, a.base) if a.base else None
     version = skills_version()
+    project_name = os.path.basename(os.path.abspath(a.project))
+    logged = next((e for _, e in read_log() if e and log_key(e) == (project_name, a.flow, a.name)), {})
+    quality = {q: getattr(a, q) for q in QUALITY}
+    if a.review_findings is None:  # the two numbers of a review stay together
+        quality.update({q: logged.get(q) for q in QUALITY[:2]})
+    quality.update({q: logged.get(q) for q in QUALITY[2:] if quality[q] is None})
+    fix_of = a.fix_of or logged.get('fix_of')
     table, signals = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(table):
         print('| Phase | Model | Calls | USD | Share |\n|---|---|---|---|---|')
@@ -454,6 +536,9 @@ def main():
             # A fix is judged by its total: a two-line fix makes the cost per line meaningless.
             per = f'; ${total / lines[0] * 1000:.2f} per 1K lines' if a.flow == 'feature' else ''
             print(f'Changed code lines vs {a.base}: {lines[0]} ({lines[1]} in tests){per}')
+        q = ['?' if quality[f] is None else quality[f] for f in QUALITY]
+        print(f"Quality: review findings {q[0]} ({q[1]} serious), user's remarks {q[2]}, questions after the grilling {q[3]}"
+              + (f'; a fix of {fix_of}' if fix_of else ''))
         print(f"Flow {a.flow}, size {a.size or '?'}, sessions {len(sids)}, skills {version or '?'}. "
               'USD are API-equivalent list prices, a proxy for the subscription limit; '
               'what the session spends after this run is not counted.')
@@ -468,8 +553,8 @@ def main():
                     f'{signals.getvalue()}\n</details>\n')
         print(f'Pull request section written to {a.out}')
     if a.log:
-        write_log({
-            'date': datetime.date.today().isoformat(), 'project': os.path.basename(os.path.abspath(a.project)),
+        found = write_log({
+            'date': datetime.date.today().isoformat(), 'project': project_name,
             'flow': a.flow, 'name': a.name, 'size': a.size, 'usd': round(total, 2),
             'by_model': {k: round(v, 2) for k, v in by_model.most_common()},
             'skills': version,
@@ -480,8 +565,10 @@ def main():
                         for (_, label), p in sorted(parts.items()) if p.calls},
             'subagents': agents,
             'code_lines': lines[0] if lines else None, 'test_lines': lines[1] if lines else None,
-            'sessions': len(sids)})
+            'sessions': len(sids), **quality, 'fix_of': fix_of})
         print(f'\nRecorded in {LOG}')
+        if fix_of and not found:
+            print(f'No change "{fix_of}" of this project in the log: its later fixes are not counted.')
     return 0
 
 

@@ -1,69 +1,22 @@
 # Artifact templates and edits
 
-Read at step 8 (and when a group needs a template). Artifacts are in the artifact language. Adapt to the stack; keep every file short.
+Read in the finish phase (and when a group needs a template). Artifacts are in the artifact language. Adapt to the stack; keep every file short.
 
 ## CLAUDE.md edits
 
 Existing file: change only these, keep everything else.
 
-- `## Conventions`: the line `- Git flow: ~/.claude/dpr/shared/git-flow.md` (branches `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; PRs into `develop`); the line `- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)`; the commit rule if missing.
+- `## Conventions`: the branches line of `~/.claude/dpr/shared/templates/claude-md.md`, if missing or in place of a line that links to `~/.claude`; the line `- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)`; the commit rule if missing.
 - `## Stack`: each layer with the pinned version line and the ADR link (versions as installed, not as hoped).
 - `## Commands`: the one check command, the fast variant, run, test one module, format, and what each prints on success; only commands that were run.
 - `## Working with AI agents`: if it has no token rules, add the list from `~/.claude/dpr/shared/token-rules.md`.
-- First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: /dpr-feature, <phase N: name | first change>.`
+- First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: <the skill of the next phase, phase N: name | /dpr-feature, first change>.`
 
-No `CLAUDE.md` (standalone mode): create it, about 60–100 lines; it must work for anyone who clones the project:
-
-```markdown
-# <Project>
-
-<one line: what it is and for whom>. Bootstrap done <date>; next step: /dpr-feature.
-
-## Conventions
-- Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
-- Branches: main, develop; prefixes feat/, fix/, chore/, release/; PRs into develop
-- Spec-driven workflow: OpenSpec (openspec/, config in openspec/config.yaml)
-- Commits and pushes: <only on the user's command>
-
-## Stack
-- <layer>: <technology, version> (ADR-NNNN)
-
-## Commands
-- All checks: `<one command>` · fast: `<..>` · run: `<..>` · one module's tests: `<..>`
-
-## Architecture rules
-- <modules, layers, dependency direction, ports at external boundaries; what never to do>
-
-## Testing
-- <kinds per layer; every spec scenario has a test; tests ship with each change; quiet runs>
-
-## Working with AI agents
-- <the list from `~/.claude/dpr/shared/token-rules.md`, copied>
-- <project-specific>
-
-## Docs
-- docs/adr/: accepted decisions
-- openspec/specs/: requirements as specs
-```
+No `CLAUDE.md` (standalone mode): create it by `~/.claude/dpr/shared/templates/claude-md.md`.
 
 ## ADR
 
-Same form as discovery's: `docs/adr/NNNN-<slug>.md`, next free number, Status Accepted, half a page.
-
-```markdown
-# NNNN. <Decision as a title>
-
-Status: Accepted · Date: <date>
-
-## Context
-## Decision
-## Alternatives
-- <option>: <why not, one line>
-## Consequences
-## Evolution triggers
-```
-
-A superseded ADR keeps its text; only its status line becomes `Superseded by NNNN`.
+By `~/.claude/dpr/shared/templates/adr.md`.
 
 ## Roadmap edits (roadmap mode)
 
@@ -94,7 +47,9 @@ rules:
 
 ## Baseline spec
 
-`openspec/specs/<capability>/spec.md`, one small capability about the project's own checks or health (e.g. `project-checks`). Form (verify with `openspec validate --specs`):
+Only when there is no skeleton change (`SKILL.md` → The flow).
+
+`openspec/specs/<capability>/spec.md`, one small capability: the observable behaviour of the path that exists (e.g. `system-health`). Form (verify with `openspec validate --specs`):
 
 ```markdown
 # <capability> Specification

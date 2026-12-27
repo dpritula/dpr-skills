@@ -1,18 +1,18 @@
 # Discovery agenda
 
-The full checklist. For each project pick the relevant blocks and their order; problem and goals always come first. A block that does not apply is recorded as "N/A: <reason>". Probes are prompts for you, not questions to read out: skip what the input already settles, merge what fits one card, and add what the project needs. With `docs/idea.md` (SKILL.md step 0), block 1 and the analogues of block 3 are prefilled from it: confirm, do not re-ask.
+The full checklist. For each project pick the relevant blocks and their order; problem and goals always come first. A block that does not apply is recorded as "N/A: <reason>". Probes are prompts for you, not questions to read out: skip what the input already settles, merge what fits one card, and add what the project needs. With `docs/idea.md` (SKILL.md step 0), the Demand block, the rest of block 1 and the analogues of block 3 are prefilled from it: confirm, do not re-ask.
 
 ## Blocks
 
 ### 1. Problem and goals
 - The problem, for whom, how it is solved today; why now.
 - The value: what changes for the users; what makes it better than the alternatives.
-- Success metrics for the first release and for a year (usage, revenue, time saved); what "done" means for the MVP.
+- Success metrics for the first release and for a year (usage, time saved; revenue only if commercial); what "done" means for the MVP. An internal, personal or learning project: "How will we know it worked?" is this question; ask it once and use the answer in both places.
 - Constraints: deadlines, budget, regulation, existing contracts.
-- Validation (own project above all; for a client, ask what evidence they have): the evidence of demand so far (own daily use, interviews, a waitlist, pre-sales, paying users of analogues); the riskiest assumption; the cheapest test before the main build (5–10 interviews, a landing page with a waitlist, a concierge or manual MVP, a clickable prototype, pre-sales); its success threshold and kill criteria. A tool the user builds for their own daily use is validated by that use: say so and keep it short.
+- Demand, only as far as the type asks (`~/.claude/dpr/shared/demand.md`; usually settled in the first round): what the user already knows (interviews, a waitlist, pre-sales, paying users of analogues, the client's words); the assumption the project stands on; the cheapest test and its threshold.
 
 ### 2. Users, scenarios and domain
-- Roles and personas; who pays, who uses, who administers.
+- Roles and personas; who uses, who administers, who pays (if anyone).
 - Key scenarios end to end (3–7 journeys); the one that must be excellent.
 - Domain glossary: the terms and what they mean here; synonyms to avoid.
 - Business rules: invariants, calculations, state machines, approvals, deadlines.
@@ -38,7 +38,7 @@ Often stated in the input: confirm instead of asking.
 - Migrations and seed data.
 
 ### 6. Architecture and stack
-- Start from `## Architecture baseline`; deviate only for a stated requirement.
+- Start from `~/.claude/dpr/shared/architecture.md`; deviate only for a stated requirement.
 - Language, framework, database, hosting; each option with its agent impact (`## Agent-friendliness`) and the profile's preferences.
 - Module boundaries by domain area; what is in the core, what is at the edges.
 - Evolution triggers for every deferred complexity (`## Evolution triggers`).
@@ -88,19 +88,7 @@ Only if the product uses an LLM.
 - Quality: evals, fallbacks, human review; safety and prompt injection; data sent to the provider.
 
 ### 14. Edge cases and risks sweep
-Before closing the agenda, check the plan against: empty and missing data; limits and very large inputs; concurrency and repeated actions (idempotency); partial failure and retries; restart and recovery; time zones and date boundaries; deleting or changing related entities; denied access; invalid input; vendor outage; the bus factor of a solo developer.
-
-## Architecture baseline
-
-The default for M/L/XL: simple, but not primitive, so features can pile on without the architecture becoming the problem.
-
-- **Modular monolith.** One deployable; modules by domain area (DDD-lite bounded contexts), each with a narrow public API; no module reaches into another's internals or tables.
-- **Layers inside a module:** domain (entities, value objects, domain services, rules), application (use cases, transactions, orchestration), infrastructure (persistence, external services, delivery: HTTP, CLI, jobs).
-- **Ports and adapters at the external boundaries:** database, queues, vendors and the clock sit behind interfaces, injected (DI). These seams make the evolution triggers cheap.
-- **OOP in the core** (Fowler, GoF): a rich domain model; PoEAA patterns where they fit (Domain Model, Service Layer, Repository, Unit of Work, Data Mapper, Value Object); GoF patterns where a real variation point exists (Strategy, Factory, Adapter, Decorator, Observer, Command, Template Method); SOLID; composition over inheritance. No pattern without a reason.
-- **Idioms at the edges:** UI, scripts, infrastructure code and data pipelines follow the stack's own idioms (hooks in React, plain functions in scripts); fighting the framework costs people and agents more than it gives. When choosing a stack, good OOP support is a plus.
-- **Always from day one:** strict typing; validation at the boundaries; explicit error handling; configuration from the environment (12-factor); versioned migrations; structured logs with request ids; tests per module.
-- **Not by default:** microservices, event sourcing, CQRS, a message broker, Kubernetes, a separate read store, GraphQL federation. Each needs a stated requirement or becomes an evolution trigger.
+Before closing the agenda, check the plan against `~/.claude/dpr/shared/edge-cases.md` and the bus factor of a solo developer.
 
 ## Evolution triggers
 

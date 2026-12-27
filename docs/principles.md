@@ -1,0 +1,90 @@
+# Principles of the factory
+
+The one source for what this project is and how its skills are written. Read it before changing or adding a skill, a shared rule or a script. Known departures from it are in [backlog.md](backlog.md).
+
+## What it is
+
+A software factory: a set of skills that takes a project from a raw idea, the user's or the AI's, to production and back. Each station removes its own share of uncertainty and leaves an artifact the next one can work from without guessing. After the release, signals from the live product return to the roadmap and are judged against the project's own success criterion.
+
+It is built for its author's daily work and kept clean and clear enough for others to use.
+
+## When principles conflict
+
+**Quality of the product → the user's attention → tokens → speed.** A saving that costs evidence, tests or checks is not a saving. A question that spares tokens but wastes the user's attention is not one either.
+
+## Principles
+
+1. **Clarity first.** Grill until nothing material is open, before anything is specified or built. Ask only when the answers lead to different outcomes; decide the rest and list it.
+2. **One owner per question.** Each question of the project belongs to one station. The others take its answer from the artifact and never redo the work.
+3. **Stations are independent.** Any station can be the first. What the artifacts do not hold, it asks the user. Stations are joined only by files.
+4. **The user decides.** Every stop asks for a real decision, not a formal "ok". Commits, pushes and changes of live systems need an explicit yes.
+5. **Evidence over plausibility.** A claim has a source or is labelled an assumption. Work is reviewed by someone who did not do it and sees only the result.
+6. **Simple, not primitive.** Proven practice, technical and creative; current versions and facts from the primary source. Deferred complexity is recorded with the trigger that brings it back. In creative work: several different directions first, then a choice, then polish.
+7. **Tokens go to thinking and checking.** Save on reading, retelling and ceremony. Cost is measured, not guessed.
+8. **Ceremony by size and risk.** Small, safe changes take a light path; the full flow is for work that needs it.
+9. **Programs do mechanical work.** What a script or a CLI can do exactly is not generated as text.
+10. **One way to do one thing.** The second use of a rule, a step, a card, a prompt or an artifact form moves it to `shared/`. Names of skills, phases, files and sessions follow one scheme.
+11. **The factory learns from its runs.** Findings go to a journal, a review looks for repeats, and a change of a skill names the fact behind it. The next real run shows whether it helped.
+12. **Clean and portable.** Windows, macOS and Linux. No personal data and no project names; preferences live in the profile.
+
+## Method
+
+How the principles are carried out in every flow:
+
+- **Spec-driven, with tests.** Requirements live in specs; every scenario has a test; tests ship with the change.
+- **One phase per session.** Files on disk carry everything between phases; a new session gets a pointer, not a retelling. A short closing phase stays in the session of the work it closes.
+- **One source per fact.** Specs hold requirements, ADRs hold decisions, docs explain and link.
+- **The least model that gets it right**, by the difficulty of the piece of work; strong models for grilling and review.
+- **Measured.** Every change logs its cost and quality counters: review findings, remarks at the user's check, questions that surfaced after the grilling, later fixes of the same feature. A cheaper version of a skill counts as better only if these do not get worse.
+
+## Stations
+
+| Station | The question it owns |
+|---|---|
+| `/dpr-idea` (optional) | Is there demand or an audience, and for what? |
+| `/dpr-discovery` | What do we build, under which constraints, and what do we assume? |
+| `/dpr-prototype` (optional, planned) | How does it look, read and feel? |
+| `/dpr-roadmap` | In which order and in which pieces? |
+| `/dpr-bootstrap` | What does the project stand on? |
+| `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
+| release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
+| skill review (planned) | What must change in the factory itself? |
+
+Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. A station may prepare a release; the user merges it.
+
+## Contracts
+
+### Project type and demand
+
+The first station that runs asks for the project type and records it; later ones read it. The type sets a default, which the user can change:
+
+| Type | Demand by default |
+|---|---|
+| Commercial | a verdict and a validation test, always |
+| Client work | taken from the client's words and labelled so; ask whether a check is wanted |
+| Non-commercial, public | ask whether to look for the audience; no economics |
+| Internal, personal, learning | only "how will we know it worked?"; a check on request |
+
+One **Demand** block, of the same form everywhere, joins the stations: type, for whom, the assumption, evidence and its strength, the test and its threshold.
+
+- **Idea** looks for evidence in outside sources: pains, market or audience, competitors, economics.
+- **Discovery** records the assumption the project stands on, the cheapest test and its threshold. It takes the block from `docs/idea.md` when that exists, otherwise fills it from the user's words. It does no market research; if evidence is wanted, it offers `/dpr-idea`.
+- **Roadmap** puts the test into the plan. It does not judge demand.
+
+All other stations are agnostic to the type.
+
+### Prototype
+
+Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording, name and tone. It leaves design rules that features follow and throwaway prototypes. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
+
+### Journal of findings
+
+`.dpr/journal.md` in the folder of the project being worked on, kept out of git. Each flow appends what it learned about the skills themselves. The user hands the journal to the skill review, which takes only the entries it has not seen, looks for repeats and proposes changes with their evidence. It never edits a skill without a yes.
+
+## Changing a skill
+
+1. Name the fact behind the change: a journal entry, an audit number, a user's remark.
+2. Check that the question has one owner and the mechanism does not exist in `shared/` already.
+3. Keep every skill consistent in every commit: once merged into `develop`, it reaches all sessions with the next run of `install.py`.
+4. Run the linter, `bash shared/scripts/py.sh scripts/lint.py`, before every commit.
+5. The next real run confirms the change or refutes it.

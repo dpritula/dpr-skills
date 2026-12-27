@@ -15,7 +15,7 @@ The user's input (`$ARGUMENTS`) describes work on what the product stands on: se
 |---|---|---|---|
 | 1. Plan | this one | this file | always |
 | 2. Propose | new, model inherited | `phases/propose.md` | only M with OpenSpec |
-| 3. Apply | S: this one; M: new, model by difficulty | `phases/apply.md` | always |
+| 3. Apply | S: this one; M: new | `phases/apply.md` | always |
 | 4. Finish | the apply session | `phases/finish.md` | always |
 | 5. Rollout | after the user merged the pull request | `phases/rollout.md` | only when live steps wait for the merge |
 
@@ -39,6 +39,8 @@ Read `flow/rules.md` now; it applies to every phase. In addition:
 `flow/rules.md` → Load the conventions.
 
 If the input names a chore whose work folder (`flow/start.md` → Work folder) holds `rollout.md`, this is its rollout: read `phases/rollout.md` and follow it instead of the steps below.
+
+If the input names a phase of the roadmap (its name or number), or asks for the next one, read the overview and that phase's card: its scope and "Done when" are the request. Which phase is next, whether it can start and whether it is a chore: `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap. Another skill's phase, a spike or one in progress or done: say so and stop unless the user insists.
 
 ## 2. Read the request
 
@@ -132,9 +134,9 @@ The go-ahead covers the repository steps. It does not cover live steps: each of 
 
 - **S:** no brief, but the plan with live steps goes to `plan.md` in the work folder. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-chore`; the go-ahead of step 7 is the yes.
-  - With OpenSpec: next phase `propose`. Model, effort and permission mode: inherited.
-  - Without: next phase `apply`. Model and effort: from `flow/models.md`, never above this session's. `permission_mode`: `"acceptEdits"`, or inherited if yours is lower.
-  - Prompt inputs: the brief's absolute path; without git, "no git, work folder `<path>`" instead of the branch.
+  - With OpenSpec: next phase `propose`.
+  - Without: next phase `apply`.
+  - Prompt inputs: the brief's absolute path.
 
 ### The brief
 

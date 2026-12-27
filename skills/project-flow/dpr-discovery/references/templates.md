@@ -1,6 +1,6 @@
-# Artifact templates
+# Template of docs/discovery.md
 
-Read at step 7 only. Write in the artifact language. Bullets and tables, no prose. Settled statements only: the discussion stays in the Audit. One source per fact: `docs/discovery.md` links to ADRs instead of retelling them; `CLAUDE.md` links to both and holds only what every session needs.
+Read at step 7 only. Write in the artifact language. Bullets and tables, no prose. Settled statements only: the discussion stays in the Audit. One source per fact: `docs/discovery.md` links to ADRs instead of retelling them.
 
 ## docs/discovery.md
 
@@ -19,10 +19,8 @@ The input of `/dpr-roadmap`. It reads the brief part and stops at `## Audit`. A 
 - Success metrics: <MVP> · <in a year>
 - Constraints: ...
 
-## Validation
-- Evidence so far: ...
-- Riskiest assumption: ...
-- Test before the main build: ... · Threshold: ... · Kill criteria: ...
+## Demand
+<the block of `~/.claude/dpr/shared/demand.md`, all six lines>
 
 ## Users and scenarios
 | Role | Needs | Key scenarios |
@@ -120,71 +118,3 @@ Prices as of <date>.
 ### Critic review
 - <points where the main session disagreed with the critic, and why>
 ```
-
-## CLAUDE.md
-
-About 100 lines or less. Read by every session and by the dpr skills (`/dpr-feature` step 1 reads the Conventions section). It must work for anyone who clones the project, so it relies on nobody's own `~/.claude/CLAUDE.md`. Never retell `docs/discovery.md`.
-
-```markdown
-# <Project>
-
-<one line: what it is and for whom>. Discovery done <date>; next step: roadmap.
-
-## Conventions
-- Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
-- Branches: main, develop; prefixes feat/, fix/, chore/, release/; PRs into develop
-- Roadmap: docs/roadmap.md (written by /dpr-roadmap)
-- Spec-driven workflow: <OpenSpec, initialized by /dpr-bootstrap | none>
-- Commits and pushes: <e.g. only on the user's command>
-
-## Stack
-- <layer>: <technology, version line> (ADR-NNNN)
-
-## Commands
-<build, test, lint, run: filled in by /dpr-bootstrap>
-
-## Architecture rules
-- <modules and their boundaries; layers; ports at the external boundaries; OOP core, idioms at the edges>
-- <what never to do: e.g. no cross-module table access>
-
-## Testing
-- <test kinds per layer; every spec scenario has a test; tests ship with each change; quiet runs per module>
-
-## Product rules
-- <confirmations, progress feedback, audit trail, settings with hints, ...>
-
-## Working with AI agents
-- <the list from `~/.claude/dpr/shared/token-rules.md`, copied>
-- <project-specific: e.g. where the specs live>
-
-## Docs
-- docs/discovery.md: requirements, scope, NFR, costs, risks (read the brief, not the Audit)
-- docs/adr/: accepted decisions
-```
-
-## docs/adr/NNNN-<slug>.md
-
-Only for decisions that are hard to reverse: architecture shape, language and framework, database, hosting, authentication, and a few more at most. Short: half a page.
-
-```markdown
-# NNNN. <Decision as a title>
-
-Status: Accepted · Date: <date>
-
-## Context
-<the forces: requirements, constraints, NFR numbers that matter>
-
-## Decision
-<what we do>
-
-## Alternatives
-- <option>: <why not, one line>
-
-## Consequences
-- <what gets easier, what gets harder; agent impact>
-
-## Evolution triggers
-- <when to revisit> → <the step> · prepared now by <...>
-```
-
-A superseded ADR keeps its text; its status becomes `Superseded by NNNN`.
