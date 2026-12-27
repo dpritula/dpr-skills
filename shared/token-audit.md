@@ -7,7 +7,7 @@ Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (install
 From the project root, with the arguments the skill's finish step gives:
 
 ```bash
-python ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix|chore|bootstrap> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md"
+bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix|chore|bootstrap> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md"
 ```
 
 - `--current` adds this session: its title may lack the change's name if it could not be renamed.

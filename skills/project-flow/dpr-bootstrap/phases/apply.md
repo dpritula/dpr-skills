@@ -24,7 +24,7 @@ By the rules of `SKILL.md` step 6, in the plan's order.
 
 ## 4. Verify
 
-1. **Fresh-copy check**: `powershell -NoProfile -File ~/.claude/skills/dpr-bootstrap/scripts/verify-copy.ps1 -Command "<the project's one check command>"` (with `-Setup` for the restore step). It must be green. With the change, `openspec validate walking-skeleton --strict` too.
+1. **Fresh-copy check**: `bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/skills/dpr-bootstrap/scripts/verify-copy.py --command "<the project's one check command>"` (with `--setup` for the restore step). It must be green. With the change, `openspec validate walking-skeleton --strict` too.
 2. **The checks can fail**: break one thing on purpose in a throwaway way (a lint violation, a failing assertion), see the one command go red, restore it. Report what you broke and that it is restored.
 3. **Skeleton path**: run the walking skeleton's path as the card or plan defines it (start, call, observe) and show the result.
 

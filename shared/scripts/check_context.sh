@@ -5,10 +5,11 @@
 brief="$1"
 [ -f "$brief" ] || { echo "no brief: $brief"; exit 1; }
 ctx() { sed -n '/^## Context/,/^## /p' "$brief" | grep '^- '; }
-ctx | grep -vE '^- `[^`]+` → `[^`]+`' | sed 's/^/malformed: /'
-ctx | sed -nE 's/^- `([^`]+)` → `([^`]+)`.*/\1\t\2/p' \
-  | while IFS=$'\t' read -r p a; do
-      [ -e "$p" ] || { echo "missing: $p"; continue; }
-      grep -qF -- "$a" "$p" || echo "anchor not found: $p → $a"
-    done
+pointer='^- `[^`]+` → `[^`]+`'
+ctx | grep -vE "$pointer" | sed 's/^/malformed: /'
+# A line is split at its backticks: "- ", path, " → ", anchor, the rest.
+ctx | grep -E "$pointer" | while IFS='`' read -r _ p _ a _; do
+  [ -e "$p" ] || { echo "missing: $p"; continue; }
+  grep -qF -- "$a" "$p" || echo "anchor not found: $p → $a"
+done
 exit 0

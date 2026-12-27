@@ -17,11 +17,14 @@ Known departures and planned work: [docs/backlog.md](docs/backlog.md). Take the 
 - Commits only on the user's command; Conventional Commits. No pushes without the user's command.
 - Branches and pull requests follow [shared/git-flow.md](shared/git-flow.md): work in `feat/`, `fix/` or `chore/` branches cut from `develop`; every pull request goes into `develop`. Syncing `main` and `develop` is the user's job.
 
-## Edits are live
-`install.ps1` links every skill into `~/.claude/skills/<name>`, `shared/` into `~/.claude/dpr/shared` and `agents/` into `~/.claude/agents/dpr` (directory junctions). A saved edit changes the skill for every Claude Code session at once, including sessions running a flow in other projects. Keep a skill consistent after each edit; do not leave it half-changed.
+## Installed copy
+Sessions do not read this folder. `install.py` keeps a clone of `develop` in `~/.claude/dpr/repo` and links it into `~/.claude`: every skill as `~/.claude/skills/<name>`, `shared/` as `~/.claude/dpr/shared`, `agents/` as `~/.claude/agents/dpr`.
+- Edit only here, never in the copy: the installer stops when it finds edits there.
+- **After a merge into `develop`** the user runs `python install.py` (or asks for it); only then do sessions get the change.
+- To try a branch before the merge: `python install.py --here` links this folder instead. Then every saved edit and every switch of a branch reaches all sessions at once, other projects included, so do it only on the user's word, keep each skill consistent after each edit, and go back with `python install.py`.
 
 ## Layout rules
-- One skill per folder: `skills/<group>/<name>/SKILL.md`, its own `references/`, `phases/`, `scripts/`. Skill names are unique across groups (the skills folder is flat); after adding or renaming a skill, re-run `.\install.ps1`.
+- One skill per folder: `skills/<group>/<name>/SKILL.md`, its own `references/`, `phases/`, `scripts/`. Skill names are unique across groups (the skills folder is flat); after adding or renaming a skill, re-run `install.py`.
 - A rule used by more than one skill lives once in `shared/` and is linked as `~/.claude/dpr/shared/<file>`; skills point to it, never copy it.
 - Inside a skill, refer to its own files by relative path (`references/agenda.md`, `phases/apply.md`); to other locations only through the installed paths (`~/.claude/skills/<name>/...`, `~/.claude/dpr/...`).
 - The user's preferences live in `~/.claude/dpr/profile.md`, outside the repository; `profile.example.md` is its public example. Keep the two in step when a stable preference changes.
@@ -34,7 +37,7 @@ Known departures and planned work: [docs/backlog.md](docs/backlog.md). Take the 
 - When a skill changes status or a new one appears, update the table in `README.md`.
 
 ## Checking a change
-**Run `python scripts/lint.py` before every commit**, and after each edit of a skill, since edits are live; commit only when it reports no errors. What it checks is in its header. A new entry in `scripts/lint_exceptions.txt` needs the user's yes; a removed repeat takes its entry with it. By hand, check what it cannot see: that the files a skill says to read at a step are the ones it needs there, and that no paragraph is a reworded copy. The real test is a run in a fresh session on a real or realistic project; findings come back through the journal (`docs/principles.md` → Journal of findings; until it exists, the user brings them).
+**Run `bash shared/scripts/py.sh scripts/lint.py` before every commit**; commit only when it reports no errors. What it checks is in its header. A new entry in `scripts/lint_exceptions.txt` needs the user's yes; a removed repeat takes its entry with it. By hand, check what it cannot see: that the files a skill says to read at a step are the ones it needs there, and that no paragraph is a reworded copy. After a change of a script or of the installer run `bash shared/scripts/py.sh scripts/test_scripts.py`; GitHub Actions runs both on Windows, macOS and Linux. The real test is a run in a fresh session on a real or realistic project; findings come back through the journal (`docs/principles.md` → Journal of findings; until it exists, the user brings them).
 
 ## Token economy
 Read only the skill being changed, and only the parts the change touches (`grep -n`, then a range). Do not load other skills "for context".
