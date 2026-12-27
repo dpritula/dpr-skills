@@ -48,7 +48,7 @@ How the principles are carried out in every flow:
 | `/dpr-bootstrap` | What does the project stand on? |
 | `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
 | release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
-| skill review (planned) | What must change in the factory itself? |
+| `/dpr-retro` | What must change in the factory itself, and did the last change help? |
 
 Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. A station may prepare a release; the user merges it.
 
@@ -79,7 +79,7 @@ Runs between discovery and roadmap, or right after idea. Discovery owns platform
 
 ### Journal of findings
 
-`.dpr/journal.md` in the folder of the project being worked on, kept out of git. Each flow appends what it learned about the skills themselves. The user hands the journal to the skill review, which takes only the entries it has not seen, looks for repeats and proposes changes with their evidence. It never edits a skill without a yes.
+`.dpr/journal.md` in the folder of the project being worked on, kept out of git. Each flow appends what it learned about the skills themselves: the user's remarks at once, the rest at its finish. The user hands the journals to `/dpr-retro`, which takes only the entries it has not seen, looks for repeats across projects and proposes changes with their evidence. It never edits a skill: what the user accepts goes to the [backlog](backlog.md), each with its own measure of success, and later reviews say whether it was met. The decisions stay in `~/.claude/dpr/retro.jsonl`, outside the repository.
 
 ## Changing a skill
 

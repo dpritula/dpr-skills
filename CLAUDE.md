@@ -15,6 +15,7 @@ Known departures and planned work: [docs/backlog.md](docs/backlog.md). Take the 
 ## Conventions
 - Chat: Russian. Everything in the repository (skills, docs, commit messages): English.
 - Commits only on the user's command; Conventional Commits. No pushes without the user's command.
+- An edit of `docs/backlog.md` left uncommitted by `/dpr-retro` goes along with the next commit of the branch's work, as a commit of its own, without another question.
 - Branches and pull requests follow [shared/git-flow.md](shared/git-flow.md): work in `feat/`, `fix/` or `chore/` branches cut from `develop`; every pull request goes into `develop`. Syncing `main` and `develop` is the user's job.
 
 ## Installed copy
