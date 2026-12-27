@@ -14,12 +14,12 @@ Only if there is one.
 
 Read `references/templates.md` for the exact edits.
 
-- `CLAUDE.md`: Commands (filled), Stack with versions and ADR links, the spec-driven line, the "next step" line: "Bootstrap done <date>; next step: `/dpr-feature`, <first undone phase or its absence>". In standalone mode with no `CLAUDE.md`: create it from the template.
+- `CLAUDE.md`: Commands (filled), Stack with versions and ADR links, the spec-driven line, the "next step" line: "Bootstrap done <date>; next step: `/dpr-feature`, <first undone phase or its absence>". In standalone mode with no `CLAUDE.md`: create it from the shared template.
 - ADRs: write the planned new ones (status Accepted), mark superseded ones, never reword an old decision.
 - Roadmap (roadmap mode): phase 0 → Done with the date in the overview; one line in `## Revisions` for deviations from the card. A deviation that touches later phases is named, and `/dpr-roadmap` in revision mode is suggested; you do not edit those phases.
 - `README.md`: what it is, quick start (the commands), where the docs are.
 - Discovery is not edited. `docs/idea.md` and other upstream artifacts neither.
-- Check: every link in the changed files resolves; every command named in `CLAUDE.md` was actually run.
+- Check: every link in the changed files resolves; every command named in `CLAUDE.md` was actually run; `grep -nF "~/.claude" CLAUDE.md` finds nothing.
 
 ## 3. Commits and remote
 

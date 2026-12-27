@@ -38,7 +38,7 @@ Often stated in the input: confirm instead of asking.
 - Migrations and seed data.
 
 ### 6. Architecture and stack
-- Start from `## Architecture baseline`; deviate only for a stated requirement.
+- Start from `~/.claude/dpr/shared/architecture.md`; deviate only for a stated requirement.
 - Language, framework, database, hosting; each option with its agent impact (`## Agent-friendliness`) and the profile's preferences.
 - Module boundaries by domain area; what is in the core, what is at the edges.
 - Evolution triggers for every deferred complexity (`## Evolution triggers`).
@@ -88,19 +88,7 @@ Only if the product uses an LLM.
 - Quality: evals, fallbacks, human review; safety and prompt injection; data sent to the provider.
 
 ### 14. Edge cases and risks sweep
-Before closing the agenda, check the plan against: empty and missing data; limits and very large inputs; concurrency and repeated actions (idempotency); partial failure and retries; restart and recovery; time zones and date boundaries; deleting or changing related entities; denied access; invalid input; vendor outage; the bus factor of a solo developer.
-
-## Architecture baseline
-
-The default for M/L/XL: simple, but not primitive, so features can pile on without the architecture becoming the problem.
-
-- **Modular monolith.** One deployable; modules by domain area (DDD-lite bounded contexts), each with a narrow public API; no module reaches into another's internals or tables.
-- **Layers inside a module:** domain (entities, value objects, domain services, rules), application (use cases, transactions, orchestration), infrastructure (persistence, external services, delivery: HTTP, CLI, jobs).
-- **Ports and adapters at the external boundaries:** database, queues, vendors and the clock sit behind interfaces, injected (DI). These seams make the evolution triggers cheap.
-- **OOP in the core** (Fowler, GoF): a rich domain model; PoEAA patterns where they fit (Domain Model, Service Layer, Repository, Unit of Work, Data Mapper, Value Object); GoF patterns where a real variation point exists (Strategy, Factory, Adapter, Decorator, Observer, Command, Template Method); SOLID; composition over inheritance. No pattern without a reason.
-- **Idioms at the edges:** UI, scripts, infrastructure code and data pipelines follow the stack's own idioms (hooks in React, plain functions in scripts); fighting the framework costs people and agents more than it gives. When choosing a stack, good OOP support is a plus.
-- **Always from day one:** strict typing; validation at the boundaries; explicit error handling; configuration from the environment (12-factor); versioned migrations; structured logs with request ids; tests per module.
-- **Not by default:** microservices, event sourcing, CQRS, a message broker, Kubernetes, a separate read store, GraphQL federation. Each needs a stated requirement or becomes an evolution trigger.
+Before closing the agenda, check the plan against `~/.claude/dpr/shared/edge-cases.md` and the bus factor of a solo developer.
 
 ## Evolution triggers
 

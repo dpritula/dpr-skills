@@ -15,7 +15,7 @@ Technical blocks only. For each block: skip what the artifacts settle (state it 
 - Package manager and workspace form (single package, workspaces, solution with projects).
 
 ## 3. Architecture and repository layout
-- Shape from the ADRs (default: modular monolith, modules by domain area, layers domain / application / infrastructure, ports and adapters at the external boundaries, DI).
+- Shape from the ADRs; where they are silent, from `~/.claude/dpr/shared/architecture.md` (read it only then).
 - The folder layout: top-level folders, where modules live, where tests live (beside the code or in a mirror tree), where docs, scripts and infra live.
 - One empty example module showing the layers and the dependency direction; how dependency direction is enforced (architecture test, linter rule, project references) and whether the skeleton includes that check.
 - Single repo vs several; one deployable vs several.

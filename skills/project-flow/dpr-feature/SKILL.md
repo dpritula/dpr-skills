@@ -68,7 +68,7 @@ The goal: a deep, thorough session that leaves no question, contradiction, ambig
 Run it by `flow/grill-session.md` (opening message, rounds). For a feature:
 
 - **The opening** also gives the size you propose and the agenda. Choose the relevant topics: scope and non-goals, user scenarios, behaviour and states, data model and storage, API and contracts, UI, permissions and audit, errors and edge cases, settings and their defaults, limits and performance, recovery after restart or failure, migration and compatibility, testing and acceptance criteria, docs and ADRs to update, dependencies on other changes. Confirm the size in the first round.
-- **Edge cases to probe:** empty and missing data, limits and very large inputs, concurrency and repeated actions (idempotency), partial failure, restart and recovery, time zones and date boundaries, deleting or changing related entities, permissions and denied access, invalid input.
+- **Edge cases to probe:** the list in `~/.claude/dpr/shared/edge-cases.md`.
 - **The project's product rules** (audit, progress feedback, confirmations, settings with hints, and whatever the conventions list): check the feature against each one and ask where it applies non-obviously.
 - **Scope:** what is deliberately left out (non-goals), what belongs to another change on the roadmap.
 
