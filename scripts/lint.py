@@ -13,7 +13,7 @@ Known repeats are listed in scripts/lint_exceptions.txt. The denylist (one word 
 phrase per line, # for comments) stays outside the repository: it would itself
 publish the names. Without it, or without a profile, that check is skipped with a warning.
 
-Usage: python scripts/lint.py    Exit code: 0 clean, 1 errors found.
+Usage: bash shared/scripts/py.sh scripts/lint.py    Exit code: 0 clean, 1 errors found.
 """
 import collections, os, re, subprocess, sys
 from pathlib import Path
@@ -35,8 +35,8 @@ plan.md baseline.md live-log.md rollout-done.md research/own-ideas.md
 """.split())
 # The same for headings named alone: examples, and sections written into a pull request or a report.
 PROJECT_SECTIONS = {"Runs", "Requirement: Run preflight", "Live changes", "For the economics", "Revision"}
-# The user's own files beside the installed shared/.
-USER_FILES = {"profile.md", "token-log.jsonl", "denylist.txt"}
+# The user's own files beside the installed shared/, and the copy install.py makes.
+USER_FILES = {"profile.md", "token-log.jsonl", "denylist.txt", "repo"}
 # Files of this repository a skill names by their path from the root.
 ROOT_FILES = {"profile.example.md"}
 

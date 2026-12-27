@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Tests of install.py and of the scripts the skills run. Everything happens in temp folders:
+a home folder of its own and a local `origin`, so the real ~/.claude and the network are not touched.
+
+Usage: bash shared/scripts/py.sh scripts/test_scripts.py [-v]
+"""
+import importlib.util, os, shutil, stat, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SHARED = ROOT / "shared" / "scripts"
+BOOTSTRAP = ROOT / "skills" / "project-flow" / "dpr-bootstrap" / "scripts"
+WINDOWS = os.name == "nt"
+
+
+def find_bash():
+    """Git Bash on Windows: a plain `bash` there may be the one of WSL."""
+    if not WINDOWS:
+        return "bash"
+    core = subprocess.run(["git", "--exec-path"], capture_output=True, text=True, check=True).stdout.strip()
+    return str(Path(core).parents[2] / "bin" / "bash.exe")
+
+
+BASH = find_bash()
+
+
+def run(*command, cwd=None, **env):
+    res = subprocess.run([str(c) for c in command], cwd=cwd, env={**os.environ, **env},
+                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    return res.returncode, res.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
+
+
+def git(folder, *args):
+    code, out = run("git", "-C", folder, "-c", "user.name=test", "-c", "user.email=test@example.com", *args)
+    assert code == 0, out
+    return out
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(text.encode("utf-8"))
+
+
+class TempCase(unittest.TestCase):
+    def setUp(self):
+        # Resolved: the temp folder is a symlink on macOS and may be a short name on Windows.
+        self.tmp = Path(os.path.realpath(tempfile.mkdtemp(prefix="dpr-test-")))
+        self.addCleanup(shutil.rmtree, self.tmp, onerror=lambda f, p, _: (os.chmod(p, stat.S_IWRITE), f(p)))
+
+
+class Install(TempCase):
+    def setUp(self):
+        super().setUp()
+        self.work, self.home = self.tmp / "work", self.tmp / "home"
+        self.claude = self.home / ".claude"
+        self.copy = self.claude / "dpr" / "repo"
+        self.home.mkdir()
+        write(self.work / "skills/flow/one/SKILL.md", "one")
+        write(self.work / "skills/flow/two/SKILL.md", "two")
+        write(self.work / "shared/rule.md", "rule")
+        write(self.work / "agents/worker.md", "worker")
+        shutil.copy(ROOT / "install.py", self.work)
+        git(self.work, "init", "-q")
+        git(self.work, "checkout", "-q", "-b", "develop")
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "first")
+        git(self.tmp, "clone", "-q", "--bare", "work", "origin.git")
+        git(self.work, "remote", "add", "origin", str(self.tmp / "origin.git"))
+
+    def install(self, *args, code=0):
+        got, out = run(sys.executable, self.work / "install.py", *args, HOME=str(self.home), USERPROFILE=str(self.home))
+        self.assertEqual(got, code, out)
+        return out
+
+    def skill(self, name="one"):
+        return (self.claude / "skills" / name / "SKILL.md").read_text()
+
+    def test_install_and_repeat(self):
+        self.assertEqual(self.install().count("linked"), 4)
+        self.assertEqual(self.skill(), "one")
+        self.assertEqual((self.claude / "dpr/shared/rule.md").read_text(), "rule")
+        self.assertEqual((self.claude / "agents/dpr/worker.md").read_text(), "worker")
+        out = self.install()
+        self.assertEqual((out.count("kept"), out.count("linked")), (4, 0))
+        self.assertEqual(self.skill(), "one")
+
+    def test_work_in_progress_stays_out_until_published(self):
+        self.install()
+        git(self.work, "checkout", "-q", "-b", "feat/x")
+        write(self.work / "skills/flow/one/SKILL.md", "draft")
+        self.install()
+        self.assertEqual(self.skill(), "one")
+        git(self.work, "commit", "-qam", "second")
+        git(self.work, "push", "-q", "origin", "feat/x:develop")
+        self.install()
+        self.assertEqual(self.skill(), "draft")
+
+    def test_here_and_back(self):
+        self.install("--here")
+        self.assertFalse(self.copy.exists())
+        write(self.work / "skills/flow/one/SKILL.md", "draft")
+        self.assertEqual(self.skill(), "draft")
+        self.install()
+        self.assertEqual(self.skill(), "one")
+        self.assertEqual((self.work / "skills/flow/one/SKILL.md").read_text(), "draft")
+
+    def test_real_folder_is_left_alone(self):
+        write(self.claude / "skills/one/SKILL.md", "mine")
+        write(self.claude / "skills/other/SKILL.md", "other")
+        self.assertIn("is not a link", self.install(code=1))
+        self.assertEqual((self.skill(), self.skill("two"), self.skill("other")), ("mine", "two", "other"))
+
+    def test_edits_in_the_copy_are_not_lost(self):
+        self.install()
+        write(self.copy / "shared/rule.md", "edited")
+        self.assertIn("edits of its own", self.install(code=1))
+        self.assertEqual((self.copy / "shared/rule.md").read_text(), "edited")
+
+    def test_commits_in_the_copy_are_not_lost(self):
+        self.install()
+        write(self.copy / "shared/rule.md", "edited")
+        git(self.copy, "commit", "-qam", "local")
+        self.assertIn("commits that are not", self.install(code=1))
+        self.assertEqual((self.copy / "shared/rule.md").read_text(), "edited")
+
+    def test_offline_keeps_the_old_copy(self):
+        self.install()
+        (self.tmp / "origin.git").rename(self.tmp / "gone.git")
+        self.assertIn("no update", self.install(code=1))
+        self.assertEqual(self.skill(), "one")
+
+    def test_same_name_twice(self):
+        write(self.work / "skills/other/one/SKILL.md", "again")
+        self.assertIn("Two skills named 'one'", self.install("--here", code=1))
+        self.assertFalse((self.claude / "skills").exists())
+
+
+class PySh(TempCase):
+    def py_sh(self, **commands):
+        """Runs py.sh with these commands first on PATH."""
+        for name, body in commands.items():
+            write(self.tmp / name, f"#!/bin/sh\n{body}\n")
+            os.chmod(self.tmp / name, 0o755)
+        write(self.tmp / "hello.py", "import sys; print('hello', sys.argv[1:]); sys.exit(5)")
+        return run(BASH, SHARED / "py.sh", self.tmp / "hello.py", "a b", PATH=f"{self.tmp}{os.pathsep}{os.environ['PATH']}")
+
+    def test_finds_python(self):
+        self.assertEqual(self.py_sh(), (5, "hello ['a b']\n"))
+
+    def test_skips_the_store_stub(self):
+        real = Path(sys.executable).as_posix()
+        self.assertEqual(self.py_sh(python3="echo Python was not found; exit 49", python=f'exec "{real}" "$@"'),
+                         (5, "hello ['a b']\n"))
+
+    def test_no_python(self):
+        code, out = self.py_sh(python3="exit 49", python="exit 49", py="exit 1")
+        self.assertEqual(code, 127)
+        self.assertIn("no working Python", out)
+
+
+class Checks(TempCase):
+    def test_context(self):
+        write(self.tmp / "docs/ttt.md", "text with the anchor here\n")
+        write(self.tmp / "brief.md", "# Brief\n- not a pointer\n\n## Context\n\n"
+              "- `docs/ttt.md` → `the anchor`: why\n- `docs/ttt.md` → `other`\n- `docs/no.md` → `x`\n- no backticks\n\n"
+              "## Next\n- not a pointer\n")
+        self.assertEqual(run(BASH, SHARED / "check_context.sh", "brief.md", cwd=self.tmp),
+                         (0, "malformed: - no backticks\nanchor not found: docs/ttt.md → other\nmissing: docs/no.md\n"))
+
+    def test_scenarios(self):
+        change = self.tmp / "openspec/changes/x"
+        write(change / "specs/a/spec.md", "#### Scenario: Covered\r\n#### Scenario: Left out \r\n")
+        write(change / "tasks.md", '## 1. One\n> Model: sonnet\n- [ ] 1.1 test "Covered"\n## 2. Two\n')
+        write(self.tmp / "src/a.test.js", "it('Covered')")
+        git(self.tmp, "init", "-q")
+        self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tasks", cwd=self.tmp),
+                         (0, "uncovered: Left out\nno model line: ## 2. Two\n"))
+        self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
+                         (0, "no test: Left out\n"))
+
+    def test_audit(self):
+        spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        for pattern in (audit.FINISHING, audit.FINISHING_SINGLE):
+            for call in ("python ~/x/token_audit.py a", "python3 ~/x/token_audit.py a", "bash ~/x/py.sh ~/x/token_audit.py a"):
+                self.assertRegex(call, pattern)
+            self.assertNotRegex("bash ~/x/py.sh ~/x/inventory.py", pattern)
+        self.assertEqual(run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", "--help")[0], 0)
+
+
+class Bootstrap(TempCase):
+    def setUp(self):
+        super().setUp()
+        self.project = self.tmp / "project"
+        write(self.project / ".gitignore", "ignored.txt\n")
+        write(self.project / "ignored.txt", "x")
+        write(self.project / "README.md", "x")
+        write(self.project / "папка/файл с пробелом.txt", "x")
+        write(self.project / "check.py", "import os, sys\nprint('готово')\n"
+              "sys.exit(7 if os.path.exists('ignored.txt') or not os.path.exists('папка/файл с пробелом.txt') else 0)\n")
+        git(self.project, "init", "-q")
+        self.check = f'{"& " if WINDOWS else ""}"{sys.executable}" check.py'
+
+    def verify(self, *args):
+        self.temp = self.tmp / "temp"
+        self.temp.mkdir(exist_ok=True)
+        folder = str(self.temp)
+        return run(BASH, SHARED / "py.sh", BOOTSTRAP / "verify-copy.py", *args, cwd=self.project,
+                   TMP=folder, TEMP=folder, TMPDIR=folder, PYTHONIOENCODING="utf-8")
+
+    def test_fresh_copy(self):
+        code, out = self.verify("--command", self.check)
+        self.assertEqual(code, 0, out)
+        self.assertIn("(4 files)", out)
+        self.assertIn("готово", out)
+        self.assertEqual(list(self.temp.iterdir()), [])
+
+    def test_exit_codes(self):
+        code, out = self.verify("--setup", "exit 3", "--command", self.check)
+        self.assertEqual((code, "готово" in out), (3, False), out)
+        self.assertEqual(self.verify("--command", "exit 4")[0], 4)
+
+    def test_keep(self):
+        self.verify("--command", self.check, "--keep")
+        self.assertEqual(len(list(self.temp.iterdir())), 1)
+
+    @unittest.skipIf(WINDOWS, "no executable bit and no symlinks by default")
+    def test_modes_and_symlinks(self):
+        write(self.project / "run.sh", "#!/bin/sh\nexit 0\n")
+        os.chmod(self.project / "run.sh", 0o755)
+        os.symlink("папка", self.project / "link")
+        code, out = self.verify("--command", './run.sh && test -L link && test -f "link/файл с пробелом.txt"')
+        self.assertEqual(code, 0, out)
+
+    def test_inventory(self):
+        before = sorted(self.project.rglob("*"))
+        code, out = run(BASH, SHARED / "py.sh", BOOTSTRAP / "inventory.py", "--tools", "git,python,no-such-tool", cwd=self.project)
+        self.assertEqual(code, 0, out)
+        for text in ("папка/", "repository: yes", "commits: 0", "yes  README.md", "git       git version",
+                     "python    Python 3", "no-such-tool MISSING"):
+            self.assertIn(text, out)
+        self.assertNotIn("yes  LICENSE", out)
+        self.assertEqual(sorted(self.project.rglob("*")), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

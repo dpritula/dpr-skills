@@ -8,7 +8,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Where | Fix | P |
 |---|---|---|---|---|
-| A1 | Works on Windows only. The installer and two scripts are PowerShell, called as `powershell`; the audit is called as `python`, which many macOS and Linux systems lack. `check_context.sh` puts `\t` in a `sed` replacement, which BSD `sed` is expected to write as the letter `t` (not tried on a Mac) | `install.ps1`, `dpr-bootstrap/scripts/`, `token-audit.md`, `shared/scripts/check_context.sh` | one Python installer and Python versions of both scripts; one way to call Python; tab from `printf` or Python | 12 |
 | A2 | Demand departs from the contract. Idea fits commercial projects only: a $500/month threshold and a required money signal, with "hobby" as a workaround. Discovery judges demand for every project and never asks the type. Roadmap adds the M0 gate whenever evidence is missing, a personal project included | `dpr-idea/SKILL.md` steps 1, 2, 5 and 8, `references/demand.md`, `scorecard.md`, `economics.md`; `dpr-discovery/SKILL.md` steps 0.6 and 4, `references/agenda.md` block 1, `critic.md`; `dpr-roadmap/references/planning.md` → Ordering | `shared/demand.md` with the types and the Demand block; all three use it | 2, 3 |
 | A3 | Discovery must "never suggest `/dpr-idea` mid-session"; the contract says it offers it when evidence is wanted | `dpr-discovery/SKILL.md` step 0.6 | reword with A2 | 2 |
 | A4 | Roadmap calls every phase "one change for `/dpr-feature`". The real plan held a deploy pipeline, backups with monitoring and a restore drill, which are chores | `dpr-roadmap/SKILL.md`, `references/planning.md`, `templates.md` | a Flow column (feature or chore) in the overview; the handoff follows it | 2 |
@@ -16,6 +15,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 | A6 | Bootstrap writes a link to `~/.claude/dpr/shared/git-flow.md` into the project's `CLAUDE.md`, which by discovery's rule must work for anyone who clones the project | `dpr-bootstrap/references/templates.md` → CLAUDE.md edits | write the rule itself in one line | 3, 12 |
 | A7 | `In progress` is a roadmap status that `/dpr-feature` checks, but no skill sets it. The real roadmap also needed `Postponed` and `Waits for #N` | `dpr-roadmap/references/templates.md`, `flow/start.md` | set it when the branch is created, or drop it; add the two statuses | 10 |
 | A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
+| A11 | A skill renamed or removed in the repository leaves its dead link in `~/.claude/skills` | `install.py` | remove links that point into the copy or this folder and lead nowhere | 12 |
 | A10 | The repository is public and has no licence, so nobody may legally reuse it | `README.md`, no `LICENSE` | the user picks a licence | 12 |
 
 ## B. Missing parts of the factory
@@ -54,10 +54,9 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 ## Order
 
-1. **A1**: macOS and Linux.
-2. **B1, B2**: the journal and the counters, so the later changes can be judged. The skill review follows when a journal has entries.
-3. **C1, C2, C7 with A2, A3**: `shared/plan/` and `shared/demand.md` touch the same files; one pass is cheaper than two.
-4. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
-5. **B5**, then **B4**.
+1. **B1, B2**: the journal and the counters, so the later changes can be judged. The skill review follows when a journal has entries.
+2. **C1, C2, C7 with A2, A3**: `shared/plan/` and `shared/demand.md` touch the same files; one pass is cheaper than two.
+3. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
+4. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.

@@ -164,39 +164,43 @@ agents/                 subagent types the skills start (`dpr-worker`: file, sea
 docs/                   principles of the factory and the backlog
 scripts/lint.py         checks the skills; run before each commit
 profile.example.md      an example of the user's preferences file
-install.ps1             links everything into ~/.claude
+scripts/test_scripts.py tests of the installer and the scripts
+install.py              installs and updates: a copy of develop, linked into ~/.claude
 ```
 
-## Install (Windows)
+## Install
 
-```powershell
-.\install.ps1
+```
+python install.py
 ```
 
-It creates directory junctions (no admin rights needed):
+On macOS and Linux: `python3 install.py`. It clones `develop` into `~/.claude/dpr/repo` and links that copy into `~/.claude` (directory junctions on Windows, no admin rights needed; symlinks elsewhere):
 
 - `~/.claude/skills/<name>` → `skills/<group>/<name>` for every skill (Claude Code's skills folder is flat, so skill names must be unique across groups; the script stops on a duplicate);
 - `~/.claude/dpr/shared` → `shared`;
 - `~/.claude/agents/dpr` → `agents`.
 
-Edits in this repository take effect at once; re-run the script after adding a skill. Start a new Claude Code session to see a new skill or subagent.
+The copy keeps your work on the skills apart from the sessions that use them. **To update, run the same command again**, from any branch: it brings the copy to the current `develop`. Then start a new Claude Code session.
+
+To try a branch before it is merged, run `python install.py --here`: the links point to this folder, and every edit takes effect at once in all sessions. `python install.py` goes back to the copy.
 
 Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 
 ## Checking the skills
 
 ```
-python scripts/lint.py
+bash shared/scripts/py.sh scripts/lint.py
+bash shared/scripts/py.sh scripts/test_scripts.py
 ```
 
-It finds broken paths and sections, personal data, paragraphs repeated between skills, a `SKILL.md` that is too long, a skill missing from the table above, and a profile example that lags behind the real profile. Words that must never appear here, such as names of private projects and clients, go one per line into `~/.claude/dpr/denylist.txt`, outside the repository. Known repeats are listed in `scripts/lint_exceptions.txt`.
+The second runs the tests of the scripts; GitHub Actions runs both on Windows, macOS and Linux. The first finds broken paths and sections, personal data, paragraphs repeated between skills, a `SKILL.md` that is too long, a skill missing from the table above, and a profile example that lags behind the real profile. Words that must never appear here, such as names of private projects and clients, go one per line into `~/.claude/dpr/denylist.txt`, outside the repository. Known repeats are listed in `scripts/lint_exceptions.txt`.
 
 ## Requirements
 
-- Windows: `install.ps1` and two scripts of `/dpr-bootstrap` need PowerShell; macOS and Linux are not supported yet and come early in the [backlog](docs/backlog.md).
+- Windows, macOS or Linux, with git.
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
 - The OpenSpec CLI and its Claude Code skills `openspec-propose` and `openspec-sync-specs`, for `/dpr-feature`, and for `/dpr-fix` and `/dpr-chore` when they change a spec. `openspec init --tools claude` in the project adds the skills; `/dpr-bootstrap` runs it for you.
-- Bash (Git Bash on Windows) for the small check scripts in `shared/scripts/`, and Python 3 for `token_audit.py` and `scripts/lint.py`.
+- Bash (Git Bash on Windows) for the small check scripts in `shared/scripts/`, and Python 3.8 or newer for the rest; `shared/scripts/py.sh` finds it under any of its names.
 - Optional: `ffmpeg`, so `/dpr-fix` can read a video of a bug.
 
 ## License

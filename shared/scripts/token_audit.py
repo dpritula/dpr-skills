@@ -13,7 +13,7 @@ session archives the change or commits; "<Phase>: woken by notes" is a session a
 sessions it started, after its own work was over. The first session of a bootstrap
 holds two phases: "Foundation" starts where it creates the repository or its branch.
 
-Usage: python token_audit.py <change-name> [--flow feature|fix|chore|bootstrap] [--project <root>]
+Usage: bash py.sh token_audit.py <change-name> [--flow feature|fix|chore|bootstrap] [--project <root>]
        [--base <git ref>] [--current] [--sessions <id> <id> ...]
        [--log --size S|M|L] [--out <file.md>]
 
@@ -43,8 +43,8 @@ CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt
         r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
 # Commands that start the finish. An S change is archived before the user's check, so there only the commit counts.
 # Without either, the finish starts at the audit itself. An empty commit is the root commit of a new repository.
-FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit(?![^;&|\n]*--allow-empty)|python3? \S*token_audit\.py)\b')
-FINISHING_SINGLE = re.compile(r'(^|[;&|\n])\s*(git commit(?![^;&|\n]*--allow-empty)|python3? \S*token_audit\.py)\b')
+FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit(?![^;&|\n]*--allow-empty)|(?:python3?|bash \S*py\.sh) \S*token_audit\.py)\b')
+FINISHING_SINGLE = re.compile(r'(^|[;&|\n])\s*(git commit(?![^;&|\n]*--allow-empty)|(?:python3?|bash \S*py\.sh) \S*token_audit\.py)\b')
 TESTS = r'\.test\.|\.spec\.|_test\.|(^|/)test_|Tests?\.\w+$|(^|/)(e2e|tests?|__tests__)/'
 
 PRICES = {
