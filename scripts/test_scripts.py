@@ -178,6 +178,45 @@ class Checks(TempCase):
         self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
                          (0, "no test: Left out\n"))
 
+    def test_scenarios_only_in_titles(self):
+        """A name counts in a test title only: not in a comment, a body, another string or a todo test."""
+        cases = {
+            "a.test.ts": ("// Ts comment\n/* it('Ts block') */\n// it('Ts disabled')\nit(\n  'Ts wrapped: it works', () => {\n"
+                          "  expect(x).toBe('Ts body'); /re/.test('Ts regex') })\nit.todo('Ts todo')\n"
+                          "it.each([[1, f(2)]])('Ts each %s', () => {})\ntest.only(`Ts tick`, () => {})\nit('Ts isn\\'t', f)\n"
+                          "const s = \"it('Ts nested')\"\n",
+                          ["Ts wrapped", "Ts each", "Ts tick", "Ts isn't"],
+                          ["Ts comment", "Ts block", "Ts disabled", "Ts body", "Ts regex", "Ts todo", "Ts nested"]),
+            "test_a.py": ("# Py comment\n# def test_py_disabled(): pass\ndef test_py_title_503():\n    \"\"\"Py docstring\"\"\"\n"
+                          "def py_helper(): pass\n",
+                          ["Py title (503)"], ["Py comment", "Py disabled", "Py docstring", "Py helper"]),
+            "a_test.go": ("// Go comment\nfunc TestGoFunction(t *testing.T) {\n t.Run(\"Go run\", f)\n cmd.Run(\"Go command\")\n}\n",
+                          ["Go function", "Go run"], ["Go comment", "Go command"]),
+            "OrderTests.cs": ('[Fact(DisplayName = "Cs display")]\npublic void A() {}\n[Fact]\npublic async Task Cs_marked() {}\n'
+                              "public void CsHelper() {}\n", ["Cs display", "Cs marked"], ["Cs helper"]),
+            "ATest.kt": ("@Test\nfun `Kt quoted`() {}\n", ["Kt quoted"], []),
+            "tests/a.rs": ("#[test]\nfn rs_marked() {}\nfn rs_helper() {}\n", ["Rs marked"], ["Rs helper"]),
+            "a_spec.rb": ("# it 'Rb disabled' do\nit 'Rb title' do\nend\n", ["Rb title"], ["Rb disabled"]),
+            "tests/a.feature": ("# Scenario: Gh disabled\n  Scenario: Gh title\n", ["Gh title"], ["Gh disabled"]),
+            "docs/test-plan.md": ('it("Md example")\n', [], ["Md example"]),
+        }
+        git(self.tmp, "init", "-q")
+        names, missing = [], []
+        for file, (text, covered, uncovered) in cases.items():
+            write(self.tmp / file, text)
+            names += covered + uncovered
+            missing += uncovered
+        write(self.tmp / "openspec/changes/x/specs/a/spec.md", "".join(f"#### Scenario: {n}\n" for n in names))
+        self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
+                         (0, "".join(f"no test: {n}\n" for n in missing)))
+
+    def test_scenarios_check_that_cannot_run(self):
+        """Silence means "all covered", so a check that did not run must not be silent."""
+        write(self.tmp / "openspec/changes/x/specs/a/spec.md", "#### Scenario: One\n")
+        code, out = run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp)
+        self.assertEqual(code, 1)
+        self.assertIn("the check did not run", out)
+
     def test_audit(self):
         spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
         audit = importlib.util.module_from_spec(spec)

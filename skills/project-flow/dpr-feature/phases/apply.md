@@ -24,7 +24,9 @@ When all tasks are marked done, run the project's full checks (for example `pnpm
 bash ~/.claude/dpr/shared/scripts/check_scenarios.sh <name> tests
 ```
 
-A failure goes to the subagent of the group it belongs to, the same way as after a group.
+It prints nothing when every scenario's name stands in a test title. Then run the project's own coverage check, if it has one, by `~/.claude/dpr/shared/flow/finish.md` → The project's coverage check: a gap must show now, not after the archive.
+
+A failure, a scenario without a test included, goes to the subagent of the group it belongs to, the same way as after a group.
 
 ## 4. Review
 

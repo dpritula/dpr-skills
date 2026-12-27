@@ -8,7 +8,17 @@ The current branch is the change's branch; with OpenSpec, every task in `tasks.m
 
 ## 2. Archive the OpenSpec change
 
-Only if there is one. Follow the project's archive rules (`openspec/config.yaml`, `operations.archive`). Where it says nothing:
+Only if there is one.
+
+### The project's coverage check
+
+A project may have its own check that every scenario has a test (look in `CLAUDE.md`, `openspec/config.yaml` and the project's scripts). It must pass **before the archive**, on the final code: run it now, unless it passed in this session and nothing changed since. Red: do not archive, fix the tests first.
+
+See which specs it reads. If only `openspec/specs/`, it cannot see the scenarios of an open change and its green proves nothing about them: say so, and run this one check again right after the archive, before the commit.
+
+### The archive
+
+Follow the project's archive rules (`openspec/config.yaml`, `operations.archive`). Where it says nothing:
 
 1. `openspec archive <name> --yes`. The CLI applies every kind of delta (ADDED, MODIFIED, REMOVED, RENAMED) mechanically and refuses a MODIFIED block that would drop a scenario the main spec still has.
 2. Check the result with `git diff --stat openspec/specs`: only the capabilities the change touches.
