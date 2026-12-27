@@ -31,7 +31,7 @@ PROJECT_FILES = set("""
 CLAUDE.md README.md ~/.claude/CLAUDE.md ~/.claude/dpr/profile.md .github/pull_request_template.md
 docs/idea.md docs/idea-research.md docs/discovery.md docs/roadmap.md discovery.md
 proposal.md design.md tasks.md openspec/changes/walking-skeleton/grilling.md
-plan.md baseline.md live-log.md rollout-done.md research/own-ideas.md
+.dpr/journal.md plan.md baseline.md live-log.md rollout-done.md research/own-ideas.md
 """.split())
 # The same for headings named alone: examples, and sections written into a pull request or a report.
 PROJECT_SECTIONS = {"Runs", "Requirement: Run preflight", "Live changes", "For the economics", "Revision"}

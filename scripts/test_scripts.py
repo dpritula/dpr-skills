@@ -4,7 +4,7 @@ a home folder of its own and a local `origin`, so the real ~/.claude and the net
 
 Usage: bash shared/scripts/py.sh scripts/test_scripts.py [-v]
 """
-import importlib.util, os, shutil, stat, subprocess, sys, tempfile, unittest
+import importlib.util, json, os, re, shutil, stat, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -24,9 +24,9 @@ def find_bash():
 BASH = find_bash()
 
 
-def run(*command, cwd=None, **env):
+def run(*command, cwd=None, text="", **env):
     res = subprocess.run([str(c) for c in command], cwd=cwd, env={**os.environ, **env},
-                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                         input=text.encode("utf-8"), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return res.returncode, res.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
 
 
@@ -187,6 +187,90 @@ class Checks(TempCase):
                 self.assertRegex(call, pattern)
             self.assertNotRegex("bash ~/x/py.sh ~/x/inventory.py", pattern)
         self.assertEqual(run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", "--help")[0], 0)
+
+
+class Learning(TempCase):
+    """The journal of findings and the quality counters of the log."""
+
+    def setUp(self):
+        super().setUp()
+        self.home, self.project = self.tmp / "home", self.tmp / "project"
+        self.log = self.home / ".claude/dpr/token-log.jsonl"
+        write(self.project / "README.md", "x")
+        git(self.project, "init", "-q")
+        git(self.project, "add", ".")
+        git(self.project, "commit", "-qm", "init")
+
+    def journal(self, what, *args, cwd=None):
+        return run(BASH, SHARED / "py.sh", SHARED / "journal.py", "--skill", "dpr-fix", "--phase", "finish",
+                   *(args or ("--kind", "overhead", "--by", "user")), cwd=cwd or self.project, text=what)
+
+    def test_journal(self):
+        path = self.project / ".dpr/journal.md"
+        code, out = self.journal("What: `$HOME` wasn't read,\n12K токенов\nFix: review.md, step 1\n")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.journal("What: second\nFix: b\n")[0], 0)
+        self.assertIn("Already", self.journal("What: second\nFix: b\n")[1])
+        text = path.read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"^## (\d+) · \d{4}-\d\d-\d\d · dpr-fix · finish · overhead$", text, re.M), ["1", "2"])
+        self.assertIn("- What: `$HOME` wasn't read, 12K токенов\n- Fix: review.md, step 1\n- Noticed by: user\n- Skills: ", text)
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")
+        self.assertEqual((self.project / ".git/info/exclude").read_text().count("/.dpr/"), 1)
+        # Refused, and nothing written.
+        self.assertNotEqual(self.journal("What: no fix\n")[0], 0)
+        self.assertNotEqual(self.journal("What: a\nFix: b\n", "--kind", "typo", "--by", "user")[0], 0)
+        self.assertEqual(path.read_text(encoding="utf-8"), text)
+        # A linked worktree writes to the main folder.
+        git(self.project, "worktree", "add", "-q", self.tmp / "tree")
+        self.assertEqual(self.journal("What: third\nFix: c\n", cwd=self.tmp / "tree")[0], 0)
+        self.assertIn("## 3 ", path.read_text(encoding="utf-8"))
+        self.assertFalse((self.tmp / "tree/.dpr").exists())
+
+    def test_journal_without_git(self):
+        folder = self.tmp / "plain"
+        folder.mkdir()
+        self.assertEqual(self.journal("What: a\nFix: b\n", cwd=folder)[0], 0)
+        self.assertTrue((folder / ".dpr/journal.md").exists())
+
+    def audit(self, name, flow, *args):
+        key = re.sub(r"[^A-Za-z0-9]", "-", str(self.project))
+        write(self.home / ".claude/projects" / key / f"{name}.jsonl", json.dumps(
+            {"type": "assistant", "timestamp": "2026-01-01T00:00:00Z", "message": {
+                "id": name, "model": "claude-opus", "content": [],
+                "usage": {"input_tokens": 1000, "output_tokens": 100}}}) + "\n")
+        return run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", name, "--flow", flow, "--sessions", name,
+                   "--log", "--size", "S", *args, cwd=self.project, HOME=str(self.home), USERPROFILE=str(self.home))
+
+    def rows(self):
+        return {r["name"]: r for r in map(json.loads, self.log.read_text(encoding="utf-8").splitlines())}
+
+    def test_quality(self):
+        old = ['{"date": "2026-01-01", "project": "project", "flow": "feature", "name": "old", "usd": 1}',
+               '{"project":"other", "flow": "feature", "name": "pay", "usd": 2.50}', 'not json', '[1]']
+        write(self.log, "\n".join(old) + "\n")
+        code, out = self.audit("pay", "feature", "--review-findings", "5", "--review-serious", "2", "--user-remarks", "0")
+        self.assertEqual(code, 0, out)
+        self.assertIn("review findings 5 (2 serious), user's remarks 0, questions after the grilling ?", out)
+        lines = self.log.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[:4], old)  # untouched, to the character
+        write(self.log, "\n".join(lines[:2] + lines[4:]) + "\n")
+
+        def quality(name):
+            r = self.rows()[name]
+            return [r[f] for f in ("review_findings", "review_serious", "user_remarks", "late_questions", "later_fixes")]
+        self.assertEqual(quality("pay"), [5, 2, 0, None, 0])
+        for _ in range(2):  # a re-run does not count twice
+            self.assertEqual(self.audit("pay-twice", "fix", "--fix-of", "pay")[0], 0)
+        self.assertEqual(self.audit("pay-slow", "fix", "--fix-of", "pay")[0], 0)
+        self.assertEqual(self.audit("old-bug", "fix", "--fix-of", "old")[0], 0)
+        self.assertEqual(quality("pay"), [5, 2, 0, None, 2])
+        self.assertEqual(self.rows()["old"]["later_fixes"], 1)
+        # A re-run without the counters keeps them.
+        self.assertEqual(self.audit("pay", "feature", "--late-questions", "3")[0], 0)
+        self.assertEqual(quality("pay"), [5, 2, 0, 3, 2])
+        self.assertIn('No change "gone"', self.audit("lost", "fix", "--fix-of", "gone")[1])
+        for wrong in (["--review-findings", "1", "--review-serious", "2"], ["--user-remarks", "-1"], ["--fix-of", "old"]):
+            self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)
 
 
 class Bootstrap(TempCase):

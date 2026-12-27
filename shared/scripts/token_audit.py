@@ -16,11 +16,16 @@ holds two phases: "Foundation" starts where it creates the repository or its bra
 Usage: bash py.sh token_audit.py <change-name> [--flow feature|fix|chore|bootstrap] [--project <root>]
        [--base <git ref>] [--current] [--sessions <id> <id> ...]
        [--log --size S|M|L] [--out <file.md>]
+       [--review-findings N --review-serious N] [--user-remarks N] [--late-questions N] [--fix-of <change-name>]
 
 --current adds the session the script runs in, whatever its title (a first
 session that could not be renamed has no "<name>: <Label>" title). --log records the result as one line of
 ~/.claude/dpr/token-log.jsonl; a re-run for the same change replaces its line.
 --out writes the pull request section: the table, then the signals in <details>.
+
+The quality counters are logged as given; one left out is null, "not known", and a re-run keeps the
+number logged before. --fix-of names the change a fix repairs: "later_fixes" of that change is
+counted from these names. Lines logged before the counters existed have no such fields.
 
 Prices are list prices per million tokens (input, 5m cache write, 1h cache write,
 cache read, output); they match the totalCostUSD Claude Code records itself.
@@ -37,6 +42,7 @@ FLOWS = {
     'bootstrap': {'phases': ['Plan', 'Foundation', 'Propose', 'Apply', 'Finish'], 'detail': {'Plan', 'Foundation', 'Apply'},
                   'split': re.compile(r'(^|[;&|\n])\s*git (init|switch -c|checkout -b)\b')},
 }
+QUALITY = ['review_findings', 'review_serious', 'user_remarks', 'late_questions']
 SINGLE = 'Single session'  # the whole change ran in one session
 LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')
 CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
@@ -372,26 +378,61 @@ def code_lines(project, base):
     return code, tests
 
 
+def log_key(e):
+    return e.get('project'), e.get('flow'), e.get('name')
+
+
+def read_log():
+    """[line, its object or None if it is not ours to touch]"""
+    if not os.path.exists(LOG):
+        return []
+    rows = []
+    with open(LOG, encoding='utf-8') as f:
+        for line in f:
+            if not line.strip():
+                continue
+            try:
+                e = json.loads(line)
+            except ValueError:
+                e = None
+            rows.append([line.rstrip('\n'), e if isinstance(e, dict) else None])
+    return rows
+
+
 def write_log(entry):
-    """One JSON line per change; the line of an earlier run for the same change is replaced."""
-    key = lambda e: (e.get('project'), e.get('flow'), e.get('name'))
-    kept = []
-    if os.path.exists(LOG):
-        with open(LOG, encoding='utf-8') as f:
-            for line in f:
-                try:
-                    if key(json.loads(line)) == key(entry):
-                        continue
-                except (ValueError, AttributeError):
-                    pass  # not ours to drop
-                if line.strip():
-                    kept.append(line.rstrip('\n'))
-    kept.append(json.dumps(entry, ensure_ascii=False))
+    """One JSON line per change; the line of an earlier run for the same change is replaced.
+    Returns whether the change named by `fix_of` is in the log."""
+    rows = [r for r in read_log() if not r[1] or log_key(r[1]) != log_key(entry)]
+    rows.append(['', entry])
+    ours = [r for r in rows if r[1] and r[1].get('project') == entry['project']]
+    fixes = collections.Counter()  # id of the repaired change's row -> number of its fixes
+    found = False
+    for _, e in ours:
+        if e.get('fix_of'):
+            same = [r for r in ours if r[1].get('name') == e['fix_of'] and r[1] is not e]
+            # A fix may bear the name of the feature it repairs: the feature is meant.
+            same = [r for r in same if r[1].get('flow') != 'fix'] or same
+            if same:
+                fixes[id(same[-1])] += 1
+                found = found or e is entry
+    for r in ours:
+        n = fixes[id(r)]
+        if r[1] is entry or n != (r[1].get('later_fixes') or 0):
+            r[1]['later_fixes'] = n
+            r[0] = json.dumps(r[1], ensure_ascii=False)
     os.makedirs(os.path.dirname(LOG), exist_ok=True)
     tmp = LOG + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as f:
-        f.write('\n'.join(kept) + '\n')
+        f.write('\n'.join(r[0] for r in rows) + '\n')
     os.replace(tmp, LOG)
+    return found
+
+
+def count(text):
+    n = int(text)
+    if n < 0:
+        raise ValueError
+    return n
 
 
 def main():
@@ -405,7 +446,16 @@ def main():
     ap.add_argument('--size', choices=['S', 'M', 'L'], help='size of the change, for the log')
     ap.add_argument('--out', help='write the pull request section to this file')
     ap.add_argument('--sessions', nargs='*', help='session ids (prefixes) instead of the title search')
+    ap.add_argument('--review-findings', type=count, help='real findings of the review')
+    ap.add_argument('--review-serious', type=count, help='the serious ones among them')
+    ap.add_argument('--user-remarks', type=count, help="corrections asked for at the user's check")
+    ap.add_argument('--late-questions', type=count, help='questions on behaviour or scope after the grilling')
+    ap.add_argument('--fix-of', help='name of the change this fix repairs')
     a = ap.parse_args()
+    if a.fix_of and a.flow != 'fix':
+        ap.error('--fix-of needs --flow fix')
+    if a.review_serious is not None and (a.review_findings is None or a.review_serious > a.review_findings):
+        ap.error('--review-serious is a part of --review-findings')
     try:
         sys.stdout.reconfigure(encoding='utf-8')
     except AttributeError:
@@ -467,6 +517,13 @@ def main():
             by_model[fam] += usd
     lines = code_lines(a.project, a.base) if a.base else None
     version = skills_version()
+    project_name = os.path.basename(os.path.abspath(a.project))
+    logged = next((e for _, e in read_log() if e and log_key(e) == (project_name, a.flow, a.name)), {})
+    quality = {q: getattr(a, q) for q in QUALITY}
+    if a.review_findings is None:  # the two numbers of a review stay together
+        quality.update({q: logged.get(q) for q in QUALITY[:2]})
+    quality.update({q: logged.get(q) for q in QUALITY[2:] if quality[q] is None})
+    fix_of = a.fix_of or logged.get('fix_of')
     table, signals = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(table):
         print('| Phase | Model | Calls | USD | Share |\n|---|---|---|---|---|')
@@ -479,6 +536,9 @@ def main():
             # A fix is judged by its total: a two-line fix makes the cost per line meaningless.
             per = f'; ${total / lines[0] * 1000:.2f} per 1K lines' if a.flow == 'feature' else ''
             print(f'Changed code lines vs {a.base}: {lines[0]} ({lines[1]} in tests){per}')
+        q = ['?' if quality[f] is None else quality[f] for f in QUALITY]
+        print(f"Quality: review findings {q[0]} ({q[1]} serious), user's remarks {q[2]}, questions after the grilling {q[3]}"
+              + (f'; a fix of {fix_of}' if fix_of else ''))
         print(f"Flow {a.flow}, size {a.size or '?'}, sessions {len(sids)}, skills {version or '?'}. "
               'USD are API-equivalent list prices, a proxy for the subscription limit; '
               'what the session spends after this run is not counted.')
@@ -493,8 +553,8 @@ def main():
                     f'{signals.getvalue()}\n</details>\n')
         print(f'Pull request section written to {a.out}')
     if a.log:
-        write_log({
-            'date': datetime.date.today().isoformat(), 'project': os.path.basename(os.path.abspath(a.project)),
+        found = write_log({
+            'date': datetime.date.today().isoformat(), 'project': project_name,
             'flow': a.flow, 'name': a.name, 'size': a.size, 'usd': round(total, 2),
             'by_model': {k: round(v, 2) for k, v in by_model.most_common()},
             'skills': version,
@@ -505,8 +565,10 @@ def main():
                         for (_, label), p in sorted(parts.items()) if p.calls},
             'subagents': agents,
             'code_lines': lines[0] if lines else None, 'test_lines': lines[1] if lines else None,
-            'sessions': len(sids)})
+            'sessions': len(sids), **quality, 'fix_of': fix_of})
         print(f'\nRecorded in {LOG}')
+        if fix_of and not found:
+            print(f'No change "{fix_of}" of this project in the log: its later fixes are not counted.')
     return 0
 
 

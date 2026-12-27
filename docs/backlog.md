@@ -22,8 +22,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Fix | P |
 |---|---|---|---|
-| B1 | The learning loop is open. Insights name fixes for the skills but stay in the pull requests of another project; none is collected | `flow/finish.md` and `token-audit.md` append to `.dpr/journal.md`; then the skill review, which marks what it has taken | 11 |
-| B2 | Quality is not measured: the log holds cost and size only | counters in `token_audit.py --log`, filled by `review.md` and `finish.md`; the skill review compares them by skill version | 7, 11 |
+| B1 | Nobody reads the journal: the flows write `.dpr/journal.md`, no skill takes the entries from it | the skill review by the contract in `principles.md`: marks what it has taken, looks for repeats, compares cost and quality counters by skill version | 11 |
 | B4 | The line stops at the merge into `develop` | a release station: readiness check, release notes, rollout by chore's `live.md`, then live signals (success criterion, errors, costs) into roadmap's revision mode. Decide whether handover is part of it | 3 |
 | B5 | No creative station | `/dpr-prototype` by the contract in `principles.md`; then `/dpr-feature` reads its design rules | 6 |
 | B6 | After a change nobody names the next one; only bootstrap hands over to a feature | one line in `flow/finish.md` → Close: the next open phase of the roadmap | 4 |
@@ -54,7 +53,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 ## Order
 
-1. **B1, B2**: the journal and the counters, so the later changes can be judged. The skill review follows when a journal has entries.
+1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
 2. **C1, C2, C7 with A2, A3**: `shared/plan/` and `shared/demand.md` touch the same files; one pass is cheaper than two.
 3. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
 4. **B5**, then **B4**.
