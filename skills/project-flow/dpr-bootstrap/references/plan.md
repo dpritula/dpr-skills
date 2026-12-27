@@ -43,7 +43,8 @@ Status: grilling | planned | confirmed | foundation | proposed | accepted
 ## Git
 - Base branch, prefix, bootstrap branch, root commit, commit series (messages), remote: <wanted? exists? url>
 ## Tasks
-### A. <group> · model: sonnet
+### A. <group>
+> Model: <opus|sonnet|haiku> · Effort: <low|medium|high> · Check: <quiet command that proves the group>
 - [ ] <task> -> <paths> · command: <...>
 ## Skeleton change
 - <capability, or "none: <reason>", then the baseline spec's capability or "none: main specs exist">
@@ -71,6 +72,7 @@ Status: grilling | planned | confirmed | foundation | proposed | accepted
 
 - The plan is all the propose and apply sessions get. Reading only it and the files it links, could they write the skeleton's artifacts, build groups E–H and write the ADRs and `CLAUDE.md` without guessing? Conventions settled in the grilling stand under Decisions.
 - Every item of the roadmap card's scope and "Done when" has a task, or a recorded deviation.
+- Every group has its model line, chosen by `~/.claude/dpr/shared/flow/models.md` → Writing.
 - Every task names its files and (for mechanical ones) its command; none says "set up X" alone.
 - Nothing the plan creates is unused by a task or the one command; nothing the one command needs is missing.
 - The one command is the same locally and in CI; it fails when a check fails (exit codes, no `|| true`).

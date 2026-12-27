@@ -11,4 +11,4 @@ Follow `~/.claude/dpr/shared/flow/propose.md` with these differences. The brief 
 - `design.md`: only when the brief records a choice between variants or a change of a contract, schema or concurrency; otherwise tell it to write none;
 - `tasks.md`: usually one to three groups. The first task writes the regression test for the reported case and sees it fail for the right reason (start from the reproduction in the work folder). No separate group for shared contracts unless the fix changes them.
 
-**Hand off** by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`. Next phase: `fix`. Prompt inputs: "with OpenSpec".
+**Hand off** by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`. Next phase: `apply`. Prompt inputs: "with OpenSpec".

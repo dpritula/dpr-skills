@@ -5,7 +5,7 @@ Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/d
 1. **Check the name.** Kebab-case, and free:
    - no `openspec/changes/<name>`, archived ones included (`openspec/changes/archive/*-<name>`);
    - no local or remote branch `<prefix><name>`;
-   - no work folder or brief of this name (below).
+   - no work folder of this name (below).
 
    On a clash say what exists, its state in two lines, and ask: continue it, start over, or pick another name.
 2. **Create the branch** `<prefix><name>` by `git-flow.md` → Starting work. Do not push. If it cannot be created, follow its "When the branch cannot be created": the user decides.
@@ -15,11 +15,9 @@ Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/d
 
 ## Work folder
 
-For the brief and working files (evidence, scripts, logs). Inside `.git`, so it never dirties the tree and is never committed.
+One folder per change, the same for every skill, for the brief (`brief.md`) and the working files (evidence, scripts, logs):
 
-| Skill | With git | Without git |
-|---|---|---|
-| `dpr-feature` | one file, `.git/dpr-feature/<name>.md` | - |
-| `dpr-fix`, `dpr-chore` | `.git/<skill>/<name>/`, the brief is `brief.md` in it | `~/.claude/<skill>/<key>/<name>/` |
+- **With git:** `.git/dpr/<name>/`. Inside `.git`, so it never dirties the tree and is never committed.
+- **Without git:** `~/.claude/dpr/work/<key>/<name>/`.
 
 `<key>` is the project folder's absolute path with every character other than a letter or digit replaced by `-`.

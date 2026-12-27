@@ -10,17 +10,17 @@ The current branch is `chore/bootstrap`. `git status --porcelain` may show only 
 
 ## 2. Group E: the walking skeleton
 
-**With the change:** read `~/.claude/dpr/shared/flow/implement.md` → Task groups and follow it for `tasks.md` of `walking-skeleton`. Add to each prompt what it lacks here: the exact paths, versions and conventions from the plan (`CLAUDE.md` may not be filled yet), and "no pushes, no installs outside the plan, no secrets". Then every scenario must have a test that carries its name; this prints nothing:
+**With the change:** follow `~/.claude/dpr/shared/flow/implement.md` → Task groups for `tasks.md` of `walking-skeleton`, with the additions to the prompt from `SKILL.md` step 6, point 3. Then every scenario must have a test that carries its name; this prints nothing:
 
 ```bash
 bash ~/.claude/dpr/shared/scripts/check_scenarios.sh walking-skeleton tests
 ```
 
-**Without it:** one subagent by the rules of `SKILL.md` step 6 builds what the plan lists (possibly nothing) and the baseline spec from `references/templates.md` → `## Baseline spec`, unless main specs already exist.
+**Without it:** group E of the plan, by `SKILL.md` step 6, point 3: one subagent builds what the plan lists (possibly nothing) and the baseline spec from `references/templates.md` → `## Baseline spec`, unless main specs already exist.
 
 ## 3. Groups F, G and H
 
-By the rules of `SKILL.md` step 6, in the plan's order.
+By `SKILL.md` step 6, point 3.
 
 ## 4. Verify
 
@@ -30,10 +30,17 @@ By the rules of `SKILL.md` step 6, in the plan's order.
 
 ## 5. Independent review
 
-All modes except lite, where you do a self-review against the plan. A fresh `Agent`, `subagent_type: "general-purpose"`, `model: "opus"`, `description: "Review: result"`, with `references/critic.md` → `## Result review`, the plan file path, the roadmap card path and the repository path. It reads the plan, the card, the ADRs and the repository files; it runs nothing. Fix the findings you agree with; list disagreements; anything that changes the plan goes to the user as a card.
+All modes except lite, where you do a self-review against the plan. Follow `~/.claude/dpr/shared/flow/review.md` with:
+
+- reviewer: `opus`, `high`: a mistake left here is paid for in every later phase;
+- subject: "the result of a project bootstrap: everything since `develop`, committed or not (`git diff develop`). The plan: `<plan path>` up to `## Audit`; the contract: card 0 of `<roadmap path>`, if any; the ADRs in `<adr folder>`";
+- check list: `references/critic.md` → `## Result review`, verbatim;
+- limit: 15.
+
+After fixing the findings repeat step 4 for what they touch.
 
 ## 6. The user checks the result
 
-Show the tree (depth 2), the commands and their outputs, the skeleton path and how to try it, the findings fixed and left. Ask with `AskUserQuestion` if it is accepted or changes are needed. Fix and repeat step 4 for changes.
+The same file → The user checks the result. Show also the tree (depth 2) and the skeleton path. After changes repeat step 4.
 
 On acceptance set the plan's status to `accepted`, then read `finish.md` next to this file and follow it in this session.

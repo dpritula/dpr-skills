@@ -1,6 +1,6 @@
 # Flow: model and effort
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/models.md`). Read when you choose who writes or reviews the work. Model ids are in `~/.claude/dpr/shared/handoff.md`.
+Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/flow/models.md`). Read when you choose who writes or reviews the work. Model ids are in `~/.claude/dpr/shared/handoff.md`.
 
 ## Writing
 
@@ -28,4 +28,4 @@ An Opus group costs about twice a Sonnet one, and high effort adds thinking on e
 | Sonnet or Haiku work, ordinary area | fresh subagent, `sonnet`, `medium` |
 | Opus work, or any change to money, security, concurrency, migrations, data integrity or a live environment | fresh subagent, `opus`, `high` |
 
-`/dpr-feature` sets its reviewer itself.
+`/dpr-feature` and `/dpr-bootstrap` set their reviewer themselves.

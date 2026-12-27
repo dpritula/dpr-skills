@@ -1,6 +1,6 @@
 # Research subagents
 
-Every research task goes to the `Agent` tool with `subagent_type: "general-purpose"` and `model: "sonnet"`. Independent tasks start in one message, so they run in parallel. Each subagent writes its full report to a file under `~/.claude/dpr-idea/<key>/research/` and returns only a short summary; the files later become the Research reports of `docs/idea-research.md`.
+Every research task goes to the `Agent` tool with `subagent_type: "general-purpose"` and `model: "sonnet"`. Independent tasks start in one message, so they run in parallel. Each subagent writes its full report to a file in `research/` of the work folder and returns only a short summary; the files later become the Research reports of `docs/idea-research.md`.
 
 Fill the placeholders: `<file>` (absolute path of the report file), `<language>` (artifact language), `<date>` (today), `<founder>` (3–7 lines from the draft: the project type, markets, languages, payment rails if commercial, capacity and allowed sizes, hard no, the local sites from the profile's `## Idea research`), and the task fields.
 
