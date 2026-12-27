@@ -15,7 +15,7 @@ The user's input (`$ARGUMENTS`) describes work on what the product stands on: se
 |---|---|---|---|
 | 1. Plan | this one | this file | always |
 | 2. Propose | new, model inherited | `phases/propose.md` | only M with OpenSpec |
-| 3. Apply | S: this one; M: new, model by difficulty | `phases/apply.md` | always |
+| 3. Apply | S: this one; M: new | `phases/apply.md` | always |
 | 4. Finish | the apply session | `phases/finish.md` | always |
 | 5. Rollout | after the user merged the pull request | `phases/rollout.md` | only when live steps wait for the merge |
 
@@ -135,7 +135,7 @@ The go-ahead covers the repository steps. It does not cover live steps: each of 
 - **S:** no brief, but the plan with live steps goes to `plan.md` in the work folder. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-chore`; the go-ahead of step 7 is the yes.
   - With OpenSpec: next phase `propose`.
-  - Without: next phase `apply`; its model and effort, chosen by `flow/models.md`, stand in the brief's header line.
+  - Without: next phase `apply`.
   - Prompt inputs: the brief's absolute path.
 
 ### The brief

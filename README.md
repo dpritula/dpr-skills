@@ -81,7 +81,7 @@ Turns a decided and planned project into one ready for its first feature. Works 
 - **Plan first, then a fresh Opus critic** reads only the plan, the roadmap card and the ADRs. The plan lives outside the project until the user's yes, so an interrupted run resumes.
 - **Sessions:** `bootstrap: Plan` (grilling, plan, and the foundation: repository, tooling, local environment, OpenSpec) → `bootstrap: Propose` (the walking skeleton's artifacts) → `bootstrap: Apply` (the skeleton, CI, docs, checks, finish). Lite mode and a repository that already has a working path stay in one session. Task groups run in fresh subagents; installs, commits, remote creation and pushes each need a separate yes; the branch is `chore/bootstrap`, in a new repository from an empty root commit.
 - **The walking skeleton is the first OpenSpec change:** its scenarios are approved with the plan, tests come first, and it is archived at the end. This tries the project's spec rules before the first feature, leaves the first main spec and an example change, and keeps the bootstrap plan in the archive. Repository, tooling and CI stay outside OpenSpec: they have no behaviour to specify. Lite mode and a repository that already has such a path get a baseline spec instead.
-- **Verification:** the one command runs in a fresh copy of the tree, a deliberately broken check must turn it red, the skeleton path is shown, and a fresh Opus subagent reviews the result against the plan and the card.
+- **Verification:** the one command runs in a fresh copy of the tree, a deliberately broken check must turn it red, the skeleton path is shown, and a fresh Opus subagent reviews the result against the plan and the card; the user picks the findings to fix.
 - **Output:** a repository with OpenSpec initialized (`openspec/config.yaml` carries the project's rules), tooling, a skeleton with its spec, tests and archived change, CI, a PR template, `.claude/settings.json` and `.ignore`; `CLAUDE.md` Commands and Stack, ADRs, `README.md` and the roadmap status brought up to date; a commit series only on the user's command; a token audit by phase, added to the pull request if there is one.
 
 ### `/dpr-feature`
@@ -139,13 +139,13 @@ One change to what the product stands on, with the product behaving as before: i
 ## Shared rules (`shared/`)
 
 - `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common (`/dpr-bootstrap` uses some of them), one file per step, read when the step comes; the skills keep only what is their own:
-  - `rules.md`: ground rules and loading the project's conventions; `start.md`: name, work folder, branch;
+  - `rules.md`: ground rules and loading the project's conventions; `start.md`: name, branch, and the work folder of a change (`.git/dpr/<name>/`);
   - `grill-session.md`: research and the course of a grilling; `brief.md`: the form of the brief and its self-check;
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
 - `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
-  - `rules.md`: ground rules, work folder and draft, session commands, the start of a session and the course of its rounds;
+  - `rules.md`: ground rules, the draft and its work folder (`~/.claude/dpr/work/<project>/<skill>/`), session commands, the start of a session and the course of its rounds;
   - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
 - `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
 - `templates/`: the forms of files that more than one skill writes into a project: `claude-md.md` (the project's `CLAUDE.md`) and `adr.md`.

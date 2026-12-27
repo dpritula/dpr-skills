@@ -1,6 +1,6 @@
 # Flow: review and the user's check
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/review.md`). Read when the work is done and its checks pass. The skill's phase gives the reviewer, the **subject**, the **check list** and the **limit** of findings.
+Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/flow/review.md`). Read when the work is done and its checks pass. The skill's phase gives the reviewer, the **subject**, the **check list** and the **limit** of findings.
 
 ## Review
 

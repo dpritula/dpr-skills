@@ -1,10 +1,10 @@
 # Independent reviews
 
-Read at step 4 and in the apply phase. Each review starts by `~/.claude/dpr/shared/plan/critic.md` → Start, with the paths its prompt names.
+Read at step 4 and in the apply phase.
 
 ## Plan review
 
-Prompt:
+Start it by `~/.claude/dpr/shared/plan/critic.md` → Start, with the paths the prompt names. Prompt:
 
 > You review the plan for bootstrapping a software project: the repository, tooling, skeleton, CI and spec-driven setup that every later feature builds on. Read only: the plan at `<plan path>`, the roadmap at `<roadmap path>` (card 0 and the header; may not exist), the ADRs in `<adr folder>` (may not exist). You do not run anything and you do not edit files.
 >
@@ -22,11 +22,8 @@ Prompt:
 
 ## Result review
 
-Prompt:
+The check list for `~/.claude/dpr/shared/flow/review.md`; the prompt, the severities and the form of the findings are there.
 
-> You review the result of a project bootstrap. Read only: the plan at `<plan path>`, the roadmap card at `<roadmap path>` (card 0; may not exist), the ADRs in `<adr folder>`, and the files of the repository at `<repo path>` (list the tree, then open the files that matter; skip lockfiles and generated files). You do not run anything and you do not edit files.
->
-> Check:
 > - Every task of the plan and every "Done when" of card 0 is visibly satisfied by files; nothing promised is missing, nothing unplanned was added.
 > - The layout, names and dependency direction follow the architecture ADR; the example module shows the layers.
 > - The one check command is defined in one place and used by hooks, CI and the docs identically; it cannot pass with a failing check.
@@ -36,5 +33,4 @@ Prompt:
 > - `CLAUDE.md` Commands and Stack match what the repository really contains; docs link to each other without retelling; ADRs match the plan.
 > - CI runs the same command with the same versions as the runtime file; settings.json allows only safe checks.
 > - Cross-platform traps: line endings, shell-specific scripts, path separators, case.
->
-> Answer: findings, most serious first, each as: file (and line if useful), the problem, the consequence, a concrete fix. Mark each `blocking` or `improvement`. Say what you could not judge without running. End with a one-line verdict.
+> - Skip lockfiles and generated files.

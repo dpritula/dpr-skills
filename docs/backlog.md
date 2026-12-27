@@ -10,6 +10,8 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 |---|---|---|---|---|
 | A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
 | A11 | A skill renamed or removed in the repository leaves its dead link in `~/.claude/skills` | `install.py` | remove links that point into the copy or this folder and lead nowhere | 12 |
+| A12 | A session started with `/dpr-fix ...` as its prompt refused to run it: the skills have `disable-model-invocation`, so only the user can call them. Starting the next skill of the chain works the same way and probably fails too | `shared/handoff.md` → The next skill | give the user the line to type instead of starting a session, or drop the setting; try it first | 4 |
+| A13 | A chore's leftover check by `grep -r` also searched `.git/dpr/` and found the work files of another change | `dpr-chore` step 6 | search checks use `git grep` | 5 |
 | A10 | The repository is public and has no licence, so nobody may legally reuse it | `README.md`, no `LICENSE` | the user picks a licence | 12 |
 
 ## B. Missing parts of the factory
@@ -19,14 +21,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 | B1 | Nobody reads the journal: the flows write `.dpr/journal.md`, no skill takes the entries from it | the skill review by the contract in `principles.md`: marks what it has taken, looks for repeats, compares cost and quality counters by skill version | 11 |
 | B4 | The line stops at the merge into `develop` | a release station: readiness check, release notes, rollout by chore's `live.md`, then live signals (success criterion, errors, costs) into roadmap's revision mode. Decide whether handover is part of it | 3 |
 | B5 | No creative station | `/dpr-prototype` by the contract in `principles.md`; then `/dpr-feature` reads its design rules | 6 |
-
-## C. Repetition
-
-| # | Finding | Fix | P |
-|---|---|---|---|
-| C3 | Work folders follow three schemes: `~/.claude/dpr-<skill>/<key>/`, `.git/dpr-feature/<name>.md`, `.git/<skill>/<name>/` | `~/.claude/dpr/work/<key>/` for planning and one folder per change under `.git/dpr/` | 10 |
-| C4 | The working phase is `phases/fix.md` in fix and `apply.md` elsewhere, with exceptions for it in the handoff and in the audit script | rename to `apply.md` | 10 |
-| C5 | Bootstrap has its own group prompt, review and report limit beside `implement.md` and `review.md`, always on Sonnet and `general-purpose` | use `flow/implement.md`, `flow/models.md` and `flow/review.md`; keep only the check lists | 10 |
 
 ## D. Cost, with evidence
 
@@ -42,7 +36,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 ## Order
 
 1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
-2. **A8, A11, C3–C5, D1–D6** in small changes, grouped by file.
+2. **A8, A11–A13, D1–D6** in small changes, grouped by file.
 3. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.

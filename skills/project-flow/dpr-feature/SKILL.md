@@ -76,7 +76,7 @@ Run it by `flow/grill-session.md` (opening message, rounds). For a feature:
 
 ### The brief
 
-`flow/brief.md` gives its form, the common sections and the self-check. Keep it at `.git/dpr-feature/<name>.md` and update it after every round. Header line and own sections:
+`flow/brief.md` gives its form, the common sections and the self-check. Keep it as `brief.md` in the work folder (`flow/start.md`) and update it after every round. Header line and own sections:
 
 ```markdown
 Branch: <branch> (from <base> @ <hash>) · Size: <S|M> · Roadmap: <row reference or "not on the roadmap">

@@ -4,7 +4,7 @@ Shared by `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` (installed at `~/.cla
 
 ## The type
 
-**Look for it first**, in this order: the `## Demand` block of `docs/discovery.md`, then of `docs/idea.md`, then the Demand lines of `CLAUDE.md` → Scope (a lite discovery), then the block of `docs/roadmap.md` (a roadmap made without discovery), then the draft of a discovery paused in this folder (`~/.claude/dpr-discovery/<key>/draft.md`). Found: state it as understood and do not ask again.
+**Look for it first**, in this order: the `## Demand` block of `docs/discovery.md`, then of `docs/idea.md`, then the Demand lines of `CLAUDE.md` → Scope (a lite discovery), then the block of `docs/roadmap.md` (a roadmap made without discovery), then the draft of a discovery paused in this folder (`~/.claude/dpr/work/<key>/dpr-discovery/draft.md`). Found: state it as understood and do not ask again.
 
 **Not found: ask**, always, even when the input makes it obvious: one card in the first round, your guess first with one line of why. The answer goes into the draft at once and into the skill's own artifact at the end.
 

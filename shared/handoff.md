@@ -22,7 +22,7 @@ For `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap`.
 | Next phase | `model` and `effort` | `permission_mode` |
 |---|---|---|
 | Propose | inherited | inherited |
-| Apply (`fix` in `/dpr-fix`) | `/dpr-feature`, `/dpr-bootstrap`, and any change with more than two task groups: Sonnet as a conductor, `"high"`. Otherwise what the brief's header line says. Neither above this session's | `"acceptEdits"`, or inherited if yours is stricter |
+| Apply | `/dpr-feature`, `/dpr-bootstrap`, and any change with more than two task groups: Sonnet as a conductor, `"high"`. Otherwise what the brief's header line says. Neither above this session's | `"acceptEdits"`, or inherited if yours is stricter |
 
 ## The next phase of a roadmap
 

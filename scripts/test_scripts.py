@@ -188,6 +188,24 @@ class Checks(TempCase):
             self.assertNotRegex("bash ~/x/py.sh ~/x/inventory.py", pattern)
         self.assertEqual(run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", "--help")[0], 0)
 
+    def test_audit_finds_sessions(self):
+        """The titles of now, and those of older changes, where the work phase of a fix was called "Fix"."""
+        spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        phases = audit.FLOWS["fix"]["phases"]
+        other = {"z": ("other-bug: Fix", [], "")}
+        for titles in (("slow-list: Fix", "slow-list: Propose", "slow-list: Apply"),
+                       ("Long title of a report", "Propose: slow-list", "Fix: slow-list")):
+            meta = {"a": (titles[0], [], ""), "b": (titles[1], ["a"], ""), "c": (titles[2], ["b"], ""), **other}
+            found = audit.find_sessions(meta, "slow-list", phases)
+            self.assertEqual(found, {"a", "b", "c"})
+            self.assertEqual([audit.session_phase(s, meta, found, phases) for s in "abc"], ["Diagnose", "Propose", "Apply"])
+        meta = {"a": ("tidy-ci: Chore", [], ""), "b": ("tidy-ci: Apply", ["a"], ""), **other}
+        phases = audit.FLOWS["chore"]["phases"]
+        found = audit.find_sessions(meta, "tidy-ci", phases)
+        self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in sorted(found)], [("a", "Plan"), ("b", "Apply")])
+
 
 class Learning(TempCase):
     """The journal of findings and the quality counters of the log."""

@@ -5,7 +5,7 @@ Shared by the skills that plan a project, `/dpr-idea`, `/dpr-discovery`, `/dpr-r
 ## Ground rules
 
 - **Nothing in the project before the final yes.** Until then you and your subagents write only to the work folder.
-- **Work folder:** `~/.claude/<skill>/<key>/`, where `<key>` is the project folder's absolute path with every character other than a letter or digit replaced by `-` (e.g. `C--Projects-Foo`).
+- **Work folder:** `~/.claude/dpr/work/<key>/<skill>/`, where `<skill>` is the name of this skill (`dpr-idea`) and `<key>` is the project folder's absolute path with every character other than a letter or digit replaced by `-` (e.g. `C--Projects-Foo`).
 - **Languages.** Chat and artifact languages come from the project's `CLAUDE.md` → Conventions, else from the profile, else: chat in the user's language, artifacts in English. Skill references are in English; translate what you show.
 - **Profile.** `~/.claude/dpr/profile.md`, if it exists, holds the user's standing preferences. It shapes your recommended options when they fit the project; the alternatives always stay. The project's `CLAUDE.md`, artifacts and ADRs win over it. Where you recommend against it, say why in one line.
 - **Cards** follow `~/.claude/dpr/shared/grilling.md`: card format, high / normal / low stakes, checkpoints with the "decided without asking" list, honest recommendations, the rubber-stamp watch.
@@ -16,7 +16,7 @@ Shared by the skills that plan a project, `/dpr-idea`, `/dpr-discovery`, `/dpr-r
 
 ## The draft
 
-The main file of the work folder, `~/.claude/<skill>/<key>/draft.md` (in `/dpr-bootstrap` it is `plan.md`). It is the memory of the session: it survives a compaction and lets the skill resume in a new session.
+The main file of the work folder, `<work folder>/draft.md` (in `/dpr-bootstrap` it is `plan.md`). It is the memory of the session: it survives a compaction and lets the skill resume in a new session.
 
 - Update it after every round. If the conversation was compacted, re-read it before the next question.
 - Write it in the artifact language. Every statement in its main part is settled or tagged; the discussion lives in the Audit.
@@ -44,7 +44,7 @@ Name them in the opening message; recognize them in any wording:
 ## Preflight
 
 1. **Model.** If you are not Opus (or cannot tell the effort and suspect it is low), say in one line why a mistake at this stage is expensive (the skill gives the reason) and suggest Opus at high effort or above. Continue on the user's choice.
-2. **Draft.** If the work folder has one, show its state in two lines and ask: continue (recommended) or start over (rename the whole work folder to `<key>-<date>`, so no old report or questionnaire mixes with the new run).
+2. **Draft.** If the work folder has one, show its state in two lines and ask: continue (recommended) or start over (rename the whole work folder to `<skill>-<date>`, so no old report or questionnaire mixes with the new run).
 3. **Read** the profile and `~/.claude/dpr/shared/grilling.md`, then the source material named in the user's input: large files and pages through a subagent's summary.
 
 A new draft starts with the user's input, verbatim, in its Audit.
