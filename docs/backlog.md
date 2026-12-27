@@ -8,10 +8,10 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Where | Fix | P |
 |---|---|---|---|---|
-| A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
 | A11 | A skill renamed or removed in the repository leaves its dead link in `~/.claude/skills` | `install.py` | remove links that point into the copy or this folder and lead nowhere | 12 |
 | A12 | A session started with `/dpr-fix ...` as its prompt refused to run it: the skills have `disable-model-invocation`, so only the user can call them. Starting the next skill of the chain works the same way and probably fails too | `shared/handoff.md` → The next skill | give the user the line to type instead of starting a session, or drop the setting; try it first | 4 |
 | A13 | A chore's leftover check by `grep -r` also searched `.git/dpr/` and found the work files of another change | `dpr-chore` step 6 | search checks use `git grep` | 5 |
+| A14 | `/dpr-fix` with OpenSpec never runs `check_scenarios.sh … tests`: a scenario of its delta without a test goes unnoticed | `dpr-fix/phases/apply.md`, the checks after the fix | run it there, as `/dpr-feature` does | 5 |
 | A10 | The repository is public and has no licence, so nobody may legally reuse it | `README.md`, no `LICENSE` | the user picks a licence | 12 |
 
 ## B. Missing parts of the factory
@@ -36,7 +36,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 ## Order
 
 1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
-2. **A8, A11–A13, D1–D6** in small changes, grouped by file.
+2. **A11–A14, D1–D6** in small changes, grouped by file.
 3. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.

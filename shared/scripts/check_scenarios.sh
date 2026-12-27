@@ -2,7 +2,7 @@
 # Checks that every scenario of an OpenSpec change is covered. Prints only the problems.
 #   tasks: each scenario is named, in double quotes, by a task of tasks.md, and every
 #          "## " group heading has its "> Model:" line (skipped when no group has one: a flat list)
-#   tests: each scenario's name occurs in a tracked or new file with "test" or "spec" in its path, openspec/ aside
+#   tests: each scenario's name stands in the title of a test; what counts as one is in test_titles.py
 # Usage, from the project root: bash check_scenarios.sh <change-name> tasks|tests
 dir="openspec/changes/$1"
 [ -d "$dir" ] || { echo "no change: $dir"; exit 1; }
@@ -23,9 +23,8 @@ case "$2" in
       END { if (h != "" && !m) print "no model line: " h }'
     ;;
   tests)
-    scenarios | while IFS= read -r s; do
-      git grep --untracked -qF -e "$s" -- '*test*' '*spec*' ':!openspec' || echo "no test: $s"
-    done
+    here="$(dirname "$0")"
+    scenarios | bash "$here/py.sh" "$here/test_titles.py" || { echo "the check did not run"; exit 1; }
     ;;
   *) echo "usage: check_scenarios.sh <change-name> tasks|tests"; exit 1 ;;
 esac
