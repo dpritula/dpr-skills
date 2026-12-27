@@ -162,6 +162,7 @@ skills/<group>/<name>/  one folder per skill (SKILL.md plus its references, phas
 shared/                 rules and scripts shared by several skills
 agents/                 subagent types the skills start (`dpr-worker`: file, search and shell tools only, so its context starts small)
 docs/                   principles of the factory and the backlog
+scripts/lint.py         checks the skills; run before each commit
 profile.example.md      an example of the user's preferences file
 install.ps1             links everything into ~/.claude
 ```
@@ -182,12 +183,20 @@ Edits in this repository take effect at once; re-run the script after adding a s
 
 Optional: copy `profile.example.md` to `~/.claude/dpr/profile.md` and adjust it.
 
+## Checking the skills
+
+```
+python scripts/lint.py
+```
+
+It finds broken paths and sections, personal data, paragraphs repeated between skills, a `SKILL.md` that is too long, a skill missing from the table above, and a profile example that lags behind the real profile. Words that must never appear here, such as names of private projects and clients, go one per line into `~/.claude/dpr/denylist.txt`, outside the repository. Known repeats are listed in `scripts/lint_exceptions.txt`.
+
 ## Requirements
 
 - Windows: `install.ps1` and two scripts of `/dpr-bootstrap` need PowerShell; macOS and Linux are not supported yet and come early in the [backlog](docs/backlog.md).
 - Claude Code, preferably the desktop app: the skills use `AskUserQuestion` cards and start follow-up sessions with `start_session`.
 - The OpenSpec CLI and its Claude Code skills `openspec-propose` and `openspec-sync-specs`, for `/dpr-feature`, and for `/dpr-fix` and `/dpr-chore` when they change a spec. `openspec init --tools claude` in the project adds the skills; `/dpr-bootstrap` runs it for you.
-- Bash (Git Bash on Windows) for the small check scripts in `shared/scripts/`, and Python 3 for `token_audit.py`.
+- Bash (Git Bash on Windows) for the small check scripts in `shared/scripts/`, and Python 3 for `token_audit.py` and `scripts/lint.py`.
 - Optional: `ffmpeg`, so `/dpr-fix` can read a video of a bug.
 
 ## License

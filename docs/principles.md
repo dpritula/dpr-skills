@@ -86,5 +86,5 @@ Runs between discovery and roadmap, or right after idea. Discovery owns platform
 1. Name the fact behind the change: a journal entry, an audit number, a user's remark.
 2. Check that the question has one owner and the mechanism does not exist in `shared/` already.
 3. Keep every skill consistent after each edit: edits are live in all sessions.
-4. Run the linter once it exists (paths, links, sizes, personal data, the README table); until then check these by hand.
+4. Run the linter, `python scripts/lint.py`, before every commit.
 5. The next real run confirms the change or refutes it.

@@ -16,7 +16,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 | A6 | Bootstrap writes a link to `~/.claude/dpr/shared/git-flow.md` into the project's `CLAUDE.md`, which by discovery's rule must work for anyone who clones the project | `dpr-bootstrap/references/templates.md` → CLAUDE.md edits | write the rule itself in one line | 3, 12 |
 | A7 | `In progress` is a roadmap status that `/dpr-feature` checks, but no skill sets it. The real roadmap also needed `Postponed` and `Waits for #N` | `dpr-roadmap/references/templates.md`, `flow/start.md` | set it when the branch is created, or drop it; add the two statuses | 10 |
 | A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
-| A9 | `profile.example.md` lacks the Environment section of the real profile, though the two must be kept in step | `profile.example.md` | add it in neutral form; let the linter compare headings | 12 |
 | A10 | The repository is public and has no licence, so nobody may legally reuse it | `README.md`, no `LICENSE` | the user picks a licence | 12 |
 
 ## B. Missing parts of the factory
@@ -25,7 +24,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 |---|---|---|---|
 | B1 | The learning loop is open. Insights name fixes for the skills but stay in the pull requests of another project; none is collected | `flow/finish.md` and `token-audit.md` append to `.dpr/journal.md`; then the skill review, which marks what it has taken | 11 |
 | B2 | Quality is not measured: the log holds cost and size only | counters in `token_audit.py --log`, filled by `review.md` and `finish.md`; the skill review compares them by skill version | 7, 11 |
-| B3 | No automatic check of the skills | `scripts/lint.py`: paths and anchors, `SKILL.md` size, personal data, repeated paragraphs, the README table, profile headings; run before each commit | 9 |
 | B4 | The line stops at the merge into `develop` | a release station: readiness check, release notes, rollout by chore's `live.md`, then live signals (success criterion, errors, costs) into roadmap's revision mode. Decide whether handover is part of it | 3 |
 | B5 | No creative station | `/dpr-prototype` by the contract in `principles.md`; then `/dpr-feature` reads its design rules | 6 |
 | B6 | After a change nobody names the next one; only bootstrap hands over to a feature | one line in `flow/finish.md` → Close: the next open phase of the roadmap | 4 |
@@ -56,11 +54,10 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 ## Order
 
-1. **B3, A9**: the linter first, since every later edit is live at once.
-2. **A1**: macOS and Linux.
-3. **B1, B2**: the journal and the counters, so the later changes can be judged. The skill review follows when a journal has entries.
-4. **C1, C2, C7 with A2, A3**: `shared/plan/` and `shared/demand.md` touch the same files; one pass is cheaper than two.
-5. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
-6. **B5**, then **B4**.
+1. **A1**: macOS and Linux.
+2. **B1, B2**: the journal and the counters, so the later changes can be judged. The skill review follows when a journal has entries.
+3. **C1, C2, C7 with A2, A3**: `shared/plan/` and `shared/demand.md` touch the same files; one pass is cheaper than two.
+4. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
+5. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.
