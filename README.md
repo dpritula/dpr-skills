@@ -21,7 +21,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 |---|---|---|
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence and go-to-market; economics for commercial projects. |
 | `/dpr-discovery` | used once | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
-| `/dpr-roadmap` | used once | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
+| `/dpr-roadmap` | used once | From `docs/discovery.md` to milestones of small, checkable phases, each with the skill that does it. |
 | `/dpr-bootstrap` | used once, reworked since | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
 | `/dpr-fix` | in use | One bug from a raw report to pull request, with a proven cause and a regression test. |
@@ -60,14 +60,14 @@ The start of an M/L/XL project: a discovery session like the one between a devel
 
 ### `/dpr-roadmap`
 
-The plan of work after discovery: milestones made of small phases, each phase one change for `/dpr-feature`.
+The plan of work after discovery: milestones made of small phases, each phase one change for the skill it names.
 
 - **Input:** `docs/discovery.md` (up to its Audit), the ADRs and `CLAUDE.md`; optionally the user's priorities and deadlines. Without discovery it recommends running it, or plans from the project's docs and code with the gaps flagged as risks.
 - **Planning grilling first,** before any phase is sketched: deadlines and release points, MVP priority and the cut line, risks and spikes, who accepts phases and how.
 - **Ordering, balanced:** a validation gate (M0) when discovery planned a demand test, then phase 0 (the bootstrap scope for `/dpr-bootstrap`), risky unknowns early as small spikes, the core value scenario end-to-end as early as possible in vertical slices, the rest by value and dependency.
-- **Phases:** S or M, rarely L; one capability each; a stable number and a kebab-case name that becomes the OpenSpec change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
+- **Phases:** each names its skill: `/dpr-feature`, `/dpr-chore`, or a spike, which is done by hand until it has a skill. Effort in days, usually up to 5; one capability each; a stable number and a kebab-case name that becomes the change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
 - **Draft, then grilling of the draft** milestone by milestone; a timeline per milestone checked against discovery's range; every MVP item, risk and deferred question mapped to the phase that settles it.
-- **Independent review:** a fresh Opus subagent checks coverage, order, sizes, checkability, phase 0 and the timeline.
+- **Independent review:** a fresh Opus subagent checks coverage, order, skills, efforts, checkability, phase 0 and the timeline.
 - **Output, only after an explicit yes:** `docs/roadmap.md` (an overview table with statuses, a Definition of done, a card per phase: goal, scope, "Done when", refs, what it settles, why here; Later milestones in one line each) and one line of `CLAUDE.md` pointing to the next step.
 - **Revision mode:** after a discovery revision, at a milestone boundary or on request; done rows and numbers never change.
 

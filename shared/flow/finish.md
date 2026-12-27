@@ -46,3 +46,5 @@ The last step of the work, whatever the answer in step 4 was. Read `~/.claude/dp
 ## 6. Close
 
 Report in a few lines: what was done, the artifacts updated, the pull request link, the journal entries, what is left and what still needs the user. The work folder may stay; it is never committed. The flow is over, unless the skill says what follows.
+
+**Next,** the last line, only if the project has a roadmap with statuses: the next phase and the command that starts it, by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap, counting this change as it now stands in the table. For example: "Next: #7 `db-backups`, after the merge: `/dpr-chore db-backups`". A spike: the line names it as work by hand. Live steps of this change still wait for the merge: they come first in the line. Only the line: do not start the phase.

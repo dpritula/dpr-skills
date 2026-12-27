@@ -1,6 +1,6 @@
 # Handoff to a new session
 
-Shared by every dpr skill that starts a session (installed at `~/.claude/dpr/shared/handoff.md`): the one place that says how. Read it only when a phase or a skill ends. The skills name only what comes next and the inputs of its prompt.
+Shared by every dpr skill that starts a session (installed at `~/.claude/dpr/shared/handoff.md`): the one place that says how. Read it only when a phase or a skill ends, or for its section on the roadmap. The skills name only what comes next and the inputs of its prompt.
 
 **Before any handoff: is everything on disk?** The new session knows only its prompt and the files. Whatever it needs and only this conversation holds (a late decision, a deviation, a declined step, a result the user reported) goes into the file it will read: the brief, the plan, the artifacts. Enough to work without guessing or repeating, and no more: point to a source instead of retelling it. The prompt names each input file by its path; a file with an `## Audit` is read up to that line.
 
@@ -24,13 +24,34 @@ For `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap`.
 | Propose | inherited | inherited |
 | Apply (`fix` in `/dpr-fix`) | `/dpr-feature`, `/dpr-bootstrap`, and any change with more than two task groups: Sonnet as a conductor, `"high"`. Otherwise what the brief's header line says. Neither above this session's | `"acceptEdits"`, or inherited if yours is stricter |
 
+## The next phase of a roadmap
+
+For whoever picks a phase of a `/dpr-roadmap` roadmap or names the next one. Read only the overview table; open a card only where a rule below needs it.
+
+**Which phase.** The first row, in the order of rows, that can start:
+
+- its status is empty, or `Waits for #N` and #N is finished;
+- every phase in Depends is finished. Finished: `Done`; `Merged into #N` once #N is; `Dropped`, but then name it, the phase may have lost its base.
+
+`In progress`, `Postponed`, `Done`, `Dropped` and `Merged` are never next. None can start: say what holds the first open one back, or that the plan is finished. A phase the user names that is postponed or waits: say so and ask before starting it.
+
+**Which skill.** The Skill column: `feature` → `/dpr-feature <name>`, `chore` → `/dpr-chore <name>`, `bootstrap` → `/dpr-bootstrap`. `spike`: no skill runs it yet, so start none: say that the phase is a spike done by hand, what its "Done when" asks for, and that its status is then set to `Done`.
+
+**A roadmap of an older version** is read as it is and not rewritten:
+
+- No Skill column: phase 0 is `bootstrap`; for another phase take the skill from its card: only an answer to a question → `spike`; the product behaves as before (deployment, backups, a restore drill, CI, dependencies, refactoring) → `chore`; anything else → `feature`. Name the skill and the reason in one line, so the user can correct it.
+- A Size column holds effort, not the size of the change: S a day or less, M 2–5 days, L up to 10. The skill sizes the change itself.
+- No cards or no Depends column (a roadmap not made by `/dpr-roadmap`): the skill comes from the text of the row, the dependencies are those its text names, the order is that of the tables.
+- Statuses written by hand are read by their meaning ("on hold" is `Postponed`).
+
 ## The next skill
 
 When a skill is over and the next one of the chain follows (`/dpr-idea`, optional → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`). The same steps 1–5, with these differences:
 
+- With a roadmap, the skill after `/dpr-bootstrap` or `/dpr-roadmap` is the one of the next phase (above); a spike starts no session.
 - The question: start `/<next skill>` in a new session (recommended), or "later, myself".
 - **Never from a weaker model.** These skills begin with a grilling on the strongest model, and a session cannot start one above its own. If this session is not on it, start nothing: give the user the line to type in a new session.
-- `title`: `/dpr-discovery`: `Discovery: <idea>`; `/dpr-roadmap`: `Roadmap: <project>`; the others by `session-names.md` (`bootstrap: Plan`; `<change>: Feature` with the change's name from the roadmap). No `name`, `model`, `effort` or `permission_mode`.
+- `title`: `/dpr-discovery`: `Discovery: <idea>`; `/dpr-roadmap`: `Roadmap: <project>`; the others by `session-names.md` (`bootstrap: Plan`; `<change>: Feature` or `<change>: Chore` with the change's name from the roadmap). No `name`, `model`, `effort` or `permission_mode`.
 - `prompt`: `/<next skill>` followed by one line naming its inputs, then the detach line.
 - `background`: one paragraph: the project and the paths this skill left. No retelling.
 

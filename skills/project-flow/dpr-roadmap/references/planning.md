@@ -8,25 +8,34 @@ Balanced by default:
 
 1. **M0 validation gate**, when the Demand block holds a test with the status `planned`, whatever the project type. Any other status, or no test: no M0, and nothing is said about missing evidence. Later milestones depend on its outcome. A test that needs something built first goes right after the phase that builds it, as the exit criterion of that milestone. The user may skip the gate; then the header records it, for a commercial project as a risk.
 2. **Phase 0**, the bootstrap.
-3. **Risky unknowns early**: a spike is an S phase with a checkable answer (a prototype result, benchmark numbers, a contract test, an ADR). Only risks that can change the plan; the rest wait for the phase that meets them.
+3. **Risky unknowns early**: a spike is a phase of a day or less with a checkable answer (a prototype result, benchmark numbers, a contract test, an ADR). Only risks that can change the plan; the rest wait for the phase that meets them.
 4. **The core value scenario end-to-end** as early as possible: vertical slices through every layer, thin first and thickened later, rather than one layer at a time.
 5. **The rest** by value and dependency; mark the cut line.
 
 A core phase (an engine, a domain library, a data pipeline) that a user cannot check directly is acceptable early: it gets a technical check (`## Verifiability`).
 
-## Sizes
+## Skill
 
-Effort of AI-assisted work for the declared team; calendar time = effort / capacity.
+Every phase names the skill that does it. Ask what the phase leaves behind:
 
-| Size | Effort | In `/dpr-feature` |
+| Skill | The phase leaves | Examples |
 |---|---|---|
-| S | a day or less | the light path |
-| M | about 2–5 days | the full flow |
-| L | up to about 2 weeks | split into S/M changes by feature; only with a reason it does not split well here |
+| `feature` | new or different behaviour of the product | a scenario, a screen, an API, a core engine |
+| `chore` | the product behaving as before, on a better footing | a deploy pipeline, backups, a restore drill, monitoring, an upgrade, a refactoring |
+| `spike` | an answer that can change the plan; its code is thrown away | a benchmark, a trial of an unknown API |
+| `bootstrap` | the project's base | phase 0 only |
 
-- One capability per phase: one OpenSpec change.
+- Work of two kinds is two phases, unless one part is trivial beside the other.
+- No skill runs a spike yet: the phase is marked `spike` and done by hand. Its "Done when" names the answer and where it is written down (an ADR, a doc).
+
+## Effort
+
+Days of AI-assisted work for the declared team; calendar time = effort / capacity. Write `1d`, `3d` or a range, `2–4d`; "a day or less" is `1d`. No letters: S, M and L are sizes the skills give by scope and risk when the change starts, and a one-day phase with a migration is not small for `/dpr-feature`.
+
+- Up to 5 days. More, up to about 10, only with a reason it does not split well.
+- One capability per phase: one change.
 - Small but complete: a phase leaves the product working (tests green, the base branch releasable). A feature flag only when declared in the card.
-- An S phase with no result of its own merges into a neighbour.
+- A phase of a day or less with no result of its own merges into a neighbour.
 - A milestone of more than about 7 phases splits.
 
 ## Verifiability
@@ -54,14 +63,14 @@ The scope `/dpr-bootstrap` executes. Take only what the stack and the ADRs need:
 - a walking skeleton: one thin path through every layer (e.g. a health endpoint → the database → a UI page), with a test that runs in CI;
 - a deploy to the first environment, only if an early milestone needs it.
 
-Not in phase 0: domain features and anything a later phase can grow. Done when (technical): a fresh clone, one command, checks green, the skeleton path works. Usually M.
+Not in phase 0: domain features and anything a later phase can grow. Done when (technical): a fresh clone, one command, checks green, the skeleton path works. Usually 2–5 days.
 
 A project with a working repository and tooling has no phase 0.
 
 ## Cross-cutting work
 
 - **Definition of done** in the header, for every phase: spec scenarios covered by tests, CI green, docs and ADRs updated, the product rules of `CLAUDE.md` checked, the security items of discovery that apply.
-- One-off cross-cutting work (a deploy pipeline, backups, monitoring, an i18n framework, a data migration) is a phase of its own, placed where it is first needed (before the milestone that releases to users).
+- One-off cross-cutting work (a deploy pipeline, backups, monitoring, an i18n framework, a data migration) is a phase of its own, usually a `chore`, placed where it is first needed (before the milestone that releases to users).
 
 ## Timeline
 
@@ -77,16 +86,16 @@ A project with a working repository and tooling has no phase 0.
 
 ## Names and numbers
 
-- A kebab-case noun phrase of 2–4 words (e.g. `invoice-import`), unique; it is the OpenSpec change name and the branch name.
+- A kebab-case noun phrase of 2–4 words (e.g. `invoice-import`), unique; it is the change name and the branch name, without the prefix.
 - Numbers are stable and start at 0 (phase 0). The order of rows is the order of work; a later reorder never renumbers.
 - M0 has a gate, not phases.
 - Team of more than one: mark phases that can run in parallel ("Parallel with"). Solo: none.
 
 ## Self-check
 
-- `/dpr-feature` could start any MVP phase from its card and its refs alone; `/dpr-bootstrap` could start from phase 0.
+- The skill of any MVP phase could start it from its card and its refs alone; `/dpr-bootstrap` could start from phase 0.
 - Every MVP item, `[risk]` assumption and deferred question is mapped.
-- Every phase: size, check type, "Done when" that someone can actually run; dependencies point only to earlier rows.
+- Every phase: a skill that fits what it leaves behind, effort in days, check type, "Done when" that someone can actually run; dependencies point only to earlier rows.
 - Names and numbers unique; every milestone has an exit criterion and a timeline range.
 - A planned demand test has its place; a plan without one has no M0.
 - The timeline is compared with discovery; every accepted exception is recorded.

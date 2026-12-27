@@ -8,9 +8,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Where | Fix | P |
 |---|---|---|---|---|
-| A4 | Roadmap calls every phase "one change for `/dpr-feature`". The real plan held a deploy pipeline, backups with monitoring and a restore drill, which are chores | `dpr-roadmap/SKILL.md`, `references/planning.md`, `templates.md` | a Flow column (feature or chore) in the overview; the handoff follows it | 2 |
-| A5 | S and M mean different things: days of work in roadmap, lines and kinds of risk in feature, reversibility in chore. A roadmap S with a migration is an M in feature | `planning.md` → Sizes, `dpr-feature/SKILL.md`, both `routing.md` | roadmap gives effort under another name, or one definition in `shared/` | 10 |
-| A7 | `In progress` is a roadmap status that `/dpr-feature` checks, but no skill sets it. The real roadmap also needed `Postponed` and `Waits for #N` | `dpr-roadmap/references/templates.md`, `flow/start.md` | set it when the branch is created, or drop it; add the two statuses | 10 |
 | A8 | `check_scenarios.sh … tests` finds a scenario's name anywhere in a test file; a project that requires exact titles failed only after the archive, at the cost of an extra fix and two full runs | `shared/scripts/check_scenarios.sh` | match test titles; run the project's own coverage check before the archive | 5 |
 | A11 | A skill renamed or removed in the repository leaves its dead link in `~/.claude/skills` | `install.py` | remove links that point into the copy or this folder and lead nowhere | 12 |
 | A10 | The repository is public and has no licence, so nobody may legally reuse it | `README.md`, no `LICENSE` | the user picks a licence | 12 |
@@ -22,7 +19,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 | B1 | Nobody reads the journal: the flows write `.dpr/journal.md`, no skill takes the entries from it | the skill review by the contract in `principles.md`: marks what it has taken, looks for repeats, compares cost and quality counters by skill version | 11 |
 | B4 | The line stops at the merge into `develop` | a release station: readiness check, release notes, rollout by chore's `live.md`, then live signals (success criterion, errors, costs) into roadmap's revision mode. Decide whether handover is part of it | 3 |
 | B5 | No creative station | `/dpr-prototype` by the contract in `principles.md`; then `/dpr-feature` reads its design rules | 6 |
-| B6 | After a change nobody names the next one; only bootstrap hands over to a feature | one line in `flow/finish.md` → Close: the next open phase of the roadmap | 4 |
 
 ## C. Repetition
 
@@ -46,7 +42,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 ## Order
 
 1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
-2. **A4, A5, A7, A8, A11, C3–C5, D1–D6** in small changes, grouped by file.
+2. **A8, A11, C3–C5, D1–D6** in small changes, grouped by file.
 3. **B5**, then **B4**.
 
 A10 is a decision, not work, and can be taken at any time.

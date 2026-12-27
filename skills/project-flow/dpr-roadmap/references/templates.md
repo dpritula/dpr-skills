@@ -2,14 +2,14 @@
 
 Read at step 7 only. Write in the artifact language. Bullets and tables, no prose; links to discovery sections and ADRs instead of retelling them.
 
-Readers: `/dpr-feature` reads the overview table, then only the card of its phase (found by the heading `### <N>. <name>`); its finish phase sets the status in the overview. `/dpr-bootstrap` reads the header and the card of phase 0. Status lives in the overview only.
+Readers: `/dpr-feature` and `/dpr-chore` read the overview table, then only the card of their phase (found by the heading `### <N>. <name>`); `flow/start.md` sets `In progress`, their finish phase `Done`. How the next phase is chosen: `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap. `/dpr-bootstrap` reads the header and the card of phase 0. Status lives in the overview only.
 
 ```markdown
 # Roadmap: <project>
 
 <date> · From: [discovery](discovery.md) · Team: <who, capacity> · Timeline: <optimistic> – <likely> (discovery: <range>)
 
-Each phase is one change for `/dpr-feature` (the OpenSpec change of the same name); phase 0 is done by `/dpr-bootstrap`. Numbers are stable; the order of rows is the order of work. Scopes are a starting point: each change's grilling refines them.
+Each phase is one change of the same name, done by the skill in its Skill column: `feature` = `/dpr-feature`, `chore` = `/dpr-chore`, `bootstrap` = `/dpr-bootstrap`, `spike` = by hand, no skill yet. Effort is in days. Numbers are stable; the order of rows is the order of work. Scopes are a starting point: each change's grilling refines them.
 
 ## How this plan is ordered
 - <3–6 bullets: the ordering logic of this project>
@@ -24,12 +24,12 @@ Each phase is one change for `/dpr-feature` (the OpenSpec change of the same nam
 - <spec scenarios covered by tests; CI green; docs and ADRs updated; product rules of CLAUDE.md checked; ...>
 
 ## Overview
-| # | Phase | Milestone | Goal | Size | Depends | Status |
-|---|---|---|---|---|---|---|
-| 0 | `bootstrap` | M1 | ... | M | — | |
-| 1 | `<name>` | M1 | ... | S | 0 | |
+| # | Phase | Milestone | Skill | Goal | Effort | Depends | Status |
+|---|---|---|---|---|---|---|---|
+| 0 | `bootstrap` | M1 | bootstrap | ... | 3d | — | |
+| 1 | `<name>` | M1 | feature | ... | 1d | 0 | |
 
-Status: empty (planned) · In progress · Done (<date>) · Dropped: <reason> · Merged into #N
+Status: empty (planned) · In progress · Done (<date>) · Postponed: <reason> · Waits for #N · Dropped: <reason> · Merged into #N
 
 ## M0 — Validation gate
 - Test: ... · Threshold: ... → [discovery](discovery.md#demand)
@@ -39,7 +39,7 @@ Status: empty (planned) · In progress · Done (<date>) · Dropped: <reason> · 
 Exit: <what is shown or released, and to whom> · Timeline: <range>
 
 ### 0. bootstrap
-Size: M · Check: technical
+Skill: bootstrap · Effort: 3d · Check: technical
 - Goal: ...
 - Scope: ... · Out: ...
 - Done when: ...
@@ -49,7 +49,7 @@ Size: M · Check: technical
 - Why here: ...
 
 ### 1. <name>
-Size: S · Check: user · <Parallel with: #N, team only>
+Skill: <feature | chore | spike> · Effort: 1d · Check: user · <Parallel with: #N, team only>
 - ...
 
 ## Later
@@ -61,7 +61,7 @@ Size: S · Check: user · <Parallel with: #N, team only>
 | <[risk] assumption or deferred question> | discovery | #<N> / Later |
 
 ## Accepted exceptions
-- #<N>: <no user-checkable result | size L>: <reason>; approved <date>
+- #<N>: <no user-checkable result | over 5 days>: <reason>; approved <date>
 
 ## Revisions
 - <date>: <what changed and why>

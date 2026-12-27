@@ -10,7 +10,7 @@ Existing file: change only these, keep everything else.
 - `## Stack`: each layer with the pinned version line and the ADR link (versions as installed, not as hoped).
 - `## Commands`: the one check command, the fast variant, run, test one module, format, and what each prints on success; only commands that were run.
 - `## Working with AI agents`: if it has no token rules, add the list from `~/.claude/dpr/shared/token-rules.md`.
-- First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: /dpr-feature, <phase N: name | first change>.`
+- First paragraph: replace the "next step" sentence with `Bootstrap done <date>; next step: <the skill of the next phase, phase N: name | /dpr-feature, first change>.`
 
 No `CLAUDE.md` (standalone mode): create it by `~/.claude/dpr/shared/templates/claude-md.md`.
 
