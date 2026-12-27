@@ -10,6 +10,8 @@ Do not ask what the project can answer. Read only the areas the change touches:
 - the docs `CLAUDE.md` links for these areas, and the accepted ADRs;
 - the main specs (`openspec/specs/`) of the area. Not the archived changes: their specs duplicate the main ones. Open one archived `design.md` only when a rationale you need is in no ADR or doc.
 
+**An outside page is fetched once.** Vendor docs, an API reference, a long issue: save it to `pages/<short-name>.md` in the work folder (`curl -sL <url> -o <file>`, the plain-text or Markdown version where the site has one; the URL and the date go in a first line), then search the file with `grep -n` and read ranges. Look into `pages/` before any fetch. No work folder yet: use the scratchpad and move the file once the folder exists. A page `curl` cannot get as text (built by scripts, behind a login) is read once by other means, and the facts taken from it are written to that file. The facts the change relies on go to the brief, each with the file and its anchor as a Context pointer.
+
 **Record precise pointers as you go.** The next phase starts in a new session and reads only what the brief's Context points to, so each source you used goes there in the form `brief.md` gives.
 
 ## Opening message
