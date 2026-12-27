@@ -15,7 +15,10 @@ Each phase is one change for `/dpr-feature` (the OpenSpec change of the same nam
 - <3–6 bullets: the ordering logic of this project>
 - Cut line: after #<N>, the MVP is still useful.
 - <Already built: ..., only when planning an existing project>
-- <Validation skipped by the user: risk ..., only when M0 was declined>
+- <Demand test skipped by the user, only when M0 was declined in this session; commercial: the risk>
+
+## Demand
+<only in a roadmap made without discovery: the block of `~/.claude/dpr/shared/demand.md`>
 
 ## Definition of done (every phase)
 - <spec scenarios covered by tests; CI green; docs and ADRs updated; product rules of CLAUDE.md checked; ...>
@@ -29,8 +32,8 @@ Each phase is one change for `/dpr-feature` (the OpenSpec change of the same nam
 Status: empty (planned) · In progress · Done (<date>) · Dropped: <reason> · Merged into #N
 
 ## M0 — Validation gate
-- Test: ... · Threshold: ... · Kill criteria: ... → [discovery](discovery.md#validation)
-- Pass: M1 starts. Fail: <stop | pivot through /dpr-discovery revision>.
+- Test: ... · Threshold: ... → [discovery](discovery.md#demand)
+- Pass: M1 starts. Below the threshold: <stop | pivot through /dpr-discovery revision>.
 
 ## M1 — <name>
 Exit: <what is shown or released, and to whom> · Timeline: <range>
@@ -64,4 +67,4 @@ Size: S · Check: user · <Parallel with: #N, team only>
 - <date>: <what changed and why>
 ```
 
-Sections that do not apply (M0, Accepted exceptions, Revisions in a new plan) are left out.
+Sections that do not apply (Demand, M0, Accepted exceptions, Revisions in a new plan) are left out.

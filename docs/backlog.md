@@ -8,8 +8,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Where | Fix | P |
 |---|---|---|---|---|
-| A2 | Demand departs from the contract. Idea fits commercial projects only: a $500/month threshold and a required money signal, with "hobby" as a workaround. Discovery judges demand for every project and never asks the type. Roadmap adds the M0 gate whenever evidence is missing, a personal project included | `dpr-idea/SKILL.md` steps 1, 2, 5 and 8, `references/demand.md`, `scorecard.md`, `economics.md`; `dpr-discovery/SKILL.md` steps 0.4 and 4, `references/agenda.md` block 1, `critic.md`; `dpr-roadmap/references/planning.md` → Ordering | `shared/demand.md` with the types and the Demand block; all three use it | 2, 3 |
-| A3 | Discovery must "never suggest `/dpr-idea` mid-session"; the contract says it offers it when evidence is wanted | `dpr-discovery/SKILL.md` step 0.4 | reword with A2 | 2 |
 | A4 | Roadmap calls every phase "one change for `/dpr-feature`". The real plan held a deploy pipeline, backups with monitoring and a restore drill, which are chores | `dpr-roadmap/SKILL.md`, `references/planning.md`, `templates.md` | a Flow column (feature or chore) in the overview; the handoff follows it | 2 |
 | A5 | S and M mean different things: days of work in roadmap, lines and kinds of risk in feature, reversibility in chore. A roadmap S with a migration is an M in feature | `planning.md` → Sizes, `dpr-feature/SKILL.md`, both `routing.md` | roadmap gives effort under another name, or one definition in `shared/` | 10 |
 | A6 | Bootstrap writes a link to `~/.claude/dpr/shared/git-flow.md` into the project's `CLAUDE.md`, which by discovery's rule must work for anyone who clones the project | `dpr-bootstrap/references/templates.md` → CLAUDE.md edits | write the rule itself in one line | 3, 12 |
@@ -36,7 +34,6 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 | C4 | The working phase is `phases/fix.md` in fix and `apply.md` elsewhere, with exceptions for it in the handoff and in the audit script | rename to `apply.md` | 10 |
 | C5 | Bootstrap has its own group prompt, review and report limit beside `implement.md` and `review.md`, always on Sonnet and `general-purpose` | use `flow/implement.md`, `flow/models.md` and `flow/review.md`; keep only the check lists | 10 |
 | C6 | Architecture defaults and edge cases are listed in discovery, bootstrap and feature, architecture also in the profile | one list each in `shared/` | 10 |
-| C8 | Idea names the author's local sites as fixed sources | move them to the profile's Idea research | 12 |
 
 ## D. Cost, with evidence
 
@@ -52,7 +49,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 ## Order
 
 1. **B1**, the skill review, when a journal has entries. The counters in the log already let the later changes be judged.
-2. **C2 with A2, A3**: `shared/templates/` and `shared/demand.md` touch the same skills; one pass is cheaper than two.
+2. **C2**: `shared/templates/`.
 3. **A4–A8, C3–C6, D1–D6** in small changes, grouped by file.
 4. **B5**, then **B4**.
 

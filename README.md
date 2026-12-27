@@ -19,7 +19,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 
 | Skill | Status | In one line |
 |---|---|---|
-| `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence, economics and go-to-market. |
+| `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence and go-to-market; economics for commercial projects. |
 | `/dpr-discovery` | used once | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
 | `/dpr-roadmap` | used once | From `docs/discovery.md` to milestones of small, checkable phases, each one change for `/dpr-feature`. |
 | `/dpr-bootstrap` | used once, reworked since | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
@@ -35,7 +35,7 @@ Each skill is started by its slash command only; none starts the next one withou
 
 ### `/dpr-idea`
 
-Optional, before discovery: what to build and why someone would pay for it. Discovery then decides how to build it. Both skills work alone: discovery uses the idea brief only when it finds `docs/idea.md` in its folder, and otherwise runs from the user's input.
+Optional, before discovery: what to build and why someone needs it. The project type (commercial, client work, public non-commercial, or internal, personal and learning) decides how much demand is researched; what follows is the full, commercial run. Discovery then decides how to build it. Both skills work alone: discovery uses the idea brief only when it finds `docs/idea.md` in its folder, and otherwise runs from the user's input.
 
 - **Input:** a ready idea, a domain, a few thoughts or nothing.
 - **Grilling** on the founder's constraints (capacity and the project sizes it allows, horizon, budget, skills, markets and payment rails, hard no) and, unless an idea is given, on the domain and the founder's unfair advantage.
@@ -49,9 +49,10 @@ Optional, before discovery: what to build and why someone would pay for it. Disc
 
 The start of an M/L/XL project: a discovery session like the one between a developer's and a client's representatives.
 
-- **Input:** raw, unstructured thoughts about the idea; optionally files or links, or the brief `docs/idea.md` from `/dpr-idea`, which settles the problem, validation and analogues. The client is the user, or a real client whose answers the user relays.
-- **Grilling** over an agenda picked from a checklist of 14 blocks: problem and goals, demand validation, users and domain, scope and analogues, UI/UX and platforms, data, architecture and stack, integrations, load, security (a lite threat model), reliability and operations, costs, the AI-assisted development process and its token economy, LLM use in the product, and an edge-case sweep. Blockers are named at once; an "I don't know" becomes an assumption flagged as a risk.
-- **Realism:** a verdict that covers demand as well as feasibility, a size, a timeline range for the declared team, complexity drivers and what to cut, monthly costs of infrastructure and vendors (dated, with sources; never the cost of labour).
+- **Input:** raw, unstructured thoughts about the idea; optionally files or links, or the brief `docs/idea.md` from `/dpr-idea`, which settles the problem, demand and analogues. The client is the user, or a real client whose answers the user relays.
+- **Grilling** over an agenda picked from a checklist of 14 blocks: the project type, problem and goals, demand as far as the type asks, users and domain, scope and analogues, UI/UX and platforms, data, architecture and stack, integrations, load, security (a lite threat model), reliability and operations, costs, the AI-assisted development process and its token economy, LLM use in the product, and an edge-case sweep. Blockers are named at once; an "I don't know" becomes an assumption flagged as a risk.
+- **Demand:** no market research; the assumption the project stands on, its cheapest test and the threshold. If the user wants real evidence, `/dpr-idea` is offered once.
+- **Realism:** a verdict on feasibility, for a commercial project on demand too, a size, a timeline range for the declared team, complexity drivers and what to cut, monthly costs of infrastructure and vendors (dated, with sources; never the cost of labour).
 - **Independent review:** a fresh Opus subagent reads only the draft and writes the pros and contras (5–10 each); the session adds its own view and marks disagreements.
 - **Output, only after an explicit yes at the very end:** `CLAUDE.md` (conventions the later skills read, stack, architecture and product rules), `docs/discovery.md` (the brief for the roadmap, with an audit trail of where each decision came from) and 3–7 ADRs for the decisions that are hard to reverse.
 - **Modes:** a client questionnaire export and answer import; a lite mode for small projects (a few rounds, `CLAUDE.md` only); a revision mode for a pivot (only the delta is grilled; changed decisions supersede old ADRs).
@@ -63,7 +64,7 @@ The plan of work after discovery: milestones made of small phases, each phase on
 
 - **Input:** `docs/discovery.md` (up to its Audit), the ADRs and `CLAUDE.md`; optionally the user's priorities and deadlines. Without discovery it recommends running it, or plans from the project's docs and code with the gaps flagged as risks.
 - **Planning grilling first,** before any phase is sketched: deadlines and release points, MVP priority and the cut line, risks and spikes, who accepts phases and how.
-- **Ordering, balanced:** a validation gate (M0) when demand is unproven, then phase 0 (the bootstrap scope for `/dpr-bootstrap`), risky unknowns early as small spikes, the core value scenario end-to-end as early as possible in vertical slices, the rest by value and dependency.
+- **Ordering, balanced:** a validation gate (M0) when discovery planned a demand test, then phase 0 (the bootstrap scope for `/dpr-bootstrap`), risky unknowns early as small spikes, the core value scenario end-to-end as early as possible in vertical slices, the rest by value and dependency.
 - **Phases:** S or M, rarely L; one capability each; a stable number and a kebab-case name that becomes the OpenSpec change name. Each ends in a checkable result: a user scenario, or a technical check for core work a user cannot see yet. A phase with no checkable result is kept only with the user's approval, after alternatives.
 - **Draft, then grilling of the draft** milestone by milestone; a timeline per milestone checked against discovery's range; every MVP item, risk and deferred question mapped to the phase that settles it.
 - **Independent review:** a fresh Opus subagent checks coverage, order, sizes, checkability, phase 0 and the timeline.
@@ -146,6 +147,7 @@ One change to what the product stands on, with the product behaving as before: i
 - `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
   - `rules.md`: ground rules, work folder and draft, session commands, the start of a session and the course of its rounds;
   - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
+- `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.

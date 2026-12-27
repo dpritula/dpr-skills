@@ -18,7 +18,7 @@ The roadmap only talks and, at the end, writes `docs/roadmap.md` and one line of
 - **Milestone**: a checkable increment with an exit criterion (a demo, a release, a decision gate); usually 3–7 phases.
 - **Phase**: one change for `/dpr-feature`; its kebab-case name is the OpenSpec change name. Size S or M, rarely L. Its number is stable.
 - **Phase 0**: the bootstrap; its card is the input of `/dpr-bootstrap`.
-- **M0**: a validation gate before phase 0, only when discovery left demand unproven.
+- **M0**: a validation gate, normally before phase 0, only when the Demand block holds a planned test.
 
 ## Ground rules
 
@@ -28,22 +28,24 @@ Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a 
 - **One source per fact.** Cards link to discovery sections and ADRs instead of retelling them. Scopes are a starting point: each change's own grilling in `/dpr-feature` refines them.
 - **Token economy.** Read `docs/discovery.md` only up to `## Audit`; ADRs by title and status, opening one only when a phase depends on its content.
 
+- **Demand is not judged here.** The Demand block (`~/.claude/dpr/shared/demand.md`) comes from discovery; the roadmap only puts its test into the plan. No test in the block: do not propose one and do not flag it.
+
 ## 0. Preflight
 
 1. Follow `~/.claude/dpr/shared/plan/rules.md` → Preflight. The model's reason: ordering mistakes are paid for in every later phase.
 2. **Revision mode.** If the roadmap file exists (`CLAUDE.md` → Conventions → Roadmap; default `docs/roadmap.md`), follow "Revision mode" below.
 3. **Read** `CLAUDE.md`, `docs/discovery.md` up to `## Audit`, and the ADR titles and statuses (the first heading and the status line of each `docs/adr/*.md`).
 4. **Size S.** If discovery ran in lite mode or sized the project S, say that a roadmap is overkill and the next step is `/dpr-bootstrap` (its lite mode), or `/dpr-feature` if the project already has a repository with its tooling. Continue only if the user insists.
-5. **No `docs/discovery.md`.** Say that the roadmap builds on discovery and ask with `AskUserQuestion`: run `/dpr-discovery` first (recommended), or plan from what exists. Planning from what exists: read `CLAUDE.md` and the product and architecture docs it links, sweep existing code with the Explore agent (what is built, what the tooling is), and take the user's input as the source of scope. The planning grilling then also settles the MVP scope, non-goals, team, capacity and horizon; every gap becomes a `[risk]` assumption. Already built work becomes one "Already built" line in the header, not phases; with a working repository and tooling there is no phase 0.
-6. Read `references/agenda.md` and `references/draft.md`.
+5. **No `docs/discovery.md`.** Say that the roadmap builds on discovery and ask with `AskUserQuestion`: run `/dpr-discovery` first (recommended), or plan from what exists. Planning from what exists: read `CLAUDE.md` and the product and architecture docs it links, sweep existing code with the Explore agent (what is built, what the tooling is), and take the user's input as the source of scope. Take the Demand block from where `~/.claude/dpr/shared/demand.md` says; none there: ask the type and its question, fill the block from the user's words, and it goes into the roadmap. The planning grilling then also settles the MVP scope, non-goals, team, capacity and horizon; every gap becomes a `[risk]` assumption. Already built work becomes one "Already built" line in the header, not phases; with a working repository and tooling there is no phase 0.
+6. Read `~/.claude/dpr/shared/demand.md`, `references/agenda.md` and `references/draft.md`. A discovery without a project type: ask for it in the first round.
 
 ## 1. Opening message
 
 Create the draft (`references/draft.md`). Then post:
 
-- what discovery hands over, in a few lines: goal, MVP scope, size, team and capacity, timeline range, verdict, validation status;
+- what discovery hands over, in a few lines: goal, MVP scope, size, team and capacity, timeline range, verdict, project type, the demand test and its status;
 - the planning inputs it found: complexity drivers, what to cut, risks, `[risk]` assumptions, deferred questions, evolution triggers;
-- red flags already visible (a timeline that cannot hold the scope, unproven demand, contradictions between discovery and the ADRs), each with options;
+- red flags already visible (a timeline that cannot hold the scope, contradictions between discovery and the ADRs), each with options;
 - the agenda of the planning grilling (`references/agenda.md`), with what discovery already settles stated as understood.
 
 ## 2. Planning grilling
@@ -68,7 +70,7 @@ Before any phase or order is sketched: the answers shape both. Do not propose ph
 Milestone by milestone, then the contested points: order, the cut line, splits and merges, how each phase is checked, sizes.
 
 - **Phase 0 is high stakes**: it is the contract of `/dpr-bootstrap`. Confirm its scope and "Done when" in a card of its own.
-- An M0 gate's threshold, kill criteria and what follows a fail are confirmed with the user.
+- An M0 gate's threshold and what follows a fail come from the Demand block; confirm them with the user.
 - After each round, update the draft. At the end of each milestone: a checkpoint with the "decided without asking" list.
 
 ## 5. Independent review
@@ -91,7 +93,7 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 ## 8. Handoff
 
-1. **M0 first.** If the plan starts with a validation gate, the next step is the test itself, not bootstrap: say so, with the threshold and kill criteria, and stop.
+1. **M0 first.** If the plan starts with a validation gate, the next step is the test itself, not bootstrap: say so, with the threshold and what follows below it, and stop. A finished test is recorded by `/dpr-discovery` in revision mode, or, in a roadmap made without discovery, here in revision mode.
 2. If the plan has no phase 0, the next skill in step 3 is `/dpr-feature`, inputs the name of phase 1 and `docs/roadmap.md`.
 3. Follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-bootstrap`, inputs phase 0 of `docs/roadmap.md`, `CLAUDE.md` and `docs/adr/`. Then stop.
 

@@ -8,7 +8,8 @@
 ## Session state
 Folder: <current folder> · Project folder: <chosen at step 9 | not yet> · Path: own idea | domain | blank · Languages: chat <..>, artifacts <..>
 Phase: [x] Founder · [>] Domain · [ ] Pain map · [ ] Verification · [ ] Long-list · [ ] Shortlist · [ ] Deep dive · [ ] Grilling · [ ] Critique · [ ] Final
-Round: <n> · Threshold: ≥ $<n>/month net, realistic scenario, ≤ <n> months after launch
+Type: <per shared/demand.md> · Demand research: on | off
+Round: <n> · Threshold: <commercial: ≥ $<n>/month net, realistic scenario, ≤ <n> months after launch | the sign of success>
 
 ## Founder
 Capacity: <h/week, for how long> · Allowed sizes: <..> (<reason>) · Horizon: <..> · Budget: <..>
@@ -17,7 +18,7 @@ Motivation: <..> · Hard no: <..> · Unfair advantage: <..>
 Weights: <criterion weight, ...>
 
 ## Pains
-<the pain map per demand.md, plus columns: user mark · verdict (passed | short: <condition> | refuted) · report file>
+<with research off: the need in the user's or the client's words. Else the pain map per demand.md, plus columns: user mark · verdict (passed | short: <condition> | refuted) · report file>
 Not read: <closed sources, and whether the user supplied the text>
 
 ## Candidates

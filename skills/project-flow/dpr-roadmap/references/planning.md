@@ -6,7 +6,7 @@ Read at step 3. How to cut and order the work; the self-check at step 6 uses `##
 
 Balanced by default:
 
-1. **M0 validation gate**, when discovery has no evidence of demand or recommends a test first. Later milestones depend on its outcome. The user may skip it; then the header records the risk.
+1. **M0 validation gate**, when the Demand block holds a test with the status `planned`, whatever the project type. Any other status, or no test: no M0, and nothing is said about missing evidence. Later milestones depend on its outcome. A test that needs something built first goes right after the phase that builds it, as the exit criterion of that milestone. The user may skip the gate; then the header records it, for a commercial project as a risk.
 2. **Phase 0**, the bootstrap.
 3. **Risky unknowns early**: a spike is an S phase with a checkable answer (a prototype result, benchmark numbers, a contract test, an ADR). Only risks that can change the plan; the rest wait for the phase that meets them.
 4. **The core value scenario end-to-end** as early as possible: vertical slices through every layer, thin first and thickened later, rather than one layer at a time.
@@ -88,4 +88,5 @@ A project with a working repository and tooling has no phase 0.
 - Every MVP item, `[risk]` assumption and deferred question is mapped.
 - Every phase: size, check type, "Done when" that someone can actually run; dependencies point only to earlier rows.
 - Names and numbers unique; every milestone has an exit criterion and a timeline range.
+- A planned demand test has its place; a plan without one has no M0.
 - The timeline is compared with discovery; every accepted exception is recorded.

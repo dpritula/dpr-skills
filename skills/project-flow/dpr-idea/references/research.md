@@ -2,7 +2,7 @@
 
 Every research task goes to the `Agent` tool with `subagent_type: "general-purpose"` and `model: "sonnet"`. Independent tasks start in one message, so they run in parallel. Each subagent writes its full report to a file under `~/.claude/dpr-idea/<key>/research/` and returns only a short summary; the files later become the Research reports of `docs/idea-research.md`.
 
-Fill the placeholders: `<file>` (absolute path of the report file), `<language>` (artifact language), `<date>` (today), `<founder>` (3–6 lines from the draft: markets, languages, payment rails, capacity and allowed sizes, hard no), and the task fields.
+Fill the placeholders: `<file>` (absolute path of the report file), `<language>` (artifact language), `<date>` (today), `<founder>` (3–7 lines from the draft: the project type, markets, languages, payment rails if commercial, capacity and allowed sizes, hard no, the local sites from the profile's `## Idea research`), and the task fields.
 
 ## Common rules (append to every prompt)
 
@@ -49,7 +49,7 @@ In your summary give every pain one line with its scores and its strongest numbe
 Step 4.3, one subagent per two pains (one per idea on the own-idea path); extended search; file `research/pain-<slug>.md`.
 
 ```
-Check whether these pains are real, wide, paid for and still unsolved. Try to refute them as hard as you try to confirm them.
+Check whether these pains are real, wide, still unsolved and, for a commercial project, paid for. Try to refute them as hard as you try to confirm them.
 Pains: <for each: whose, what, the evidence so far with links>
 The founder: <founder>
 Read <demand> first; use its source groups, its score and its demand bar.
@@ -61,7 +61,7 @@ Report format:
 passed | short (<missing condition>) | refuted, with one paragraph of reasons.
 ### Evidence
 Table: source · group · date · what it shows · number · link · opened or [snippet].
-### What they pay now
+### What they pay now (not commercial: what they do about it now)
 ### Current solutions and where they fail
 ### Why it is still unsolved
 ### Wishes
@@ -79,7 +79,7 @@ Step 4.4, one subagent for all "own" candidates; standard search; file `research
 ```
 Check these product ideas, each derived from a known pain: <for each: the idea, the pain, its verdict and evidence>
 The founder: <founder>
-Read <demand> first. The pain itself is already researched; check what the idea adds: do people in this segment have the pain, does anyone want or pay for this kind of solution, does it already exist, has it been tried and dropped. 2–4 searches per idea.
+Read <demand> first. The pain itself is already researched; check what the idea adds: do people in this segment have the pain, does anyone want (commercial: pay for) this kind of solution, does it already exist, has it been tried and dropped. 2–4 searches per idea.
 Report format:
 # Own ideas check
 ## <idea>
@@ -92,7 +92,7 @@ Step 5.2, one per shortlisted idea; standard search; file `research/short-<slug>
 
 ```
 Research this product idea for a quick go / no-go comparison.
-Idea: <plain description: what, for whom, the pain, the money model, the platform>
+Idea: <plain description: what, for whom, the pain, the money model if commercial, the platform>
 The founder: <founder>
 Report format:
 # Shortlist card: <idea>
@@ -101,18 +101,18 @@ Known already: <the pain, its verdict and the path of its verification report, w
 ## Competitors
 Up to 6: name, link, price, what users praise and hate (from reviews), rough traction if public (reviews count, installs, stated revenue).
 ## Money
-Typical prices in this niche; who pays (user, business, advertiser); a payment rail that works for the founder's markets and its fees.
+Commercial only, else leave the section out. Typical prices in this niche; who pays (user, business, advertiser); a payment rail that works for the founder's markets and its fees.
 ## Reach
 Where these customers gather (named communities, directories, marketplaces, search terms) and how a newcomer gets in front of them.
 ## Risks
 Legal or platform risks, dominant free alternatives, seasonality.
 ## Scorecard input
-One line per criterion: Pain acuteness, Demand breadth, Willingness to pay, Reach, Competition and room, Time to first money, Payment feasibility, Defensibility, Regulatory and platform risk — each with a 1–5 suggestion and its reason.
+One line per criterion: Pain acuteness, Demand breadth, Willingness to pay, Reach, Competition and room, Time to first money, Payment feasibility, Defensibility, Regulatory and platform risk (not commercial: without the three about money) — each with a 1–5 suggestion and its reason.
 ```
 
 ## Deep dive
 
-Step 6: four subagents in parallel on the chosen idea; extended search; files `research/deep-<aspect>.md`. Each gets the idea's plain description, `<founder>`, and the positioning settled so far.
+Step 6: one subagent per aspect, in parallel on the chosen idea; extended search; files `research/deep-<aspect>.md`. Which aspects run depends on the project type (`SKILL.md` → `## What the type changes`); `money` and the `## For the economics` section are for a commercial project only, and so are the parts about payers, prices and conversion in the other aspects. Each gets the idea's plain description, `<founder>`, and the positioning settled so far.
 
 | Aspect | Task |
 |---|---|

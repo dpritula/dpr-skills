@@ -1,6 +1,6 @@
 # Economics
 
-Read at step 6. The verdict rests on the bottom-up funnel; the top-down market size is context only.
+Read at step 6, for a commercial project only (or client work whose user asked for it). The verdict rests on the bottom-up funnel; the top-down market size is context only.
 
 ## Funnel (the verdict)
 
