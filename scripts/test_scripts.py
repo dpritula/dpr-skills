@@ -244,6 +244,10 @@ class Checks(TempCase):
         phases = audit.FLOWS["chore"]["phases"]
         found = audit.find_sessions(meta, "tidy-ci", phases)
         self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in sorted(found)], [("a", "Plan"), ("b", "Apply")])
+        meta = {"a": ("api-limits: Spike", [], ""), **other}
+        phases = audit.FLOWS["spike"]["phases"]
+        found = audit.find_sessions(meta, "api-limits", phases)
+        self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in found], [("a", "Research")])
 
 
 class Learning(TempCase):
@@ -325,6 +329,10 @@ class Learning(TempCase):
         # A re-run without the counters keeps them.
         self.assertEqual(self.audit("pay", "feature", "--late-questions", "3")[0], 0)
         self.assertEqual(quality("pay"), [5, 2, 0, 3, 2])
+        code, out = self.audit("api-limits", "spike")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Single session", out)
+        self.assertEqual(self.rows()["api-limits"]["flow"], "spike")
         self.assertIn('No change "gone"', self.audit("lost", "fix", "--fix-of", "gone")[1])
         for wrong in (["--review-findings", "1", "--review-serious", "2"], ["--user-remarks", "-1"], ["--fix-of", "old"]):
             self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)

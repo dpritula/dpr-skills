@@ -1,6 +1,6 @@
 # Flow: research and the grilling session
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/grill-session.md`). Read before the research. What to research and what to probe is in the skill; card rules are in `~/.claude/dpr/shared/grilling.md`.
+Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore`; `/dpr-spike` uses the research part, `/dpr-discovery` the section on spikes (installed at `~/.claude/dpr/shared/flow/grill-session.md`). Read before the research. What to research and what to probe is in the skill; card rules are in `~/.claude/dpr/shared/grilling.md`.
 
 ## Research before asking
 
@@ -13,6 +13,12 @@ Do not ask what the project can answer. Read only the areas the change touches:
 **An outside page is fetched once.** Vendor docs, an API reference, a long issue: save it to `pages/<short-name>.md` in the work folder (`curl -sL <url> -o <file>`, the plain-text or Markdown version where the site has one; the URL and the date go in a first line), then search the file with `grep -n` and read ranges. Look into `pages/` before any fetch. No work folder yet: use the scratchpad and move the file once the folder exists. A page `curl` cannot get as text (built by scripts, behind a login) is read once by other means, and the facts taken from it are written to that file. The facts the change relies on go to the brief, each with the file and its anchor as a Context pointer.
 
 **Record precise pointers as you go.** The next phase starts in a new session and reads only what the brief's Context points to, so each source you used goes there in the form `brief.md` gives.
+
+## When only an experiment can answer
+
+A question that decides scope, approach or cost, and that neither the project, nor a primary source, nor the user can answer: offer a spike, with your recommendation, by `AskUserQuestion`: a spike first; go on with an assumption, and what it costs if it proves wrong. Not for what a few minutes of looking settle.
+
+On a spike: write down where this work stands (the brief or the draft), give the user the line to type in a new session, `/dpr-spike <the question>, for <this work>, <path of the brief or draft>`, and stop. Change no files meanwhile: the spike runs in the same folder. When the user is back, read the first screen of its file in `docs/spikes/`, take the answer over and point to the file instead of retelling it.
 
 ## Opening message
 

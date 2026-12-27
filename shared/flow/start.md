@@ -1,6 +1,6 @@
 # Flow: name, work folder, branch
 
-Shared by `/dpr-feature`, `/dpr-fix` and `/dpr-chore` (installed at `~/.claude/dpr/shared/flow/start.md`). Read when the change is about to get its name. How the name is chosen, and whether to ask about it, is in the skill. `<prefix>` is `feat/`, `fix/` or `chore/`.
+Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-spike` (installed at `~/.claude/dpr/shared/flow/start.md`). Read when the change is about to get its name. How the name is chosen, and whether to ask about it, is in the skill. `<prefix>` is `feat/`, `fix/`, `chore/` or, for a spike, `chore/spike-`.
 
 1. **Check the name.** Kebab-case, and free:
    - no `openspec/changes/<name>`, archived ones included (`openspec/changes/archive/*-<name>`);

@@ -1,6 +1,6 @@
 ---
 name: dpr-roadmap
-description: Plan an M/L/XL project from the artifacts of /dpr-discovery (docs/discovery.md, ADRs, CLAUDE.md) - a planning grilling (deadlines and release points, MVP priority and cut line, risks and spikes, acceptance), then a draft roadmap of milestones and small phases (effort in days), each with the skill that does it (/dpr-feature, /dpr-chore or a spike), a verifiable result and the reason for its place, an independent review and, only after the user's explicit yes, docs/roadmap.md. Phase 0 is the scope of /dpr-bootstrap. Supports a revision mode. Invoke only on /dpr-roadmap.
+description: Plan an M/L/XL project from the artifacts of /dpr-discovery (docs/discovery.md, ADRs, CLAUDE.md) - a planning grilling (deadlines and release points, MVP priority and cut line, risks and spikes, acceptance), then a draft roadmap of milestones and small phases (effort in days), each with the skill that does it (/dpr-feature, /dpr-chore or /dpr-spike), a verifiable result and the reason for its place, an independent review and, only after the user's explicit yes, docs/roadmap.md. Phase 0 is the scope of /dpr-bootstrap. Supports a revision mode. Invoke only on /dpr-roadmap.
 disable-model-invocation: true
 argument-hint: "[thoughts on priorities, deadlines, what to build first; or what changed, for a revision]"
 ---
@@ -61,7 +61,7 @@ Before any phase or order is sketched: the answers shape both. Do not propose ph
    - the ordering logic in 3–6 bullets and the cut line;
    - per milestone: its exit criterion, timeline range and a table `# · phase · skill · goal · done when · effort · depends`;
    - the full cards are in the draft: give its absolute path;
-   - **flags**: phases verified only technically, and why that is acceptable there; phases over 5 days and why they do not split; spikes, which no skill runs yet; the timeline against the discovery range.
+   - **flags**: phases verified only technically, and why that is acceptable there; phases over 5 days and why they do not split; spikes, and what in the plan changes if the answer is no; the timeline against the discovery range.
 3. **A phase without a checkable result** (`references/planning.md` → `## Verifiability`): explain why it cannot have one and offer alternatives with `AskUserQuestion`, your recommendation first. Keep it only on the user's approval; record it under Accepted exceptions.
 4. **Timeline mismatch** (the plan exceeds the discovery range by more than about a quarter): a red flag with options at once (cut below the cut line, reorder, accept a new range and note it for a discovery revision).
 
@@ -99,12 +99,12 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 ## Revision mode
 
-When discovery was revised, a milestone is done (detail the next one from Later), priorities or scope changed, or the user asks.
+When discovery was revised, a milestone is done (detail the next one from Later), a spike answered no or could not prove its answer, priorities or scope changed, or the user asks.
 
 Follow `~/.claude/dpr/shared/plan/rules.md` → Revision mode.
 
 - Read `references/draft.md`; `references/planning.md` before you change any phase.
-- Read the roadmap's overview table and the cards of phases that are not done; `docs/discovery.md` up to `## Audit`, plus its latest `### Revision` entry if discovery was revised.
+- Read the roadmap's overview table and the cards of phases that are not done; `docs/discovery.md` up to `## Audit`, plus its latest `### Revision` entry if discovery was revised; the file in `docs/spikes/` that a `Postponed` row or a done spike names.
 - Affected items to name: phases and milestones.
 - Never change Done rows or any number. A dropped phase keeps its row as `Dropped: <reason>` or `Merged into #N`; a new phase takes the next free number. A phase in progress belongs to the run of its skill: change its scope only with the user's explicit yes. A phase put off is `Postponed: <reason>`; one that waits for something other than its order is `Waits for #N`; back in the plan, its status is emptied.
 - A roadmap of an older version (no Skill column, sizes in letters) is read by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap. When you write the revision, bring the overview and the cards of the phases that are not done to the current form, and say so in the file plan.
