@@ -4,6 +4,7 @@
   paths       every file a skill, a shared rule or a subagent names exists
   sections    every section named as `file.md` → Section exists in that file
   personal    no e-mails, no home folders, no word of ~/.claude/dpr/denylist.txt
+              (but the copyright line of LICENSE may name the owner)
   repeats     no paragraph stands in two skills, or in a skill and in shared/
   size        no SKILL.md is over the limit
   readme      every skill has its row in the table of README.md, and the reverse
@@ -233,6 +234,8 @@ def check_personal():
                 error("personal", where, "an e-mail address")
             if home.search(line):
                 error("personal", where, "a path with a user name")
+            if file == "LICENSE" and line.startswith("Copyright (c) "):
+                continue  # a licence has to name its owner
             for no, word in words:  # the word itself is not printed: the output may be shared
                 if word.search(line):
                     error("personal", where, f"the word on line {no} of the denylist")
