@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = ROOT / "shared" / "scripts"
+EXPLAIN = ROOT / "skills" / "project-flow" / "dpr-explain" / "scripts"
 BOOTSTRAP = ROOT / "skills" / "project-flow" / "dpr-bootstrap" / "scripts"
 WINDOWS = os.name == "nt"
 
@@ -333,6 +334,8 @@ class Learning(TempCase):
         self.assertEqual(code, 0, out)
         self.assertIn("Single session", out)
         self.assertEqual(self.rows()["api-limits"]["flow"], "spike")
+        code, out = self.audit("explain-project-full-2026-01-01", "explain")
+        self.assertEqual(code, 0, out)
         self.assertIn('No change "gone"', self.audit("lost", "fix", "--fix-of", "gone")[1])
         for wrong in (["--review-findings", "1", "--review-serious", "2"], ["--user-remarks", "-1"], ["--fix-of", "old"]):
             self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)
@@ -529,6 +532,109 @@ class Bootstrap(TempCase):
             self.assertIn(text, out)
         self.assertNotIn("yes  LICENSE", out)
         self.assertEqual(sorted(self.project.rglob("*")), before)
+
+
+class Explain(TempCase):
+    """explain.py on a small project: count, build, what goes out of date, what the check refuses."""
+
+    def setUp(self):
+        super().setUp()
+        self.project = self.tmp / "shop"
+        self.pages = self.project / ".dpr/explain"
+        write(self.project / "package.json", '{"scripts": {"dev": "node src/main.js"}}')
+        write(self.project / "src/main.js", "import { payOrder } from './pay/pay.js'\n\npayOrder(1)\n")
+        write(self.project / "src/pay/pay.js", "export function payOrder(id) {\n  return id < 2 && '<b>'\n}\n")
+        write(self.project / "src/pay/pay.test.js", "x\n")
+        write(self.project / "dist/bundle.js", "x\n" * 9000)
+        write(self.project / "docs/adr/1.md", "why")
+        git(self.project, "init", "-q")
+        git(self.project, "add", ".")
+        git(self.project, "commit", "-qm", "init")
+
+    def explain(self, *args):
+        return run(BASH, SHARED / "py.sh", EXPLAIN / "explain.py", *args, cwd=self.project)
+
+    def page(self, **sections):
+        self.assertEqual(self.explain("init", "project")[0], 0)
+        write(self.pages / "project/page.json", '{"title": "Магазин", "summary": "Sells things", "language": "ru"}')
+        for name, text in sections.items():
+            write(self.pages / f"project/sections/{name.replace('__', '/').replace('_', '-')}.md", text)
+
+    GOOD = {
+        "10_overview": "# Overview | A shop in two parts\nSources: `src/main.js`, `package.json`\n\nIt starts in `src/main.js`, see [pay](#modules-pay).\n\n"
+                       "```diagram\ntitle: Parts\na: Web | Vue\nb: Pay\nc: Bank\na -> b: order\nb -> c: charge\na -> c\nc -> a: result\n```\n\n"
+                       "```sh\nnpm run dev\n```\n\n## Why | One process is enough\n\nSee `docs/adr/1.md`.\n\n| A | B |\n|---|---|\n| `a | b` | 2 |\n",
+        "80_modules": "# Modules | One module\nSources: `src`\n\n- one\n  - two\n- three\n",
+        "80_modules__1_pay": "# Pay | Takes money by `payOrder()`\nSources: `src/pay`\n\n`src/pay/pay.js:payOrder` pays.\n\n```code src/pay/pay.js 1-3\n```\n",
+    }
+
+    def test_inventory(self):
+        code, out = self.explain("inventory")
+        self.assertEqual(code, 0, out)
+        self.assertIn("2 files of code", out)  # neither the test nor dist/
+        self.assertIn("left out (1): dist/bundle.js", out)
+        for n in range(3):
+            write(self.project / f"src/big{n}/a.js", "x\n" * 1400)
+        code, out = self.explain("inventory")
+        self.assertIn("2 batches", out)
+        self.assertIn("src/big1: 1 files", out)
+        self.assertIn("1 batches", self.explain("inventory", "--only", "src/big0", "src/pay")[1])
+        self.assertEqual(self.explain("inventory", "--only", "src/none")[0], 1)
+
+    def test_build(self):
+        self.page(**self.GOOD)
+        code, out = self.explain("build", "project")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")  # out of git
+        html = (self.pages / "project.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count("<details"), 4)
+        self.assertNotIn("<details open", html)
+        self.assertIn("&lt;b&gt;", html)
+        self.assertIn("<code>a | b</code>", html)
+        self.assertIn("Свернуть всё", html)
+        self.assertIn('id="modules-pay"', html)
+        self.assertNotRegex(html, r'(src|href)="(?!#)|\{\{')  # nothing is loaded from outside
+        text = (self.pages / "project/page.txt").read_text(encoding="utf-8")
+        self.assertIn("Web → Pay: order", text)
+        self.assertIn("return id < 2", text)
+
+    def test_stale(self):
+        self.page(**self.GOOD)
+        self.assertEqual(self.explain("build", "project")[0], 0)
+        self.assertIn("0 of 3", self.explain("stale", "project")[1])
+        write(self.project / "src/new.js", "1\n")
+        write(self.project / "lib/other.js", "1\n")
+        out = self.explain("stale", "project")[1]
+        self.assertIn("1 of 3", out)
+        self.assertIn("modules: src/new.js", out)
+        self.assertIn("in no section: lib/other.js", out)
+        self.assertEqual(self.explain("build", "project")[0], 1)
+        self.assertEqual(self.explain("build", "project", "--confirm", "modules")[0], 0)
+        self.assertIn("0 of 3", self.explain("stale", "project")[1])
+        # A fragment that moved cannot be confirmed, only corrected.
+        pay = self.project / "src/pay/pay.js"
+        write(pay, "// new\n" + pay.read_text(encoding="utf-8"))
+        code, out = self.explain("build", "project", "--confirm", "modules", "modules-pay")
+        self.assertEqual(code, 1, out)
+        self.assertIn("has moved", out)
+        self.page(**{"80_modules__1_pay": self.GOOD["80_modules__1_pay"].replace("1-3", "2-4")})
+        self.assertEqual(self.explain("build", "project", "--confirm", "modules")[0], 0)
+
+    def test_check(self):
+        body = ("Look at `src/gone.js`, `payNothing()`, `src/main.js:12` and `src/pay/pay.js:refund`.\n\n```sh\nnpm run missing\n```\n\n"
+                "[x](#nowhere)\n\n```code src/pay/pay.js 1-9\n```\n\npassword = \"hunter2222\" at 10.1.2.3\n")
+        self.page(**{"10_overview": "# Overview | Text\nSources: `src/main.js`, `src/lost`\n\n" + body})
+        code, out = self.explain("check", "project")
+        self.assertEqual(code, 1, out)
+        for part in ("src/gone.js", "payNothing", "line numbers", "does not contain refund", '"missing"', "#nowhere", "it has 3 lines",
+                     "a value of a secret", "may the page name 10.1.2.3", "src/lost does not exist"):
+            self.assertIn(part, out)
+        self.assertNotIn("hunter2222", out)
+        for wrong in ("# Overview\nSources: `src`\n", "# Overview | Text\n\nno sources\n", "# Overview | " + "x" * 161 + "\nSources: `src`\n"):
+            self.page(**{"10_overview": wrong})
+            self.assertEqual(self.explain("check", "project")[0], 1, wrong)
+        self.page(**{"10_overview": "# Overview | Text\nSources: `src`\n\n```diagram\ntitle: T\n" + "".join(f"b{n}: B\n" for n in range(10)) + "```\n"})
+        self.assertIn("at most 9", self.explain("check", "project")[1])
 
 
 class Lint(TempCase):

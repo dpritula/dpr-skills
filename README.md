@@ -17,6 +17,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
  what to build   idea → requirements    plan          repo and tools       one change at a time
 
 /dpr-spike, at any point: one question answered with evidence
+/dpr-explain, at any point: a page that explains the project
 ```
 
 | Skill | Status | In one line |
@@ -30,9 +31,9 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-chore` | new, untried | One change that is neither: infrastructure, CI, dependencies, tooling, refactoring, docs; live systems step by step. |
 | `/dpr-spike` | new, untried | One question that blocks a decision, answered with evidence: research, the smallest experiment, a verdict. |
 | `/dpr-retro` | new, untried | Reviews the skills themselves: findings of real projects become changes with a measure, and earlier changes are checked against theirs. |
+| `/dpr-explain` | new, untried | How the project is built and why: one HTML page for a developer who has never seen it, checked against the code. |
 | `/dpr-prototype` | planned | Optional, between discovery and roadmap: directions for UI, identity, texts, name and tone, simple prototypes, and design rules for the features. |
 | release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
-| handover | planned | Handing the project over. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
 
@@ -151,6 +152,17 @@ An answer to one question that talk cannot settle, with its evidence. At any poi
 - **Afterwards:** a "no" holds back the roadmap phases that rested on it until `/dpr-roadmap` revises the plan; an ADR is written on your yes.
 - **Place:** its own branch `chore/spike-<name>` and pull request, or, for work that waits, the branch and the pull request of that work.
 
+### `/dpr-explain`
+
+How is the project built, and why that way? One HTML page that works without a network, for a developer who has never seen the project: after a milestone, before handing the project over, after a long break. It works on any project, also one made without these skills, and changes nothing in it.
+
+- **Modes:** the whole project, one topic, or an update that rewrites only the sections whose files changed.
+- **Depth chosen after a free count:** a script counts modules and lines, then you choose between every module, the main scenarios or an overview, and see the size of each.
+- **Folded page:** every block opens folded, with its title and a one-sentence summary, so the heads alone explain the system in a minute. Search, links to blocks, light and dark theme, and a print view that unfolds everything.
+- **The code is the source;** ADRs, specs and history give the reasons. A reason nobody recorded is named as missing, not guessed.
+- **Checked twice:** a script confirms that every file, name and command exists and takes the code fragments from the files itself; then a fresh agent that sees only the page answers questions written before the text.
+- **Output:** `.dpr/explain/`, outside git: the page, its sections, and a list of places where documents and code disagree, each with the skill that settles it. Nothing is published. Accounts, keys and the change of owner are not covered.
+
 ### `/dpr-retro`
 
 What must change in the factory itself, and did the last change help? Run in a clone of this repository, after a milestone or when a flow says that ten entries wait.
@@ -177,9 +189,9 @@ What must change in the factory itself, and did the last change help? Run in a c
 - `architecture.md`: the default architecture; `edge-cases.md`: what every plan and feature is checked against.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
-- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore`, `<name>: Spike` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
+- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore`, `<name>: Spike`, `<name>: Explain` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore, a spike or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore, a spike, a page of `/dpr-explain` or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile
