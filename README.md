@@ -104,7 +104,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 
 | Case | Sessions |
 |---|---|
-| S: clear cause, local change | one session for everything |
+| S, the default: clear cause, no risky change | one session for everything, with a mini-spec where the spec is wrong or silent |
 | M, the spec is already right | diagnose → fix and finish |
 | M, the spec is wrong or silent (OpenSpec) | diagnose → propose → fix and finish |
 | L: the cause is the design | a stopgap here if a safe one exists; the redesign goes to `/dpr-feature` with the diagnosis |

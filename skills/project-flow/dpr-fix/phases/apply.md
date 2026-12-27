@@ -36,6 +36,7 @@ The fix does not work, or the test passes before the fix: the diagnosis is wrong
 ## 4. Check
 
 1. The touched module's tests, then the project's full quiet checks (with OpenSpec: `openspec validate <name> --strict` too). A failure that existed before the fix is named, not fixed.
+   With OpenSpec also `~/.claude/dpr/shared/flow/implement.md` → Every scenario has a test. A project without test infrastructure: name the uncovered scenarios in the final report instead.
 2. The original reproduction, the way the user described it, and every acceptance criterion. A bug seen in the UI is checked in the running app through the built-in browser, not by tests alone.
 3. No leftovers: debug output, instrumentation, temporary files.
 

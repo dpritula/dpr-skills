@@ -18,15 +18,9 @@ Show the plan in the task list: one step per open group with its model, then rev
 
 ## 3. Final checks
 
-When all tasks are marked done, run the project's full checks (for example `pnpm verify:quiet` and the integration tests its conventions name), `openspec validate <name> --strict`, and the check that every scenario has a test:
+When all tasks are marked done, run the project's full checks (for example `pnpm verify:quiet` and the integration tests its conventions name), `openspec validate <name> --strict`, and the check in `implement.md` → Every scenario has a test. Then run the project's own coverage check, if it has one, by `~/.claude/dpr/shared/flow/finish.md` → The project's coverage check: a gap must show now, not after the archive.
 
-```bash
-bash ~/.claude/dpr/shared/scripts/check_scenarios.sh <name> tests
-```
-
-It prints nothing when every scenario's name stands in a test title. Then run the project's own coverage check, if it has one, by `~/.claude/dpr/shared/flow/finish.md` → The project's coverage check: a gap must show now, not after the archive.
-
-A failure, a scenario without a test included, goes to the subagent of the group it belongs to, the same way as after a group.
+A failure, a scenario without a test included, goes to a fresh subagent by `implement.md` → A late fix.
 
 ## 4. Review
 

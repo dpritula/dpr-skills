@@ -6,9 +6,15 @@ Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (install
 
 One fresh subagent: `subagent_type` `dpr-worker`, `description` `Review: <name>`, in the foreground. It reviews alone, since a nested agent inherits its model and repeats the review at the same price. Its prompt, filled in:
 
-> Review <subject> (branch `<branch>`, repository root `<path>`). You did not write it. Do it yourself: do not invoke skills, do not start subagents, do not edit files. See the diff with `git diff` and `git status --short` (new files are untracked) <without git: compare with the backup in `<path>`>. Read by `grep -n` and windows of at most ~150 lines. Check: <check list>; project rules in `CLAUDE.md` and the conventions it links.
+> Review <subject> (branch `<branch>`, repository root `<path>`). You did not write it. Do it yourself: do not invoke skills, do not start subagents, do not edit files. See the diff with `git diff` and `git status --short` (new files are untracked) <without git: compare with the backup in `<path>`>. Read by `grep -n` and windows of at most ~150 lines. <over about 1500 changed lines: the reading order below> Check: <check list>; project rules in `CLAUDE.md` and the conventions it links.
 >
-> Report at most <limit> findings, most severe first, each: `file:line`, `serious` or `minor`, the problem, a concrete failure scenario, the proposed fix. Serious: a wrong result, a crash, lost or damaged data, a security hole, a scenario or acceptance criterion not met. No findings is a valid answer. Nothing else.
+> Report at most <limit> findings, most severe first, each: `file:line`, `serious` or `minor`, the problem, a concrete failure scenario, the proposed fix. Serious: a wrong result, a crash, lost or damaged data, a security hole, a scenario or acceptance criterion not met. No findings is a valid answer. Nothing else<, except the line the reading order asks for>.
+
+**Reading order of a large diff.** Over about 1500 changed lines (`git diff --stat`, plus the untracked files), put this into the prompt:
+
+> The diff is large: do not read it from top to bottom. 1. `git diff --stat` and `git status --short` for the map. 2. All changed product code, file by file, the riskiest first: money, security, concurrency, data integrity, migrations, contracts. 3. In full, the tests of those risky parts and of every place where the code left you in doubt. 4. Of the other tests, the titles and assertions by `grep -n`: does each prove what its title says? Open the ones that look weak. After the findings, name in one line the test files you did not read in full.
+
+Tell the user which test files were not read in full, with the findings.
 
 ## The findings
 
