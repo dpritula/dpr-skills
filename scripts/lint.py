@@ -37,9 +37,9 @@ proposal.md design.md tasks.md openspec/changes/walking-skeleton/grilling.md
 # The same for headings named alone: examples, and sections written into a pull request or a report.
 PROJECT_SECTIONS = {"Runs", "Requirement: Run preflight", "Live changes", "For the economics", "Revision"}
 # The user's own files beside the installed shared/, and the copy install.py makes.
-USER_FILES = {"profile.md", "token-log.jsonl", "denylist.txt", "repo"}
+USER_FILES = {"profile.md", "token-log.jsonl", "retro.jsonl", "denylist.txt", "repo"}
 # Files of this repository a skill names by their path from the root.
-ROOT_FILES = {"profile.example.md"}
+ROOT_FILES = {"profile.example.md", "docs/principles.md", "docs/backlog.md"}
 
 PATH = r"[^`\s]+\.(?:md|py|sh|ps1)"
 errors, warnings = [], []

@@ -73,6 +73,10 @@ What this run showed about the skills themselves goes to `.dpr/journal.md` in th
 | `manual-workaround` | a step done by hand because the skill had none, or its own did not work |
 | `good-practice` | something that worked and that the skills do not say yet |
 
+Remarks of the user are in the journal since they were made (`~/.claude/dpr/shared/flow/rules.md`): look at its last entries and do not write them again.
+
+### The call
+
 One call per finding, in English. "What" is a fact with a number (dollars, tokens, times, lines), "Fix" the change and its place in the skills; a guess is called one. `--by user` if the user pointed it out. Nothing learned: no entry. Leave out secrets and personal data.
 
 ```bash
@@ -82,4 +86,4 @@ Fix: <the proposed change and its place>
 EOF
 ```
 
-The script adds the number, the date and the version of the skills, and keeps the file out of git. Tell the user in one line per entry what was written.
+The script adds the number, the date and the version of the skills, and keeps the file out of git. Tell the user in one line per entry what was written, and pass on its line about `/dpr-retro` if it prints one.

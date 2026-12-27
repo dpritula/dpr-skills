@@ -5,18 +5,40 @@ The text comes on standard input, two paragraphs or lines: "What: <fact with its
 "Fix: <proposed change and its place>". The script adds the number, the date and the commit of the
 skills, and keeps .dpr/ out of git through .git/info/exclude, so no file of the project changes.
 In a linked worktree the journal is the one of the main folder: it outlives the worktree.
-A finding whose "What" is in the journal already is not written twice.
+The same finding of the same day, skill and phase is not written twice; on another day it is a repeat, which counts.
+When REMIND entries wait for a review, it says so. /dpr-retro reads the journal with read_entries.
 
 Usage: bash py.sh journal.py --skill <name> --phase <phase> --kind <kind> --by user|agent [--project <root>] <<'EOF'
        What: ...
        Fix: ...
        EOF
 """
-import argparse, datetime, os, re, subprocess, sys
+import argparse, datetime, hashlib, json, os, re, subprocess, sys
 from token_audit import skills_version
 
 KINDS = ['error', 'extra-question', 'missed-question', 'overhead', 'manual-workaround', 'good-practice']
-HEADER = '# Journal of findings about the dpr skills\n\nLocal, never committed. Written by the finish step; read by the skill review.\n'
+HEADER = '# Journal of findings about the dpr skills\n\nLocal, never committed. Written by the flows; read by /dpr-retro.\n'
+
+RETRO = os.path.expanduser('~/.claude/dpr/retro.jsonl')  # the decisions of /dpr-retro
+REMIND = 10
+ENTRY = re.compile(r'^## (\d+) · (\S+) · (\S+) · (.+?) · (\S+)\n\n- What: (.*)\n- Fix: (.*)\n- Noticed by: (.*)\n- Skills: (.*)$', re.M)
+
+
+def read_entries(path):
+    """The entries of a journal. The key holds the name of the project's folder, so the same finding of two
+    projects stays two, and not its path, so a moved project keeps its decisions."""
+    project = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(path))))
+    with open(path, encoding='utf-8') as f:
+        found = ENTRY.findall(f.read())
+    names = ['number', 'date', 'skill', 'phase', 'kind', 'what', 'fix', 'by', 'skills']
+    return [{**dict(zip(names, e)), 'key': hashlib.sha256('\n'.join((project, *e[:6])).encode('utf-8')).hexdigest()[:10]} for e in found]
+
+
+def read_retro():
+    if not os.path.exists(RETRO):
+        return []
+    with open(RETRO, encoding='utf-8') as f:
+        return [json.loads(line) for line in f if line.strip()]
 
 
 def git(project, *args):
@@ -77,15 +99,21 @@ def main():
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             old = f.read()
-    if f'- What: {what}\n' in old:
+    today = datetime.date.today().isoformat()
+    if os.path.exists(path) and any((e['date'], e['skill'], e['phase'], e['what']) == (today, a.skill, a.phase, what)
+                                    for e in read_entries(path)):
         print(f'Already in {path}')
         return 0
     number = max([int(n) for n in re.findall(r'^## (\d+) ', old, re.M)], default=0) + 1
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
-        f.write(f'{old.rstrip()}\n\n## {number} · {datetime.date.today().isoformat()} · {a.skill} · {a.phase} · {a.kind}\n\n'
+        f.write(f'{old.rstrip()}\n\n## {number} · {today} · {a.skill} · {a.phase} · {a.kind}\n\n'
                 f'- What: {what}\n- Fix: {fix}\n- Noticed by: {a.by}\n- Skills: {skills_version() or "unknown"}\n')
     print(f'Entry {number} written to {path}')
+    seen = {r.get('key') for r in read_retro()}
+    waiting = sum(e['key'] not in seen for e in read_entries(path))
+    if waiting >= REMIND:
+        print(f'{waiting} entries wait for a review: tell the user to run /dpr-retro {path} in the repository of the skills')
     return 0
 
 

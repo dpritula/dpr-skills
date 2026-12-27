@@ -330,6 +330,144 @@ class Learning(TempCase):
             self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)
 
 
+class Retro(TempCase):
+    """The bookkeeping of /dpr-retro, on a small repository of skills, two projects and a log."""
+
+    def setUp(self):
+        super().setUp()
+        self.home, self.repo = self.tmp / "home", self.tmp / "skills"
+        write(self.repo / "shared/scripts/journal.py", "")
+        self.backlog("| A1 | old |")
+        git(self.repo, "init", "-q")
+        git(self.repo, "checkout", "-q", "-b", "develop")
+        self.commit()
+
+    def backlog(self, *rows):
+        write(self.repo / "docs/backlog.md", "# Backlog\n\n" + "\n".join(rows) + "\n")
+
+    def commit(self):
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "change")
+        return git(self.repo, "rev-parse", "--short", "HEAD").strip()
+
+    def journal(self, project, *entries, skills="unknown"):
+        path = self.tmp / project / ".dpr/journal.md"
+        old = path.read_text(encoding="utf-8") if path.exists() else "# Journal\n"
+        for what in entries:
+            number = old.count("\n## ") + 1
+            old += f"\n## {number} · 2026-01-01 · dpr-fix · finish · error\n\n- What: {what}\n- Fix: f\n- Noticed by: user\n- Skills: {skills}\n"
+        write(path, old)
+        return path
+
+    def log(self, *changes):
+        write(self.home / ".claude/dpr/token-log.jsonl", "".join(json.dumps(
+            {"date": "2099-01-01", "flow": "fix", "size": "S", "skills": s, "usd": usd}) + "\n" for s, usd in changes))
+
+    def retro(self, *args, text="", code=0, cwd=None):
+        got, out = run(BASH, SHARED / "py.sh", ROOT / "skills/project-flow/dpr-retro/scripts/retro.py", *args,
+                       cwd=cwd or self.repo, text=text, HOME=str(self.home), USERPROFILE=str(self.home))
+        self.assertEqual(got, code, out)
+        return out
+
+    def keys(self, *args):
+        return re.findall(r"^\[(\w+)\]", self.retro("read", *args).split("## Waiting")[0], re.M)
+
+    def test_entries_are_taken_once(self):
+        one, two = self.journal("one", "ошибка", "b"), self.journal("two", "ошибка")
+        before = one.read_bytes()
+        keys = self.keys(one, two.parent.parent)
+        self.assertEqual(len(set(keys)), 3)
+        self.retro("decide", *keys, "--as", "waiting", "--journal", one, "--journal", two, text="one case")
+        out = self.retro("read")  # the journals are remembered
+        self.assertIn("New entries: 0", out)
+        self.assertIn("Waiting for a repeat: 3", out)
+        self.assertEqual(one.read_bytes(), before)
+        self.journal("one", "c")
+        self.assertEqual(len(self.keys()), 1)
+        (self.tmp / "moved").mkdir()
+        shutil.move(str(self.tmp / "one"), str(self.tmp / "moved/one"))  # decisions follow a moved project
+        self.assertEqual(len(self.keys(self.tmp / "moved/one")), 1)
+        # A later decision replaces the first.
+        self.retro("decide", keys[0], "--as", "declined", text="no")
+        self.assertIn("Waiting for a repeat: 2", self.retro("read"))
+
+    def test_verdict_by_repeat(self):
+        path = self.journal("one", "a")
+        key = self.keys(path)[0]
+        self.assertEqual(self.retro("next-id", "A").strip(), "A2")
+        accept = ["accept", key, "--id", "A2", "--metric", "repeat", "--after", "2", "--journal", path]
+        self.retro(*accept, text="change", code=1)  # no row yet
+        self.backlog("| A1 | old |", "| A2 | new |")
+        self.retro(*accept, text="change")
+        self.assertIn("not done yet", self.retro("verdicts"))
+        old = self.commit()
+        self.backlog("| A1 | old |")
+        done = self.commit()
+        self.assertEqual(self.retro("next-id", "A").strip(), "A3")  # never used twice
+        self.log((old, 1), (done, 1), (None, 1))
+        out = self.retro("verdicts")
+        self.assertIn("1 changes since, 1 of an unknown version", out)
+        self.assertIn("Verdict: early", out)
+        self.log((old, 1), (done, 1), (done + "-dirty", 1))
+        self.assertIn("Verdict: helped", self.retro("verdicts"))
+        # A repeat counts only if the skills had the change.
+        self.journal("one", "a again, old skills", skills=old)
+        self.retro("decide", *self.keys(), "--as", "repeat", "--of", "A2", text="same cause")
+        self.assertIn("Verdict: helped", self.retro("verdicts"))
+        self.journal("one", "a again", skills=done)
+        self.retro("decide", *self.keys(), "--as", "repeat", "--of", "A2", text="same cause")
+        self.assertIn("Verdict: failed", self.retro("verdicts"))
+        self.retro("close", "A2", "--as", "failed", text="came back")
+        self.assertIn("No accepted change waits", self.retro("verdicts"))
+
+    def test_verdict_by_number(self):
+        path = self.journal("one", "dear")
+        self.backlog("| A1 | old |", "| A2 | new |")
+        old = self.commit()
+        self.log((old, 4), (old, 6))
+        self.assertIn("2 changes, average 5.0, from 4 to 6", self.retro("numbers", "--metric", "usd", "--flow", "fix"))
+        accept = ["accept", *self.keys(path), "--id", "A2", "--metric", "usd", "--after", "2", "--journal", path]
+        self.retro(*accept, text="cheaper", code=1)  # no target
+        self.assertIn("before: 5.0", self.retro(*accept, "--target", "3", text="cheaper"))
+        self.backlog("| A1 | old |")
+        done = self.commit()
+        self.log((old, 4), (old, 6), (done, 2), (done, 3))
+        out = self.retro("verdicts")
+        self.assertIn("Verdict: helped", out)
+        self.assertIn("usd: 5.0 → 2.5", out)
+        self.log((old, 4), (done, 5), (done, 3))
+        self.assertIn("Verdict: failed", self.retro("verdicts"))
+
+    def test_item_never_committed(self):
+        path = self.journal("one", "a")
+        self.backlog("| A2 | new |")
+        self.retro("accept", *self.keys(path), "--id", "A2", "--metric", "repeat", "--journal", path, text="x")
+        self.backlog("| A1 | old |")  # done before the row was ever committed
+        self.assertIn("ask for its commit", self.retro("verdicts"))
+        self.assertIn("Verdict: early", self.retro("verdicts", "--commit", "A2=HEAD"))
+
+    def test_where_it_runs(self):
+        self.retro("read", code=1, cwd=self.tmp)
+        copy = self.home / ".claude/dpr/repo"
+        copy.parent.mkdir(parents=True)
+        shutil.copytree(self.repo, copy)
+        self.assertIn("installed copy", self.retro("read", code=1, cwd=copy))
+
+    def test_reminder(self):
+        path = self.journal("one", *"abcdefgh")
+
+        def add(what):
+            return run(BASH, SHARED / "py.sh", SHARED / "journal.py", "--skill", "dpr-fix", "--phase", "finish", "--kind", "error",
+                       "--by", "user", cwd=self.tmp / "one", text=f"What: {what}\nFix: f\n", HOME=str(self.home), USERPROFILE=str(self.home))[1]
+        self.assertNotIn("/dpr-retro", add("i"))
+        self.assertIn("10 entries wait", add("j"))
+        self.retro("decide", *self.keys(path)[:5], "--as", "waiting", "--journal", path, text="one case")
+        self.assertNotIn("/dpr-retro", add("k"))
+        self.assertIn("/dpr-retro", "".join(add(f"l{n}") for n in range(4)))
+        # The same words on another day are a repeat, not a duplicate.
+        self.assertIn("written to", add("a"))
+
+
 class Bootstrap(TempCase):
     def setUp(self):
         super().setUp()

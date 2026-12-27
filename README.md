@@ -26,9 +26,9 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
 | `/dpr-fix` | in use | One bug from a raw report to pull request, with a proven cause and a regression test. |
 | `/dpr-chore` | new, untried | One change that is neither: infrastructure, CI, dependencies, tooling, refactoring, docs; live systems step by step. |
+| `/dpr-retro` | new, untried | Reviews the skills themselves: findings of real projects become changes with a measure, and earlier changes are checked against theirs. |
 | `/dpr-prototype` | planned | Optional, between discovery and roadmap: directions for UI, identity, texts, name and tone, simple prototypes, and design rules for the features. |
 | release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
-| skill review | planned | Reads the journal of findings of a project and proposes changes to the skills. |
 | handover | planned | Handing the project over. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
@@ -136,6 +136,16 @@ One change to what the product stands on, with the product behaving as before: i
 - **Order by the way of delivery:** what a system gets from the repository is rolled out after the merge (`/dpr-chore <name>` again); what is changed by hand is applied and proven before the pull request.
 - **Finish:** docs, ADRs, and a runbook for a procedure that will be repeated; one-off live steps are recorded in the pull request; the token audit.
 
+### `/dpr-retro`
+
+What must change in the factory itself, and did the last change help? Run in a clone of this repository, after a milestone or when a flow says that ten entries wait.
+
+- **Input:** the journals of findings of one or more projects (`.dpr/journal.md`); later runs remember them. It takes only entries it has not seen, and never writes to a journal.
+- **Sorting:** the cause is in the skills, in the project's own rules, or an accident. A change needs a repeat or one serious case; a single case waits for a second one.
+- **Proposals** on cards: the fact, the place, the change, its risk, and a measure of its own: the finding does not come back, or a number of the token log stays under a target.
+- **Earlier changes** get an answer: helped, failed (then a rollback is proposed), or too early to say.
+- **Output:** new items in [docs/backlog.md](docs/backlog.md), without project names. It never edits a skill. Decisions stay on your machine, in `~/.claude/dpr/retro.jsonl`.
+
 ## Shared rules (`shared/`)
 
 - `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common (`/dpr-bootstrap` uses some of them), one file per step, read when the step comes; the skills keep only what is their own:
@@ -154,7 +164,7 @@ One change to what the product stands on, with the product behaving as before: i
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves to `.dpr/journal.md` of the project, outside git.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
 - `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile
