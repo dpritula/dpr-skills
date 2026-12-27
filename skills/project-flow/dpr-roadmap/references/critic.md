@@ -1,6 +1,6 @@
 # Critic prompt
 
-Pass this to the critic subagent (`general-purpose`, `model: "opus"`), with `<draft>` and `<discovery>` replaced by absolute paths and `<language>` by the artifact language.
+Prompt for `~/.claude/dpr/shared/plan/critic.md`. `<discovery>` is `docs/discovery.md`.
 
 ---
 

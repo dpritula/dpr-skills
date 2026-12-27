@@ -9,42 +9,28 @@ argument-hint: "[an idea, a domain, scattered thoughts, or nothing; paths or URL
 
 The user's input (`$ARGUMENTS`) may be a ready idea, a domain or a few thoughts, or nothing at all. You play a product strategist and a market analyst together: you find what to build and show, with evidence, why someone would pay for it. Look for the pain first and the idea second: the target is an acute deficit many people already have and competitors serve badly or not at all. The user may know nothing about the domain: explain it plainly. The user cares about the result and does not tire of questions, so grill thoroughly; still follow the card discipline.
 
-## Place in the chain
+## Boundaries
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore` → handover.
-
-Idea owns **what to build and why it sells**: domain, customer, problem, demand evidence, competitors, positioning, monetization, economics, go-to-market, the validation test, critique. Discovery owns **how to build it**: scope, MVP, requirements, architecture, stack, costs of infrastructure. Idea never lists features or an MVP scope, never picks a stack, never writes code. It never starts the next skill without the user's yes.
+Idea owns **what to build and why it sells**: domain, customer, problem, demand evidence, competitors, positioning, monetization, economics, go-to-market, the validation test, critique. Discovery owns **how to build it**: scope, MVP, requirements, architecture, stack, costs of infrastructure. Idea never lists features or an MVP scope, never picks a stack, never writes code.
 
 Both skills are autonomous: discovery works without an idea brief, from the user's own input, and picks the brief up only when `docs/idea.md` exists in its folder. So `docs/idea.md` must stand on its own.
 
 ## Ground rules
 
-- **Nothing on disk before the final yes**, except under `~/.claude/dpr-idea/<key>/`, where you and your subagents keep the draft and reports. The skill runs from any folder; the project folder is chosen at step 9 and created at step 10. `<key>` is the current folder's absolute path with every character other than a letter or digit replaced by `-` (e.g. `C--Projects-Foo`).
-- **The draft is the memory.** Update it after every round (`references/draft.md`). If the conversation was compacted, re-read the draft before the next question.
-- **Languages.** Chat in the user's language. Artifacts in the artifact language from `~/.claude/dpr/profile.md` (else English; ask only without a profile). Skill references are in English; translate what you show.
-- **Cards** follow `~/.claude/dpr/shared/grilling.md`: card format, high / normal / low stakes, checkpoints with the "decided without asking" list, honest recommendations, the rubber-stamp watch.
+Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a compaction. The work folder holds `draft.md` and the subagents' reports. Its `<key>` comes from the current folder: the skill runs from any folder, and the project folder is chosen at step 9 and created at step 10. In addition:
+
+- **Artifact language** from the profile, not from a `CLAUDE.md` in the current folder: that may be another project's. Without a profile, ask.
 - **Plain language.** Every domain term is explained at first use in the chat and in the artifact. Describe an idea as: what it is, for whom, the pain it removes, why they would pay, how they would find it.
 - **Evidence or a label.** Every claim about demand, competitors, prices or income carries a source with a date, or is labeled an assumption. Numbers are ranges with assumptions, never invented facts.
-- **The demand bar is not negotiable in silence** (`references/demand.md`): an idea whose pain has not passed it does not reach the shortlist. Finding no such pain is a valid result; say it instead of lowering the bar.
+- **The demand bar is not negotiable in silence** (`references/demand.md`): an idea whose pain has not passed it does not reach the shortlist. Finding no such pain is a valid result; say it instead of lowering the bar. An "I don't know" or an assumption is never evidence of demand.
 - **Honesty over enthusiasm.** Most small software products never reach $500/month; say so where it applies and show why this idea is better than the base rate, or that it is not. Do not soften contras.
-- **Research goes to subagents** (`references/research.md`): they write full reports into the draft folder and return short summaries. Never paste whole pages into the main conversation. Read a report file only in the parts you need.
-- **Token economy of this session.** Read each reference only at the step that names it. `references/templates.md` is read only at step 10.
-- Always offer the best option you can see. A question the user can answer with "ok" beats an open one.
-
-## Session commands
-
-Tell the user about them in the opening message (in the chat language); recognize them in any wording:
-
-- **defaults**: accept the recommended options for the rest of the current block (or, if said so, of the whole session); record them as assumptions. High-stakes questions are still asked or confirmed (`grilling.md`).
-- **pause**: stop here; the draft keeps everything, and `/dpr-idea` in the same folder resumes.
+- **Research goes to subagents** (`references/research.md`): they write full reports into the work folder and return short summaries. Never paste whole pages into the main conversation. Read a report file only in the parts you need.
 
 ## 0. Preflight
 
-1. **Model.** If you are not Opus (or cannot tell the effort and suspect it is low), say in one line that choosing the idea is where a mistake wastes the most work and suggest Opus at high effort or above. Continue on the user's choice.
-2. **Draft.** If `~/.claude/dpr-idea/<key>/draft.md` exists, show its state in two lines (phase, open items) and ask: continue (recommended) or start over (rename the old folder to `<key>-<date>`).
-3. **Earlier stages.** If the current folder has `docs/idea.md`, offer the old idea as this run's input (path "own idea"). If it has `docs/discovery.md` or `CLAUDE.md`, the project is past the idea stage: say so and ask whether to continue (a pivot study) or stop. There is no revision mode: results of a validation test go to `/dpr-discovery` as input; a new run is for a pivot.
-4. **Source material** named in the input: read it; large files and pages through a subagent summary.
-5. Read the profile, `~/.claude/dpr/shared/grilling.md`, `references/founder-domain.md` and `references/draft.md`. Create the draft with the raw input verbatim in its Audit.
+1. Follow `~/.claude/dpr/shared/plan/rules.md` → Preflight. The model's reason: choosing the idea is where a mistake wastes the most work. The draft's state: its phase and open items.
+2. **Earlier stages.** If the current folder has `docs/idea.md`, offer the old idea as this run's input (path "own idea"). If it has `docs/discovery.md` or `CLAUDE.md`, the project is past the idea stage: say so and ask whether to continue (a pivot study) or stop. There is no revision mode: results of a validation test go to `/dpr-discovery` as input; a new run is for a pivot.
+3. Read `references/founder-domain.md` and `references/draft.md`; create the draft.
 
 ## 1. Opening message
 
@@ -53,7 +39,7 @@ Classify the input as one of three paths and say which:
 - **domain**: the user names a domain or an interest; the domain block only sharpens it.
 - **blank**: the full domain block.
 
-The opening message (text): your understanding of the input in a few sentences; for an own idea, a first honest reaction (what looks strong, what looks weak, what must be checked); the plan of the session (founder block, domain block, pain map, long-list, shortlist, deep dive, critique, artifacts) and what the user gets at the end; the threshold (≥ $500/month net in the realistic scenario within 12 months of launch, adjustable in the founder block); the session commands. Then start the founder block.
+The opening message (text): your understanding of the input in a few sentences; for an own idea, a first honest reaction (what looks strong, what looks weak, what must be checked); the plan of the session (founder block, domain block, pain map, long-list, shortlist, deep dive, critique, artifacts) and what the user gets at the end; the threshold (≥ $500/month net in the realistic scenario within 12 months of launch, adjustable in the founder block). Then start the founder block.
 
 ## 2. Founder block
 
@@ -100,28 +86,28 @@ One or two rounds on what research left open and only the user can settle: posit
 ## 8. Verdict and critique
 
 1. **Verdict** in the draft: viable / viable with caveats / below threshold, against the threshold, with the reasons; **evidence strength**: strong (the demand bar passed with people paying now, and the user can reach them) / medium (passed, but the money signal is only stated or reach is unproven) / weak (short of the bar); the main uncertainty.
-2. **Critic.** Start a fresh critic: the `Agent` tool, `subagent_type: "general-purpose"`, `model: "opus"`, with the prompt from `references/critic.md` and the draft's absolute path. It sees only the draft.
-3. Merge its answer: pros and contras, 5–10 each; the critique and the pre-mortem as their own section. Add your own points; where you disagree with the critic, keep its point and add yours with the reason. If the critic moves the verdict, change it and say why.
+2. **Critic:** follow `~/.claude/dpr/shared/plan/critic.md` with the prompt from `references/critic.md`; it sees only the draft. Its answer goes into the Audit verbatim.
+3. The critique and the pre-mortem get their own section beside the pros and contras. If the critic moves the verdict, change it and say why.
 
 ## 9. Final review and confirmation
 
-1. **Self-check.** Could discovery start from `docs/idea.md` alone, skipping its own problem, validation and analogues questions? Could a non-expert understand the domain from it? List the gaps; settle each (ask, or record an assumption). Every `[risk]` assumption is listed under Risks.
-2. **Final summary** in the chat: the idea in plain words; verdict and evidence strength; economics (three scenarios, time to threshold); payment path; size; pros; contras; the critique in brief; the validation test; the first go-to-market steps.
+Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes, with the project folder settled before the file plan:
+
+1. **Self-check.** Could discovery start from `docs/idea.md` alone, skipping its own problem, validation and analogues questions? Could a non-expert understand the domain from it?
+2. **Final summary:** the idea in plain words; verdict and evidence strength; economics (three scenarios, time to threshold); payment path; size; pros; contras; the critique in brief; the validation test; the first go-to-market steps.
 3. **Project folder.** Propose where the future project lives:
    - The root and the naming format come from the profile's `## Projects`. Without it, take the parent of the current folder as the root and the dominant naming style of its subfolders, and say so.
    - The name is English and says what the product is, so it reads well as a repository name for years: no pun, no codename, no version. One recommended name and 2–3 alternatives.
    - The current folder is an option only if it is empty or is already this project.
    - If the chosen folder exists: with `docs/idea.md` in it, the old files will be renamed to `docs/idea-<date>.md` and `docs/idea-research-<date>.md`; with `CLAUDE.md` or `docs/discovery.md`, warn that it is a project past the idea stage and recommend another name.
-4. **File plan:** the folder; `docs/idea.md` with its sections and approximate length; `docs/idea-research.md` with its sections; old files to rename, if any.
-5. One round of `AskUserQuestion`: the folder (the recommended path first, the alternatives, "Other" for the user's own), and create the artifacts (recommended) or "there is more to discuss". Write nothing without this yes.
+4. **File plan:** the folder, `docs/idea.md`, `docs/idea-research.md`, old files to rename.
+5. **Ask** in one round: the folder (the recommended path first, the alternatives, "Other" for the user's own) and the go-ahead to create the artifacts.
 
 ## 10. Write the artifacts
 
 1. Create the project folder and its `docs/`; rename old idea files there, if any (step 9.3). Nothing else goes into the folder: no `git init`, no `CLAUDE.md`.
 2. Read `references/templates.md` and write both files in the artifact language. `docs/idea-research.md` takes the report files verbatim under its Research reports section; build that part by concatenating the files (a shell command), not by retyping them.
-3. Check: `docs/idea.md` has no feature list, MVP scope or stack; every number has a source or an assumption tag; every link to `docs/idea-research.md` points to an existing heading.
-4. Report the folder and the files in one short list. Edits on request.
-5. Delete `~/.claude/dpr-idea/<key>/`: its content is now in the artifacts.
+3. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: `docs/idea.md` has no feature list, MVP scope or stack; every number has a source or an assumption tag; every link to `docs/idea-research.md` points to an existing heading. For the profile, only preferences such as the projects' root, naming, languages and research sources: the founder's facts (capacity, budget, skills, markets) stay in the artifacts.
 
 ## 11. Handoff
 

@@ -9,11 +9,9 @@ argument-hint: "[thoughts on priorities, deadlines, what to build first; or what
 
 You turn the outcome of discovery into a plan of work: milestones made of small phases, ordered with reasons, each phase ending in a result someone can check. The user's input (`$ARGUMENTS`) is optional: priorities, deadlines, wishes, or what changed since the last plan.
 
-## Place in the chain
+## Boundaries
 
-`/dpr-idea` (optional) → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore` → handover.
-
-The roadmap only talks and, at the end, writes `docs/roadmap.md` and one line of `CLAUDE.md`. It never writes code, never runs git or initializes tools, never edits `docs/discovery.md` or ADRs, and never starts the next skill without the user's yes.
+The roadmap only talks and, at the end, writes `docs/roadmap.md` and one line of `CLAUDE.md`. It never writes code, never runs git or initializes tools, never edits `docs/discovery.md` or ADRs.
 
 ## Terms
 
@@ -24,53 +22,35 @@ The roadmap only talks and, at the end, writes `docs/roadmap.md` and one line of
 
 ## Ground rules
 
-- **Nothing in the project before the final yes.** During the session the only file you write is `~/.claude/dpr-roadmap/<key>/draft.md`, where `<key>` is the project folder's absolute path with every character other than a letter or digit replaced by `-`.
-- **The draft is the memory.** Update it after every round. If the conversation was compacted, re-read the draft before the next question.
-- **Languages.** Chat and artifact languages from `CLAUDE.md` → Conventions (else the profile, else the user's language and English). Skill references are in English; translate what you show.
-- **Profile.** `~/.claude/dpr/profile.md`, if it exists, shapes your recommended options; the alternatives stay. `CLAUDE.md`, discovery and ADRs win over it.
-- **Cards** follow `~/.claude/dpr/shared/grilling.md`: card format, high / normal / low stakes, checkpoints with the "decided without asking" list, honest recommendations, the rubber-stamp watch.
+Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a compaction. The work folder holds only `draft.md`. In addition:
+
 - **Discovery is settled.** Do not re-grill its product or architecture decisions. A gap the plan cannot do without: ask, or record an assumption tagged `[risk]`. A change to a decision recorded in discovery or an ADR: name it and suggest `/dpr-discovery` in revision mode; never edit those files.
 - **One source per fact.** Cards link to discovery sections and ADRs instead of retelling them. Scopes are a starting point: each change's own grilling in `/dpr-feature` refines them.
-- **"I don't know"** is never a blocker: record your recommended value as an assumption tagged `[risk]` and go on.
-- **Token economy.** Read `docs/discovery.md` only up to `## Audit`; ADRs by title and status, opening one only when a phase depends on its content. Each reference file is read at its step only.
-- Always offer the best option you can see. A question the user can answer with "ok" beats an open one.
-
-## Session commands
-
-Tell the user about them in the opening message (in the chat language); recognize them in any wording:
-
-- **defaults**: accept the recommended options for the rest of the current block (or the session); record them as assumptions. High-stakes questions are still asked or confirmed (`grilling.md`).
-- **pause**: stop here; the draft keeps everything, and `/dpr-roadmap` in the same folder resumes.
+- **Token economy.** Read `docs/discovery.md` only up to `## Audit`; ADRs by title and status, opening one only when a phase depends on its content.
 
 ## 0. Preflight
 
-1. **Model.** If you are not Opus (or suspect low effort), say in one line that ordering mistakes are paid for in every later phase and suggest Opus at high effort. Continue on the user's choice.
-2. **Draft.** If `~/.claude/dpr-roadmap/<key>/draft.md` exists, show its state in two lines and ask: continue (recommended) or start over (rename the old one to `draft-<date>.md`).
-3. **Revision mode.** If the roadmap file exists (`CLAUDE.md` → Conventions → Roadmap; default `docs/roadmap.md`), follow "Revision mode" below.
-4. **Read** `CLAUDE.md`, `docs/discovery.md` up to `## Audit`, and the ADR titles and statuses (the first heading and the status line of each `docs/adr/*.md`).
-5. **Size S.** If discovery ran in lite mode or sized the project S, say that a roadmap is overkill and the next step is `/dpr-bootstrap` (its lite mode), or `/dpr-feature` if the project already has a repository with its tooling. Continue only if the user insists.
-6. **No `docs/discovery.md`.** Say that the roadmap builds on discovery and ask with `AskUserQuestion`: run `/dpr-discovery` first (recommended), or plan from what exists. Planning from what exists: read `CLAUDE.md` and the product and architecture docs it links, sweep existing code with the Explore agent (what is built, what the tooling is), and take the user's input as the source of scope. The planning grilling then also settles the MVP scope, non-goals, team, capacity and horizon; every gap becomes a `[risk]` assumption. Already built work becomes one "Already built" line in the header, not phases; with a working repository and tooling there is no phase 0.
-7. Read the profile, `~/.claude/dpr/shared/grilling.md`, `references/agenda.md` and `references/draft.md`.
+1. Follow `~/.claude/dpr/shared/plan/rules.md` → Preflight. The model's reason: ordering mistakes are paid for in every later phase.
+2. **Revision mode.** If the roadmap file exists (`CLAUDE.md` → Conventions → Roadmap; default `docs/roadmap.md`), follow "Revision mode" below.
+3. **Read** `CLAUDE.md`, `docs/discovery.md` up to `## Audit`, and the ADR titles and statuses (the first heading and the status line of each `docs/adr/*.md`).
+4. **Size S.** If discovery ran in lite mode or sized the project S, say that a roadmap is overkill and the next step is `/dpr-bootstrap` (its lite mode), or `/dpr-feature` if the project already has a repository with its tooling. Continue only if the user insists.
+5. **No `docs/discovery.md`.** Say that the roadmap builds on discovery and ask with `AskUserQuestion`: run `/dpr-discovery` first (recommended), or plan from what exists. Planning from what exists: read `CLAUDE.md` and the product and architecture docs it links, sweep existing code with the Explore agent (what is built, what the tooling is), and take the user's input as the source of scope. The planning grilling then also settles the MVP scope, non-goals, team, capacity and horizon; every gap becomes a `[risk]` assumption. Already built work becomes one "Already built" line in the header, not phases; with a working repository and tooling there is no phase 0.
+6. Read `references/agenda.md` and `references/draft.md`.
 
 ## 1. Opening message
 
-Create the draft (`references/draft.md`), with the user's input verbatim in its Audit. Then, as text:
+Create the draft (`references/draft.md`). Then post:
 
 - what discovery hands over, in a few lines: goal, MVP scope, size, team and capacity, timeline range, verdict, validation status;
 - the planning inputs it found: complexity drivers, what to cut, risks, `[risk]` assumptions, deferred questions, evolution triggers;
 - red flags already visible (a timeline that cannot hold the scope, unproven demand, contradictions between discovery and the ADRs), each with options;
-- comments on the user's input: agree, disagree, improve, with reasons;
-- the agenda of the planning grilling (`references/agenda.md`), with what discovery already settles stated as understood;
-- the session commands.
+- the agenda of the planning grilling (`references/agenda.md`), with what discovery already settles stated as understood.
 
 ## 2. Planning grilling
 
 Before any phase or order is sketched: the answers shape both. Do not propose phases in this step.
 
 - Go through the blocks of `references/agenda.md` with their probes, usually 1–3 rounds in all. Ask only what discovery and the input do not settle.
-- Follow the answers: go deeper where the user is unsure.
-- After each round, update the draft and post a short summary: decided, assumed, still open.
-- **Block checkpoint**: its summary and the numbered "decided without asking" list (`grilling.md`).
 
 ## 3. Draft the roadmap
 
@@ -93,25 +73,21 @@ Milestone by milestone, then the contested points: order, the cut line, splits a
 
 ## 5. Independent review
 
-Start a fresh critic: the `Agent` tool, `subagent_type: "general-purpose"`, `model: "opus"`, with the prompt from `references/critic.md`, the draft's absolute path and the path of `docs/discovery.md`. It sees only those two files.
-
-Merge its answer: fix what you agree with; where you disagree, keep its point with your reason in the draft's Audit. Show the user the list of changes and disagreements; any change of order, scope, milestones or phase 0 goes as a card.
+Follow `~/.claude/dpr/shared/plan/critic.md` with the prompt from `references/critic.md`; the critic sees only two files, the draft and `docs/discovery.md`. A change of order, scope, milestones or phase 0 always goes to the user.
 
 ## 6. Final review and confirmation
 
-1. **Self-check** (`references/planning.md` → `## Self-check`). Fix what fails, or ask.
-2. **Final summary** in the chat: milestones with exit criteria; phase count by size; timeline against discovery; the key ordering decisions; phases checked only technically; accepted exceptions; which risks are retired by which phase.
-3. **File plan**: `docs/roadmap.md` with its sections and approximate length; the one-line change in `CLAUDE.md`.
-4. Ask with `AskUserQuestion`: write the roadmap (recommended) or "there is more to discuss". Write nothing without this yes.
+Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
+
+1. **Self-check** (`references/planning.md` → `## Self-check`).
+2. **Final summary:** milestones with exit criteria; phase count by size; timeline against discovery; the key ordering decisions; phases checked only technically; accepted exceptions; which risks are retired by which phase.
+3. **File plan:** `docs/roadmap.md` and the one-line change in `CLAUDE.md`.
 
 ## 7. Write
 
 1. Read `references/templates.md` and write the roadmap, in the artifact language, at the location `CLAUDE.md` names (default `docs/roadmap.md`).
 2. `CLAUDE.md`: replace the "next step: roadmap" line with "Roadmap done <date>; next step: bootstrap (phase 0 of `docs/roadmap.md`)" (or the validation test, if M0 comes first). If Conventions lack the roadmap line, add it. Change nothing else.
-3. Check: every link resolves (discovery headings and ADR files exist); every overview row has a card and every card a row; numbers are unique.
-4. Report the files in one short list. Edits on request.
-5. Delete `~/.claude/dpr-roadmap/<key>/`.
-6. **Profile.** List stable planning preferences this session revealed that the profile lacks or contradicts (a few lines). Ask whether to add them; edit only on a yes.
+3. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: discovery headings and ADR files the roadmap links exist; every overview row has a card and every card a row; numbers are unique.
 
 ## 8. Handoff
 
@@ -123,10 +99,11 @@ Merge its answer: fix what you agree with; where you disagree, keep its point wi
 
 When discovery was revised, a milestone is done (detail the next one from Later), priorities or scope changed, or the user asks.
 
-- Say so. Read the profile, `~/.claude/dpr/shared/grilling.md` and `references/draft.md`; `references/planning.md` before you change any phase.
+Follow `~/.claude/dpr/shared/plan/rules.md` → Revision mode.
+
+- Read `references/draft.md`; `references/planning.md` before you change any phase.
 - Read the roadmap's overview table and the cards of phases that are not done; `docs/discovery.md` up to `## Audit`, plus its latest `### Revision` entry if discovery was revised.
-- Find out what changes (from the input, or ask). Grill only the delta and what it touches; name the affected phases and milestones.
+- Affected items to name: phases and milestones.
 - Never change Done rows or any number. A dropped phase keeps its row as `Dropped: <reason>` or `Merged into #N`; a new phase takes the next free number. A phase in progress belongs to its `/dpr-feature` run: change its scope only with the user's explicit yes.
-- The draft holds only the delta and the affected phases.
-- Run the critic (step 5) when the delta adds or reorders milestones or changes phase 0; otherwise skip it and say so.
-- The file plan at step 6 is a change summary. Write in place; add a line to the roadmap's `## Revisions`.
+- Critic (step 5): when the delta adds or reorders milestones or changes phase 0.
+- Write in place; add a line to the roadmap's `## Revisions`.

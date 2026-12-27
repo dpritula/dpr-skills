@@ -2,7 +2,7 @@
 
 ## Draft
 
-`~/.claude/dpr-discovery/<key>/draft.md`. The working memory of the session: it survives compaction and lets `/dpr-discovery` resume in a new session. Write it in the artifact language (the first rounds settle it; until then, English). Every statement in the brief part is settled or tagged; the discussion lives in the Audit.
+`draft.md` in the work folder; until the first rounds settle the artifact language, in English. The rules and the Audit's form: `~/.claude/dpr/shared/plan/rules.md` → The draft.
 
 ```markdown
 # Discovery draft: <project>
@@ -25,19 +25,14 @@ Costs · Realism · Pros · Contras · Risks · Assumptions · Deferred
 - <question still to ask, with the block it belongs to>
 
 ## Audit
-### Raw input
-<the user's original message verbatim; later raw thoughts, dated>
+<the common form; more sources in the trail: assumption [risk] [client], from client, from idea>
 ### Client answers
 <verbatim, per questionnaire>
-### Decision trail
-- <topic>: asked | user's own | assumption | assumption [risk] | assumption [risk] [client] | from client | from idea | from critic
 ```
-
-Tags on assumption lines: `[risk]` an unconfirmed value the plan depends on; `[client]` only the client can settle it. Every `[risk]` line also appears under Risks.
 
 ## Client questionnaire
 
-`~/.claude/dpr-discovery/<key>/client-questions-<N>.md`. For the client, so: the client's language (ask the user if unsure), no technical jargon, no internal tags. Only questions the client can answer; technical ones stay with the user. Numbers are stable: the import matches answers by number.
+`client-questions-<N>.md` in the work folder. For the client, so: the client's language (ask the user if unsure), no technical jargon, no internal tags. Only questions the client can answer; technical ones stay with the user. Numbers are stable: the import matches answers by number.
 
 ```markdown
 # <Project>: questions for <client> (<date>)

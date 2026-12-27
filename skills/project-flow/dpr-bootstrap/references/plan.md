@@ -25,7 +25,7 @@ Status updates (`phases/finish.md`) are the conductor's own work, after the user
 
 ## Plan file
 
-`~/.claude/dpr-bootstrap/<key>/plan.md`. Keep it terse; one source per fact: link the roadmap card and ADRs instead of retelling them.
+`plan.md` in the work folder. Keep it terse; one source per fact: link the roadmap card and ADRs instead of retelling them.
 
 ```markdown
 # Bootstrap plan: <project>

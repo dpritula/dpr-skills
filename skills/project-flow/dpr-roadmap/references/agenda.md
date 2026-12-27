@@ -2,7 +2,7 @@
 
 Read at step 0. The planning grilling runs before any phase is sketched. Ask only what `docs/discovery.md` and the user's input leave open; state the rest as understood.
 
-**Settled by discovery, not asked again:** team and capacity, horizon, stack, architecture, the MVP / Later / non-goals lists, NFRs, costs. Without discovery (step 0.6), settle the MVP scope, non-goals, team, capacity and horizon first.
+**Settled by discovery, not asked again:** team and capacity, horizon, stack, architecture, the MVP / Later / non-goals lists, NFRs, costs. Without discovery (step 0.5), settle the MVP scope, non-goals, team, capacity and horizon first.
 
 ## 1. Deadlines and release points
 
