@@ -13,7 +13,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 ## The project flow (`skills/project-flow/`)
 
 ```
-/dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix, /dpr-chore  →  handover
+/dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix, /dpr-chore
  what to build   idea → requirements    plan          repo and tools       one change at a time
 ```
 
@@ -143,6 +143,9 @@ One change to what the product stands on, with the product behaving as before: i
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
+- `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
+  - `rules.md`: ground rules, work folder and draft, session commands, the start of a session and the course of its rounds;
+  - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
 - `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.

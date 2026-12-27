@@ -1,6 +1,6 @@
 # Phase 3: Apply, verify and the user's check
 
-Input: the branch `chore/bootstrap`, the plan file's path, the OpenSpec change `walking-skeleton` (or none: then this runs in the first session). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
+Input: the branch `chore/bootstrap`, the plan file's path, the OpenSpec change `walking-skeleton` (or none: then this runs in the first session). In a new session read `~/.claude/dpr/shared/flow/rules.md`, `~/.claude/dpr/shared/plan/rules.md` → Ground rules and The draft, and the ground rules of `SKILL.md` (next to this folder) first.
 
 This session is the conductor: file work goes to fresh subagents. No commits in this phase.
 

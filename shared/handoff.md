@@ -26,7 +26,7 @@ For `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap`.
 
 ## The next skill
 
-When a skill is over and the next one of the chain follows (`/dpr-idea` → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`). The same steps 1–5, with these differences:
+When a skill is over and the next one of the chain follows (`/dpr-idea`, optional → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`). The same steps 1–5, with these differences:
 
 - The question: start `/<next skill>` in a new session (recommended), or "later, myself".
 - **Never from a weaker model.** These skills begin with a grilling on the strongest model, and a session cannot start one above its own. If this session is not on it, start nothing: give the user the line to type in a new session.

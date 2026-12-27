@@ -1,6 +1,6 @@
 # Draft format
 
-`~/.claude/dpr-roadmap/<key>/draft.md`. The working memory of the session: it survives compaction and lets `/dpr-roadmap` resume. Written in the artifact language. The Plan part grows into `docs/roadmap.md` (`references/templates.md`); the discussion lives in the Audit.
+`draft.md` in the work folder. The Plan part grows into `docs/roadmap.md` (`references/templates.md`). For everything common, the Audit's form included, see `~/.claude/dpr/shared/plan/rules.md` → The draft.
 
 ```markdown
 # Roadmap draft: <project>
@@ -24,10 +24,5 @@ Round: <n>
 - <question still to ask, with its block or milestone>
 
 ## Audit
-### Raw input
-<the user's input verbatim; later raw thoughts, dated>
-### Decision trail
-- <topic>: asked | user's own | assumption | assumption [risk] | from discovery | from critic
-### Critic review
-- <points where the session disagreed with the critic, and why>
+<the common form; one more source in the trail: from discovery>
 ```

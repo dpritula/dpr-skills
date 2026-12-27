@@ -1,6 +1,6 @@
 # Independent reviews
 
-Read at step 4 and in the apply phase. Each prompt goes to a fresh `Agent` (`subagent_type: "general-purpose"`, `model: "opus"`) with the paths named. Give the critic nothing else: no conversation, no justification.
+Read at step 4 and in the apply phase. Each review starts by `~/.claude/dpr/shared/plan/critic.md` → Start, with the paths its prompt names.
 
 ## Plan review
 

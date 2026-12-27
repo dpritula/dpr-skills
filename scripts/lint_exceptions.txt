@@ -1,19 +1,7 @@
 # Paragraphs that still stand in several skills (docs/backlog.md, part C). Temporary: the list only shrinks.
 # <skills> | <the paragraph in lower case, without punctuation>, as scripts/lint.py prints it.
-dpr-bootstrap, dpr-discovery, dpr-idea, dpr-roadmap | dpr idea optional dpr discovery dpr roadmap dpr bootstrap dpr feature dpr fix dpr chore handover
-dpr-bootstrap, dpr-idea, dpr-roadmap | cards follow claude dpr shared grilling md card format high normal low stakes checkpoints with the decided without asking list honest recommendations the rubber stamp watch
-dpr-bootstrap, dpr-roadmap | i don t know is never a blocker record your recommended value as an assumption tagged risk and go on
-dpr-bootstrap, dpr-discovery, dpr-idea, dpr-roadmap | always offer the best option you can see a question the user can answer with ok beats an open one
-dpr-bootstrap, dpr-roadmap | comments on the user s input agree disagree improve with reasons
 dpr-bootstrap, dpr-discovery | branches main develop prefixes feat fix chore release prs into develop
 dpr-chore, dpr-fix | 2 propose new model inherited phases propose md only m with openspec
 dpr-chore, dpr-fix | phases and references are next to this file read a phase file only when its phase starts steps shared with the other flows live in claude dpr shared flow named below as flow file read each one when its step comes
 dpr-chore, dpr-fix | read flow rules md now it applies to every phase in addition
 dpr-chore, dpr-feature, dpr-fix | input the change name the branch and the brief at the path the prompt gives read claude dpr shared flow rules md first
-dpr-discovery, dpr-roadmap | the draft is the memory update it after every round if the conversation was compacted re read the draft before the next question
-dpr-discovery, dpr-roadmap | after each round update the draft and post a short summary decided assumed still open
-dpr-discovery, dpr-idea, dpr-roadmap | tell the user about them in the opening message in the chat language recognize them in any wording
-dpr-discovery, dpr-idea | defaults accept the recommended options for the rest of the current block or if said so of the whole session record them as assumptions high stakes questions are still asked or confirmed grilling md
-dpr-discovery, dpr-roadmap | 7 read the profile claude dpr shared grilling md references agenda md and references draft md
-dpr-discovery, dpr-idea | pass this to the critic subagent general purpose model opus with draft replaced by the draft s absolute path and language by the artifact language
-dpr-discovery, dpr-idea | the user s original message verbatim later raw thoughts dated
