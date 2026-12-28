@@ -1,8 +1,8 @@
-![dpr-skills: a mechanical plant growing out of an opened seed](docs/assets/readme-header.jpg)
+![Grown, not Guessed: a mechanical plant growing out of an opened seed](docs/assets/readme-header.jpg)
 
-# dpr-skills
+# Grown, not Guessed
 
-A software factory made of Claude Code skills: it takes a project from a raw idea to production and brings back what the live product says, for a solo developer or a small team working with AI agents.
+`dpr-skills` is a software factory made of Claude Code skills: it takes a project from a raw idea to production and brings back what the live product says, for a solo developer or a small team working with AI agents.
 
 Status: early. In daily use by the author; the table below says how far each skill has been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
