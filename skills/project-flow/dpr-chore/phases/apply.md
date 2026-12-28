@@ -56,7 +56,7 @@ After fixing the findings repeat step 4 for what they touch.
 
 ## 6. The live steps that run before the pull request
 
-Only those the plan marks so. By `references/live.md` (next to `SKILL.md`), read again in a new session: one step, one yes. The files in the branch must end up equal to what runs: a value corrected on the live system goes back into the file, and the diff of it to the user.
+Only those the plan marks so. By `~/.claude/dpr/shared/live.md`, read again in a new session: one step, one yes. The files in the branch must end up equal to what runs: a value corrected on the live system goes back into the file, and the diff of it to the user.
 
 ## 7. The user checks the result
 

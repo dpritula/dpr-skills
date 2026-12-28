@@ -6,7 +6,7 @@ No commits in this phase.
 
 ## 1. Check the start
 
-The current branch must be `fix/<name>`. `git status --porcelain` may show only this fix already in progress (a resumed session): name it in one line. Anything else: stop and ask. Without git: the work folder exists, and every file is backed up there before its first edit (`~/.claude/dpr/shared/git-flow.md` → "Work in place, no git").
+The current branch must be `fix/<name>`, or `hotfix/<name>` for an urgent fix. `git status --porcelain` may show only this fix already in progress (a resumed session): name it in one line. Anything else: stop and ask. Without git: the work folder exists, and every file is backed up there before its first edit (`~/.claude/dpr/shared/git-flow.md` → "Work in place, no git").
 
 ## 2. Load the plan
 

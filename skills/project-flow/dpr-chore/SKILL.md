@@ -30,7 +30,7 @@ Read `flow/rules.md` now; it applies to every phase. In addition:
 - **The product behaves as before.** If the work turns out to change what users or clients of the product can observe, stop and say so: that part goes to `/dpr-feature` or `/dpr-fix`, or stays out.
 - **State before change.** What is there now is established by looking (files, versions, the live system), never assumed from the docs or from memory.
 - **Every step has a check and a way back.** A step that cannot be undone is marked so in the plan and decided by the user as a high-stakes question.
-- **Live systems by `references/live.md` only.** Read it before the first command that touches one, a reading command included. A live system is anything outside the working tree that others or the product depend on: a server, containers on a host, a cloud account, a database, DNS, settings of the repository host.
+- **Live systems by `~/.claude/dpr/shared/live.md` only.** Read it before the first command that touches one, a reading command included. A live system is anything outside the working tree that others or the product depend on: a server, containers on a host, a cloud account, a database, DNS, settings of the repository host.
 - **Secrets** are never asked for, typed, printed or committed. Name the variable and its place; the user puts the value there.
 - **This phase changes nothing** outside the work folder and the new branch.
 
@@ -74,7 +74,7 @@ Follow `flow/grill-session.md` → Research before asking, and read the section 
 - **Baseline.** Record in the work folder (`baseline.md`) the values the result will be compared with: versions, check results and their duration, sizes, running services, settings, whatever the kind names. A check that already fails is written down now, not discovered later.
 - **Who depends on it:** what reads this configuration, imports this module, runs this pipeline, connects to this service.
 - **Facts from outside** (current versions, breaking changes, end of support, vendor limits, prices): from the official source, looked up now, with its link. Not from memory.
-- **Live state** by reading commands, following `references/live.md`. What needs an access you do not have goes to the user as an exact command to run.
+- **Live state** by reading commands, following `~/.claude/dpr/shared/live.md`. What needs an access you do not have goes to the user as an exact command to run.
 
 ## 5. Grill
 

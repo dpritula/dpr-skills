@@ -16,11 +16,9 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Fix | P |
 |---|---|---|---|
-| B4 | The line stops at the merge into `develop` | a release station: readiness check, release notes, rollout by chore's `live.md`, then live signals (success criterion, errors, costs) into roadmap's revision mode. Decide whether the change of owner (accounts, keys to replace, access to withdraw, payments) is part of it; the knowledge is covered by `/dpr-explain` | 3 |
 | B7 | `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype` and `/dpr-roadmap` write nothing to the journal: the user's remarks about them are lost | keep the remarks in the draft and write them to the journal after the final yes, when the project may be touched (`shared/plan/confirm.md`) | 11 |
 | B8 | Nothing says that a page of `/dpr-explain` is out of date until the skill is started | after the first real updates: one line in `shared/flow/finish.md` when a milestone closes and a page exists, if pages prove to be used | 11 |
 
 ## Order
 
 1. **A11–A13** in small changes, grouped by file.
-2. **B4**.

@@ -1,6 +1,6 @@
 # dpr-skills
 
-A software factory made of Claude Code skills: it takes a project from a raw idea towards production, for a solo developer or a small team working with AI agents. Today it reaches merged, reviewed features; release and operation are planned.
+A software factory made of Claude Code skills: it takes a project from a raw idea to production and brings back what the live product says, for a solo developer or a small team working with AI agents.
 
 Status: early. In daily use by the author; the table below says how far each skill has been tried on a real project. Built and tested with the Claude Code desktop app on Windows.
 
@@ -15,6 +15,9 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 ```
 /dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix, /dpr-chore
  what to build   idea → requirements    plan          repo and tools       one change at a time
+
+                                                       →  /dpr-release  →  back to /dpr-roadmap
+                                                          a version in production, watched
 
 /dpr-prototype, optional, before the roadmap: how the product looks, reads and feels
 /dpr-spike, at any point: one question answered with evidence
@@ -34,7 +37,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-spike` | new, untried | One question that blocks a decision, answered with evidence: research, the smallest experiment, a verdict. |
 | `/dpr-retro` | new, untried | Reviews the skills themselves: findings of real projects become changes with a measure, and earlier changes are checked against theirs. |
 | `/dpr-explain` | new, untried | How the project is built and why: one HTML page for a developer who has never seen it, checked against the code. |
-| release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
+| `/dpr-release` | new, untried | One version from readiness to production, watched over an agreed window, with a rehearsed way back and signals for the roadmap. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
 
@@ -133,6 +136,7 @@ One bug, from a raw report to a pull request. Ceremony follows the size of the f
 - **Fix:** regression test first, the smallest change at the cause, the same mistake fixed where it repeats, a fresh reviewer, the user's check.
 - **Finish:** specs, docs, ADRs and the roadmap updated only where the fix made them untrue; commit, push and pull request on the user's command; the token audit.
 - **Without git:** works in place with a backup of every changed file, if the user agrees.
+- **Urgent, in production:** a `hotfix/` branch from `main`, so that nothing unfinished in `develop` is released with it; `/dpr-release` then takes it by its short path.
 
 ### `/dpr-chore`
 
@@ -163,6 +167,18 @@ An answer to one question that talk cannot settle, with its evidence. At any poi
 - **Output:** `docs/spikes/<date>-<name>.md`, readable from its first screen, with all that is needed to repeat the check. Product code never changes.
 - **Afterwards:** a "no" holds back the roadmap phases that rested on it until `/dpr-roadmap` revises the plan; an ADR is written on your yes.
 - **Place:** its own branch `chore/spike-<name>` and pull request, or, for work that waits, the branch and the pull request of that work.
+
+### `/dpr-release`
+
+Is this version ready, how does it reach its users, and is it healthy there? After merged changes, the first time as soon as there is somewhere to release to.
+
+- **Setup, once:** eight questions about the way of delivery, the gates, the observation window and the thresholds for a rollback, written into `docs/release.md` so that any session can release from it. What is missing goes to `/dpr-chore`.
+- **Readiness:** what changed, what is risky, and a list of gates closed by evidence. A risk can be accepted in writing, except for three: the artifact is the one that was checked, the data has a verified backup, the way back is known or its absence is named.
+- **Rollout:** version and notes in a `release/` branch, a pull request into `main` that you merge, then a tag, the build checked once more, and the live steps, each with its own yes and its own check.
+- **Observation:** a release is closed after its window, not after its deploy. A crossed threshold leads to the way back first and to the cause afterwards.
+- **Record:** `docs/releases.md` holds the outcome of each version and its signals: the success criterion, errors, costs. `/dpr-roadmap` takes them into the plan.
+- **Ways of delivery:** a server with containers is described; for others the same questions are answered from the official docs during the setup.
+- **Light path:** a static site or a personal tool gets a short list and one check. The back-merge of `main` into `develop` stays yours.
 
 ### `/dpr-explain`
 
@@ -198,13 +214,14 @@ What must change in the factory itself, and did the last change help? Run in a c
   - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
 - `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
 - `templates/`: the forms of files that more than one skill writes into a project: `claude-md.md` (the project's `CLAUDE.md`) and `adr.md`.
+- `live.md`: how `/dpr-chore` and `/dpr-release` touch live systems: reading is free, a change is one step with a backup, a yes, a check and a way back.
 - `architecture.md`: the default architecture; `edge-cases.md`: what every plan and feature is checked against.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.
 - `handoff.md`: the only place that says how a session is started, for the next phase of a change and for the next skill of the chain, and the current model ids.
-- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore`, `<name>: Spike`, `<name>: Explain` or `bootstrap: Plan` first, then `<name>: Propose` and `<name>: Apply`.
+- `session-names.md`: one title rule for every session of a change: `<name>: Feature`, `<name>: Fix`, `<name>: Chore`, `<name>: Spike`, `<name>: Explain`, `release-<version>: Release` or `bootstrap: Plan` first, then the later phases (`<name>: Propose`, `<name>: Apply` and so on).
 - `token-rules.md`: how sessions read and run things sparingly; the skills follow it, and new projects get it in their `CLAUDE.md`.
-- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore, a spike, a page of `/dpr-explain` or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
-- `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; all work in its own branch, every pull request into `develop`, `main`/`develop` sync is the user's; what to do when a branch cannot be created, including projects without git.
+- `token-audit.md` with `scripts/token_audit.py`: the cost of a feature, a fix, a chore, a spike, a page of `/dpr-explain`, a release or a bootstrap by phase and model, insights, and one line per change in the local log `~/.claude/dpr/token-log.jsonl`, with four quality counters: review findings, the user's remarks, questions after the grilling, later fixes of the same change. `scripts/journal.py` writes what a run showed about the skills themselves, and the user's remarks about them as they are made, to `.dpr/journal.md` of the project, outside git.
+- `git-flow.md`: fixed branch model for every dpr project: `main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`, `hotfix/`; all work in its own branch, pull requests into `develop`, only those of `release/` and `hotfix/` into `main`; merging and the back-merge are the user's; what to do when a branch cannot be created, including projects without git.
 
 ## Profile
 
