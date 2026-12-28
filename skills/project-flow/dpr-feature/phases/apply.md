@@ -18,13 +18,9 @@ Show the plan in the task list: one step per open group with its model, then rev
 
 ## 3. Final checks
 
-When all tasks are marked done, run the project's full checks (for example `pnpm verify:quiet` and the integration tests its conventions name), `openspec validate <name> --strict`, and the check that every scenario has a test:
+When all tasks are marked done, run the project's full checks (for example `pnpm verify:quiet` and the integration tests its conventions name), `openspec validate <name> --strict`, and the check in `implement.md` → Every scenario has a test. Then run the project's own coverage check, if it has one, by `~/.claude/dpr/shared/flow/finish.md` → The project's coverage check: a gap must show now, not after the archive.
 
-```bash
-bash ~/.claude/dpr/shared/scripts/check_scenarios.sh <name> tests
-```
-
-A failure goes to the subagent of the group it belongs to, the same way as after a group.
+A failure, a scenario without a test included, goes to a fresh subagent by `implement.md` → A late fix.
 
 ## 4. Review
 
@@ -32,12 +28,14 @@ The artifacts were committed by the propose phase, so the uncommitted diff is th
 
 - reviewer: `opus`, `high`;
 - subject: "the uncommitted implementation of the OpenSpec change `<name>`";
-- check list: "against the change's specs, design and tasks (`openspec/changes/<name>/`): correctness bugs; behaviour that departs from a spec scenario; edge cases the specs name but the code misses; tests that do not actually prove their scenario";
+- check list: "against the change's specs, design and tasks (`openspec/changes/<name>/`): correctness bugs; behaviour that departs from a spec scenario; edge cases the specs name but the code misses; tests that do not actually prove their scenario"; if `docs/design.md` exists and the diff touches what people see or read, add: "departures from the rules of `docs/design.md`, read by section; a value written into a component instead of taken from the theme";
 - limit: 15.
 
 ## 5. The user checks the result
 
 The same file → The user checks the result; add the scenarios worth trying by hand.
+
+**A changed screen, with `docs/design.md` in the project:** before you show the result, open each such screen in the browser, narrow and wide, one screenshot of each at `scale: 0.5`, and hold it against the rules, not against the prototype. A departure is a finding like those of the review. The app cannot run here, or there are no browser tools: say that the screens were not looked at.
 
 ## 6. Go on to finish
 

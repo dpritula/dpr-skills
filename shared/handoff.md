@@ -35,23 +35,24 @@ For whoever picks a phase of a `/dpr-roadmap` roadmap or names the next one. Rea
 
 `In progress`, `Postponed`, `Done`, `Dropped` and `Merged` are never next. None can start: say what holds the first open one back, or that the plan is finished. A phase the user names that is postponed or waits: say so and ask before starting it.
 
-**Which skill.** The Skill column: `feature` → `/dpr-feature <name>`, `chore` → `/dpr-chore <name>`, `bootstrap` → `/dpr-bootstrap`. `spike`: no skill runs it yet, so start none: say that the phase is a spike done by hand, what its "Done when" asks for, and that its status is then set to `Done`.
+**Which skill.** The Skill column: `feature` → `/dpr-feature <name>`, `chore` → `/dpr-chore <name>`, `bootstrap` → `/dpr-bootstrap`, `spike` → `/dpr-spike <name>`.
 
 **A roadmap of an older version** is read as it is and not rewritten:
 
 - No Skill column: phase 0 is `bootstrap`; for another phase take the skill from its card: only an answer to a question → `spike`; the product behaves as before (deployment, backups, a restore drill, CI, dependencies, refactoring) → `chore`; anything else → `feature`. Name the skill and the reason in one line, so the user can correct it.
 - A Size column holds effort, not the size of the change: S a day or less, M 2–5 days, L up to 10. The skill sizes the change itself.
 - No cards or no Depends column (a roadmap not made by `/dpr-roadmap`): the skill comes from the text of the row, the dependencies are those its text names, the order is that of the tables.
+- A header that says a spike is done by hand: `/dpr-spike` does it.
 - Statuses written by hand are read by their meaning ("on hold" is `Postponed`).
 
 ## The next skill
 
-When a skill is over and the next one of the chain follows (`/dpr-idea`, optional → `/dpr-discovery` → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`). The same steps 1–5, with these differences:
+When a skill is over and the next one of the chain follows (`/dpr-idea`, optional → `/dpr-discovery` → `/dpr-prototype`, optional → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`, `/dpr-spike`). The same steps 1–5, with these differences:
 
-- With a roadmap, the skill after `/dpr-bootstrap` or `/dpr-roadmap` is the one of the next phase (above); a spike starts no session.
+- With a roadmap, the skill after `/dpr-bootstrap` or `/dpr-roadmap` is the one of the next phase (above).
 - The question: start `/<next skill>` in a new session (recommended), or "later, myself".
 - **Never from a weaker model.** These skills begin with a grilling on the strongest model, and a session cannot start one above its own. If this session is not on it, start nothing: give the user the line to type in a new session.
-- `title`: `/dpr-discovery`: `Discovery: <idea>`; `/dpr-roadmap`: `Roadmap: <project>`; the others by `session-names.md` (`bootstrap: Plan`; `<change>: Feature` or `<change>: Chore` with the change's name from the roadmap). No `name`, `model`, `effort` or `permission_mode`.
+- `title`: `/dpr-discovery`: `Discovery: <idea>`; `/dpr-prototype`: `Prototype: <project>`; `/dpr-roadmap`: `Roadmap: <project>`; the others by `session-names.md` (`bootstrap: Plan`; `<change>: Feature`, `<change>: Chore` or `<change>: Spike` with the change's name from the roadmap). No `name`, `model`, `effort` or `permission_mode`.
 - `prompt`: `/<next skill>` followed by one line naming its inputs, then the detach line.
 - `background`: one paragraph: the project and the paths this skill left. No retelling.
 

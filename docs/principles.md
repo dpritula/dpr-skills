@@ -43,14 +43,16 @@ How the principles are carried out in every flow:
 |---|---|
 | `/dpr-idea` (optional) | Is there demand or an audience, and for what? |
 | `/dpr-discovery` | What do we build, under which constraints, and what do we assume? |
-| `/dpr-prototype` (optional, planned) | How does it look, read and feel? |
+| `/dpr-prototype` (optional) | How does it look, read and feel? |
 | `/dpr-roadmap` | In which order and in which pieces? |
 | `/dpr-bootstrap` | What does the project stand on? |
+| `/dpr-spike` (when needed) | What is the answer to this one question, and what proves it? |
 | `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
-| release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
-| skill review (planned) | What must change in the factory itself? |
+| `/dpr-explain` (at any point) | How is the project built, and why that way? |
+| `/dpr-release` | Is this version ready, how does it reach its users, and is it healthy there? |
+| `/dpr-retro` | What must change in the factory itself, and did the last change help? |
 
-Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. A station may prepare a release; the user merges it.
+Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. `/dpr-release` prepares a release; the user merges it.
 
 ## Contracts
 
@@ -75,11 +77,25 @@ All other stations are agnostic to the type.
 
 ### Prototype
 
-Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording, name and tone. It leaves design rules that features follow and throwaway prototypes. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
+Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording and tone; the product's name is the user's. It takes over a design made elsewhere. It leaves design rules that features follow, in `docs/design.md`, and throwaway prototypes; a project without that file has nothing to follow, and nobody asks for it. Once a screen is built, the code holds the exact values and the file the rules. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
+
+### Spike
+
+Runs at any point, for the roadmap, for work that waits, or for the user. It owns the answer to one question and its evidence, in `docs/spikes/`. It never changes product code, requirements or the plan: a "no" holds back the roadmap phases that rested on it, and `/dpr-roadmap` replans. For work that waits, that work takes the decision and writes the ADR.
+
+### Explain
+
+Runs at any point, on any project. Its page is derived and stays out of git: the facts live in the code, the specs and the ADRs, and where these disagree the page follows the code. It changes nothing: disagreements and bugs it meets go to a list for `/dpr-chore`, `/dpr-fix` or the user. The page serves a handover as it is; the change of owner (accounts, keys, payments) is nobody's yet.
+
+### Release
+
+Runs after merged changes, the first time as soon as there is somewhere to release to. It owns the readiness, the rollout, the rollback and the record of a version; `docs/release.md` says how this project is released, `docs/releases.md` what was released and how it went. The core is the same for every project; what differs by the way of delivery is an adapter, written only when a real project needs it.
+
+It builds and repairs nothing: missing infrastructure goes to `/dpr-chore`, a fault to `/dpr-fix`, an urgent one in a `hotfix/` branch. It reads the signals of the live product and names what they say about the plan; `/dpr-roadmap` changes the plan. Checks of the live product are started by the user until it is known which signals are worth a schedule.
 
 ### Journal of findings
 
-`.dpr/journal.md` in the folder of the project being worked on, kept out of git. Each flow appends what it learned about the skills themselves. The user hands the journal to the skill review, which takes only the entries it has not seen, looks for repeats and proposes changes with their evidence. It never edits a skill without a yes.
+`.dpr/journal.md` in the folder of the project being worked on, kept out of git. Each flow appends what it learned about the skills themselves: the user's remarks at once, the rest at its finish. The user hands the journals to `/dpr-retro`, which takes only the entries it has not seen, looks for repeats across projects and proposes changes with their evidence. It never edits a skill: what the user accepts goes to the [backlog](backlog.md), each with its own measure of success, and later reviews say whether it was met. The decisions stay in `~/.claude/dpr/retro.jsonl`, outside the repository.
 
 ## Changing a skill
 

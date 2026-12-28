@@ -4,6 +4,7 @@
   paths       every file a skill, a shared rule or a subagent names exists
   sections    every section named as `file.md` → Section exists in that file
   personal    no e-mails, no home folders, no word of ~/.claude/dpr/denylist.txt
+              (but the copyright line of LICENSE may name the owner)
   repeats     no paragraph stands in two skills, or in a skill and in shared/
   size        no SKILL.md is over the limit
   readme      every skill has its row in the table of README.md, and the reverse
@@ -30,15 +31,16 @@ MIN_REPEAT = 60                   # characters; shorter lines may repeat
 PROJECT_FILES = set("""
 CLAUDE.md README.md ~/.claude/CLAUDE.md ~/.claude/dpr/profile.md .github/pull_request_template.md
 docs/idea.md docs/idea-research.md docs/discovery.md docs/roadmap.md discovery.md
+docs/design.md docs/release.md docs/releases.md state.md docs/prototype/dialogues.md draft.md
 proposal.md design.md tasks.md openspec/changes/walking-skeleton/grilling.md
-.dpr/journal.md plan.md baseline.md live-log.md rollout.md rollout-done.md redesign.md research/own-ideas.md
+.dpr/journal.md spike.md findings.md questions.md plan.md baseline.md live-log.md rollout.md rollout-done.md redesign.md research/own-ideas.md
 """.split())
 # The same for headings named alone: examples, and sections written into a pull request or a report.
 PROJECT_SECTIONS = {"Runs", "Requirement: Run preflight", "Live changes", "For the economics", "Revision"}
 # The user's own files beside the installed shared/, and the copy install.py makes.
-USER_FILES = {"profile.md", "token-log.jsonl", "denylist.txt", "repo"}
+USER_FILES = {"profile.md", "token-log.jsonl", "retro.jsonl", "denylist.txt", "repo"}
 # Files of this repository a skill names by their path from the root.
-ROOT_FILES = {"profile.example.md"}
+ROOT_FILES = {"profile.example.md", "docs/principles.md", "docs/backlog.md"}
 
 PATH = r"[^`\s]+\.(?:md|py|sh|ps1)"
 errors, warnings = [], []
@@ -233,6 +235,8 @@ def check_personal():
                 error("personal", where, "an e-mail address")
             if home.search(line):
                 error("personal", where, "a path with a user name")
+            if file == "LICENSE" and line.startswith("Copyright (c) "):
+                continue  # a licence has to name its owner
             for no, word in words:  # the word itself is not printed: the output may be shared
                 if word.search(line):
                     error("personal", where, f"the word on line {no} of the denylist")

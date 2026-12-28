@@ -9,7 +9,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = ROOT / "shared" / "scripts"
+EXPLAIN = ROOT / "skills" / "project-flow" / "dpr-explain" / "scripts"
 BOOTSTRAP = ROOT / "skills" / "project-flow" / "dpr-bootstrap" / "scripts"
+PROTOTYPE = ROOT / "skills" / "project-flow" / "dpr-prototype" / "scripts"
 WINDOWS = os.name == "nt"
 
 
@@ -178,6 +180,45 @@ class Checks(TempCase):
         self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
                          (0, "no test: Left out\n"))
 
+    def test_scenarios_only_in_titles(self):
+        """A name counts in a test title only: not in a comment, a body, another string or a todo test."""
+        cases = {
+            "a.test.ts": ("// Ts comment\n/* it('Ts block') */\n// it('Ts disabled')\nit(\n  'Ts wrapped: it works', () => {\n"
+                          "  expect(x).toBe('Ts body'); /re/.test('Ts regex') })\nit.todo('Ts todo')\n"
+                          "it.each([[1, f(2)]])('Ts each %s', () => {})\ntest.only(`Ts tick`, () => {})\nit('Ts isn\\'t', f)\n"
+                          "const s = \"it('Ts nested')\"\n",
+                          ["Ts wrapped", "Ts each", "Ts tick", "Ts isn't"],
+                          ["Ts comment", "Ts block", "Ts disabled", "Ts body", "Ts regex", "Ts todo", "Ts nested"]),
+            "test_a.py": ("# Py comment\n# def test_py_disabled(): pass\ndef test_py_title_503():\n    \"\"\"Py docstring\"\"\"\n"
+                          "def py_helper(): pass\n",
+                          ["Py title (503)"], ["Py comment", "Py disabled", "Py docstring", "Py helper"]),
+            "a_test.go": ("// Go comment\nfunc TestGoFunction(t *testing.T) {\n t.Run(\"Go run\", f)\n cmd.Run(\"Go command\")\n}\n",
+                          ["Go function", "Go run"], ["Go comment", "Go command"]),
+            "OrderTests.cs": ('[Fact(DisplayName = "Cs display")]\npublic void A() {}\n[Fact]\npublic async Task Cs_marked() {}\n'
+                              "public void CsHelper() {}\n", ["Cs display", "Cs marked"], ["Cs helper"]),
+            "ATest.kt": ("@Test\nfun `Kt quoted`() {}\n", ["Kt quoted"], []),
+            "tests/a.rs": ("#[test]\nfn rs_marked() {}\nfn rs_helper() {}\n", ["Rs marked"], ["Rs helper"]),
+            "a_spec.rb": ("# it 'Rb disabled' do\nit 'Rb title' do\nend\n", ["Rb title"], ["Rb disabled"]),
+            "tests/a.feature": ("# Scenario: Gh disabled\n  Scenario: Gh title\n", ["Gh title"], ["Gh disabled"]),
+            "docs/test-plan.md": ('it("Md example")\n', [], ["Md example"]),
+        }
+        git(self.tmp, "init", "-q")
+        names, missing = [], []
+        for file, (text, covered, uncovered) in cases.items():
+            write(self.tmp / file, text)
+            names += covered + uncovered
+            missing += uncovered
+        write(self.tmp / "openspec/changes/x/specs/a/spec.md", "".join(f"#### Scenario: {n}\n" for n in names))
+        self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
+                         (0, "".join(f"no test: {n}\n" for n in missing)))
+
+    def test_scenarios_check_that_cannot_run(self):
+        """Silence means "all covered", so a check that did not run must not be silent."""
+        write(self.tmp / "openspec/changes/x/specs/a/spec.md", "#### Scenario: One\n")
+        code, out = run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp)
+        self.assertEqual(code, 1)
+        self.assertIn("the check did not run", out)
+
     def test_audit(self):
         spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
         audit = importlib.util.module_from_spec(spec)
@@ -205,6 +246,14 @@ class Checks(TempCase):
         phases = audit.FLOWS["chore"]["phases"]
         found = audit.find_sessions(meta, "tidy-ci", phases)
         self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in sorted(found)], [("a", "Plan"), ("b", "Apply")])
+        meta = {"a": ("api-limits: Spike", [], ""), **other}
+        phases = audit.FLOWS["spike"]["phases"]
+        releases = {"r1": ("release-1.2.1: Release", [], ""), "r2": ("release-1.2.1: Close", [], ""),
+                    "r3": ("release-1.2.10: Release", [], "")}
+        found = audit.find_sessions(releases, "release-1.2.1", audit.FLOWS["release"]["phases"], exact=True)
+        self.assertEqual(found, {"r1", "r2"})
+        found = audit.find_sessions(meta, "api-limits", phases)
+        self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in found], [("a", "Research")])
 
 
 class Learning(TempCase):
@@ -286,9 +335,156 @@ class Learning(TempCase):
         # A re-run without the counters keeps them.
         self.assertEqual(self.audit("pay", "feature", "--late-questions", "3")[0], 0)
         self.assertEqual(quality("pay"), [5, 2, 0, 3, 2])
+        code, out = self.audit("api-limits", "spike")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Single session", out)
+        self.assertEqual(self.rows()["api-limits"]["flow"], "spike")
+        code, out = self.audit("explain-project-full-2026-01-01", "explain")
+        self.assertEqual(code, 0, out)
+        code, out = self.audit("release-1.2.1", "release")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.rows()["release-1.2.1"]["flow"], "release")
         self.assertIn('No change "gone"', self.audit("lost", "fix", "--fix-of", "gone")[1])
         for wrong in (["--review-findings", "1", "--review-serious", "2"], ["--user-remarks", "-1"], ["--fix-of", "old"]):
             self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)
+
+
+class Retro(TempCase):
+    """The bookkeeping of /dpr-retro, on a small repository of skills, two projects and a log."""
+
+    def setUp(self):
+        super().setUp()
+        self.home, self.repo = self.tmp / "home", self.tmp / "skills"
+        write(self.repo / "shared/scripts/journal.py", "")
+        self.backlog("| A1 | old |")
+        git(self.repo, "init", "-q")
+        git(self.repo, "checkout", "-q", "-b", "develop")
+        self.commit()
+
+    def backlog(self, *rows):
+        write(self.repo / "docs/backlog.md", "# Backlog\n\n" + "\n".join(rows) + "\n")
+
+    def commit(self):
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-qm", "change")
+        return git(self.repo, "rev-parse", "--short", "HEAD").strip()
+
+    def journal(self, project, *entries, skills="unknown"):
+        path = self.tmp / project / ".dpr/journal.md"
+        old = path.read_text(encoding="utf-8") if path.exists() else "# Journal\n"
+        for what in entries:
+            number = old.count("\n## ") + 1
+            old += f"\n## {number} · 2026-01-01 · dpr-fix · finish · error\n\n- What: {what}\n- Fix: f\n- Noticed by: user\n- Skills: {skills}\n"
+        write(path, old)
+        return path
+
+    def log(self, *changes):
+        write(self.home / ".claude/dpr/token-log.jsonl", "".join(json.dumps(
+            {"date": "2099-01-01", "flow": "fix", "size": "S", "skills": s, "usd": usd}) + "\n" for s, usd in changes))
+
+    def retro(self, *args, text="", code=0, cwd=None):
+        got, out = run(BASH, SHARED / "py.sh", ROOT / "skills/project-flow/dpr-retro/scripts/retro.py", *args,
+                       cwd=cwd or self.repo, text=text, HOME=str(self.home), USERPROFILE=str(self.home))
+        self.assertEqual(got, code, out)
+        return out
+
+    def keys(self, *args):
+        return re.findall(r"^\[(\w+)\]", self.retro("read", *args).split("## Waiting")[0], re.M)
+
+    def test_entries_are_taken_once(self):
+        one, two = self.journal("one", "ошибка", "b"), self.journal("two", "ошибка")
+        before = one.read_bytes()
+        keys = self.keys(one, two.parent.parent)
+        self.assertEqual(len(set(keys)), 3)
+        self.retro("decide", *keys, "--as", "waiting", "--journal", one, "--journal", two, text="one case")
+        out = self.retro("read")  # the journals are remembered
+        self.assertIn("New entries: 0", out)
+        self.assertIn("Waiting for a repeat: 3", out)
+        self.assertEqual(one.read_bytes(), before)
+        self.journal("one", "c")
+        self.assertEqual(len(self.keys()), 1)
+        (self.tmp / "moved").mkdir()
+        shutil.move(str(self.tmp / "one"), str(self.tmp / "moved/one"))  # decisions follow a moved project
+        self.assertEqual(len(self.keys(self.tmp / "moved/one")), 1)
+        # A later decision replaces the first.
+        self.retro("decide", keys[0], "--as", "declined", text="no")
+        self.assertIn("Waiting for a repeat: 2", self.retro("read"))
+
+    def test_verdict_by_repeat(self):
+        path = self.journal("one", "a")
+        key = self.keys(path)[0]
+        self.assertEqual(self.retro("next-id", "A").strip(), "A2")
+        accept = ["accept", key, "--id", "A2", "--metric", "repeat", "--after", "2", "--journal", path]
+        self.retro(*accept, text="change", code=1)  # no row yet
+        self.backlog("| A1 | old |", "| A2 | new |")
+        self.retro(*accept, text="change")
+        self.assertIn("not done yet", self.retro("verdicts"))
+        old = self.commit()
+        self.backlog("| A1 | old |")
+        done = self.commit()
+        self.assertEqual(self.retro("next-id", "A").strip(), "A3")  # never used twice
+        self.log((old, 1), (done, 1), (None, 1))
+        out = self.retro("verdicts")
+        self.assertIn("1 changes since, 1 of an unknown version", out)
+        self.assertIn("Verdict: early", out)
+        self.log((old, 1), (done, 1), (done + "-dirty", 1))
+        self.assertIn("Verdict: helped", self.retro("verdicts"))
+        # A repeat counts only if the skills had the change.
+        self.journal("one", "a again, old skills", skills=old)
+        self.retro("decide", *self.keys(), "--as", "repeat", "--of", "A2", text="same cause")
+        self.assertIn("Verdict: helped", self.retro("verdicts"))
+        self.journal("one", "a again", skills=done)
+        self.retro("decide", *self.keys(), "--as", "repeat", "--of", "A2", text="same cause")
+        self.assertIn("Verdict: failed", self.retro("verdicts"))
+        self.retro("close", "A2", "--as", "failed", text="came back")
+        self.assertIn("No accepted change waits", self.retro("verdicts"))
+
+    def test_verdict_by_number(self):
+        path = self.journal("one", "dear")
+        self.backlog("| A1 | old |", "| A2 | new |")
+        old = self.commit()
+        self.log((old, 4), (old, 6))
+        self.assertIn("2 changes, average 5.0, from 4 to 6", self.retro("numbers", "--metric", "usd", "--flow", "fix"))
+        accept = ["accept", *self.keys(path), "--id", "A2", "--metric", "usd", "--after", "2", "--journal", path]
+        self.retro(*accept, text="cheaper", code=1)  # no target
+        self.assertIn("before: 5.0", self.retro(*accept, "--target", "3", text="cheaper"))
+        self.backlog("| A1 | old |")
+        done = self.commit()
+        self.log((old, 4), (old, 6), (done, 2), (done, 3))
+        out = self.retro("verdicts")
+        self.assertIn("Verdict: helped", out)
+        self.assertIn("usd: 5.0 → 2.5", out)
+        self.log((old, 4), (done, 5), (done, 3))
+        self.assertIn("Verdict: failed", self.retro("verdicts"))
+
+    def test_item_never_committed(self):
+        path = self.journal("one", "a")
+        self.backlog("| A2 | new |")
+        self.retro("accept", *self.keys(path), "--id", "A2", "--metric", "repeat", "--journal", path, text="x")
+        self.backlog("| A1 | old |")  # done before the row was ever committed
+        self.assertIn("ask for its commit", self.retro("verdicts"))
+        self.assertIn("Verdict: early", self.retro("verdicts", "--commit", "A2=HEAD"))
+
+    def test_where_it_runs(self):
+        self.retro("read", code=1, cwd=self.tmp)
+        copy = self.home / ".claude/dpr/repo"
+        copy.parent.mkdir(parents=True)
+        shutil.copytree(self.repo, copy)
+        self.assertIn("installed copy", self.retro("read", code=1, cwd=copy))
+
+    def test_reminder(self):
+        path = self.journal("one", *"abcdefgh")
+
+        def add(what):
+            return run(BASH, SHARED / "py.sh", SHARED / "journal.py", "--skill", "dpr-fix", "--phase", "finish", "--kind", "error",
+                       "--by", "user", cwd=self.tmp / "one", text=f"What: {what}\nFix: f\n", HOME=str(self.home), USERPROFILE=str(self.home))[1]
+        self.assertNotIn("/dpr-retro", add("i"))
+        self.assertIn("10 entries wait", add("j"))
+        self.retro("decide", *self.keys(path)[:5], "--as", "waiting", "--journal", path, text="one case")
+        self.assertNotIn("/dpr-retro", add("k"))
+        self.assertIn("/dpr-retro", "".join(add(f"l{n}") for n in range(4)))
+        # The same words on another day are a repeat, not a duplicate.
+        self.assertIn("written to", add("a"))
 
 
 class Bootstrap(TempCase):
@@ -344,6 +540,179 @@ class Bootstrap(TempCase):
             self.assertIn(text, out)
         self.assertNotIn("yes  LICENSE", out)
         self.assertEqual(sorted(self.project.rglob("*")), before)
+
+
+class Explain(TempCase):
+    """explain.py on a small project: count, build, what goes out of date, what the check refuses."""
+
+    def setUp(self):
+        super().setUp()
+        self.project = self.tmp / "shop"
+        self.pages = self.project / ".dpr/explain"
+        write(self.project / "package.json", '{"scripts": {"dev": "node src/main.js"}}')
+        write(self.project / "src/main.js", "import { payOrder } from './pay/pay.js'\n\npayOrder(1)\n")
+        write(self.project / "src/pay/pay.js", "export function payOrder(id) {\n  return id < 2 && '<b>'\n}\n")
+        write(self.project / "src/pay/pay.test.js", "x\n")
+        write(self.project / "dist/bundle.js", "x\n" * 9000)
+        write(self.project / "docs/adr/1.md", "why")
+        git(self.project, "init", "-q")
+        git(self.project, "add", ".")
+        git(self.project, "commit", "-qm", "init")
+
+    def explain(self, *args):
+        return run(BASH, SHARED / "py.sh", EXPLAIN / "explain.py", *args, cwd=self.project)
+
+    def page(self, **sections):
+        self.assertEqual(self.explain("init", "project")[0], 0)
+        write(self.pages / "project/page.json", '{"title": "Магазин", "summary": "Sells things", "language": "ru"}')
+        for name, text in sections.items():
+            write(self.pages / f"project/sections/{name.replace('__', '/').replace('_', '-')}.md", text)
+
+    GOOD = {
+        "10_overview": "# Overview | A shop in two parts\nSources: `src/main.js`, `package.json`\n\nIt starts in `src/main.js`, see [pay](#modules-pay).\n\n"
+                       "```diagram\ntitle: Parts\na: Web | Vue\nb: Pay\nc: Bank\na -> b: order\nb -> c: charge\na -> c\nc -> a: result\n```\n\n"
+                       "```sh\nnpm run dev\n```\n\n## Why | One process is enough\n\nSee `docs/adr/1.md`.\n\n| A | B |\n|---|---|\n| `a | b` | 2 |\n",
+        "80_modules": "# Modules | One module\nSources: `src`\n\n- one\n  - two\n- three\n",
+        "80_modules__1_pay": "# Pay | Takes money by `payOrder()`\nSources: `src/pay`\n\n`src/pay/pay.js:payOrder` pays.\n\n```code src/pay/pay.js 1-3\n```\n",
+    }
+
+    def test_inventory(self):
+        code, out = self.explain("inventory")
+        self.assertEqual(code, 0, out)
+        self.assertIn("2 files of code", out)  # neither the test nor dist/
+        self.assertIn("left out (1): dist/bundle.js", out)
+        for n in range(3):
+            write(self.project / f"src/big{n}/a.js", "x\n" * 1400)
+        code, out = self.explain("inventory")
+        self.assertIn("2 batches", out)
+        self.assertIn("src/big1: 1 files", out)
+        self.assertIn("1 batches", self.explain("inventory", "--only", "src/big0", "src/pay")[1])
+        self.assertEqual(self.explain("inventory", "--only", "src/none")[0], 1)
+
+    def test_build(self):
+        self.page(**self.GOOD)
+        code, out = self.explain("build", "project")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(git(self.project, "status", "--porcelain"), "")  # out of git
+        html = (self.pages / "project.html").read_text(encoding="utf-8")
+        self.assertEqual(html.count("<details"), 4)
+        self.assertNotIn("<details open", html)
+        self.assertIn("&lt;b&gt;", html)
+        self.assertIn("<code>a | b</code>", html)
+        self.assertIn("Свернуть всё", html)
+        self.assertIn('id="modules-pay"', html)
+        self.assertNotRegex(html, r'(src|href)="(?!#)|\{\{')  # nothing is loaded from outside
+        text = (self.pages / "project/page.txt").read_text(encoding="utf-8")
+        self.assertIn("Web → Pay: order", text)
+        self.assertIn("return id < 2", text)
+
+    def test_stale(self):
+        self.page(**self.GOOD)
+        self.assertEqual(self.explain("build", "project")[0], 0)
+        self.assertIn("0 of 3", self.explain("stale", "project")[1])
+        write(self.project / "src/new.js", "1\n")
+        write(self.project / "lib/other.js", "1\n")
+        out = self.explain("stale", "project")[1]
+        self.assertIn("1 of 3", out)
+        self.assertIn("modules: src/new.js", out)
+        self.assertIn("in no section: lib/other.js", out)
+        self.assertEqual(self.explain("build", "project")[0], 1)
+        self.assertEqual(self.explain("build", "project", "--confirm", "modules")[0], 0)
+        self.assertIn("0 of 3", self.explain("stale", "project")[1])
+        # A fragment that moved cannot be confirmed, only corrected.
+        pay = self.project / "src/pay/pay.js"
+        write(pay, "// new\n" + pay.read_text(encoding="utf-8"))
+        code, out = self.explain("build", "project", "--confirm", "modules", "modules-pay")
+        self.assertEqual(code, 1, out)
+        self.assertIn("has moved", out)
+        self.page(**{"80_modules__1_pay": self.GOOD["80_modules__1_pay"].replace("1-3", "2-4")})
+        self.assertEqual(self.explain("build", "project", "--confirm", "modules")[0], 0)
+
+    def test_check(self):
+        body = ("Look at `src/gone.js`, `payNothing()`, `src/main.js:12` and `src/pay/pay.js:refund`.\n\n```sh\nnpm run missing\n```\n\n"
+                "[x](#nowhere)\n\n```code src/pay/pay.js 1-9\n```\n\npassword = \"hunter2222\" at 10.1.2.3\n")
+        self.page(**{"10_overview": "# Overview | Text\nSources: `src/main.js`, `src/lost`\n\n" + body})
+        code, out = self.explain("check", "project")
+        self.assertEqual(code, 1, out)
+        for part in ("src/gone.js", "payNothing", "line numbers", "does not contain refund", '"missing"', "#nowhere", "it has 3 lines",
+                     "a value of a secret", "may the page name 10.1.2.3", "src/lost does not exist"):
+            self.assertIn(part, out)
+        self.assertNotIn("hunter2222", out)
+        for wrong in ("# Overview\nSources: `src`\n", "# Overview | Text\n\nno sources\n", "# Overview | " + "x" * 161 + "\nSources: `src`\n"):
+            self.page(**{"10_overview": wrong})
+            self.assertEqual(self.explain("check", "project")[0], 1, wrong)
+        self.page(**{"10_overview": "# Overview | Text\nSources: `src`\n\n```diagram\ntitle: T\n" + "".join(f"b{n}: B\n" for n in range(10)) + "```\n"})
+        self.assertIn("at most 9", self.explain("check", "project")[1])
+
+
+class Prototype(TempCase):
+    RULES = """# Design
+
+## Colours
+| Name | Light | Dark | Use |
+|---|---|---|---|
+| text | `#222` | #eeeeee | body |
+| muted | #999999 | #999999 | hints |
+| surface | #ffffff | #111111 | page |
+
+### Pairs
+| Foreground | Background | Kind |
+|---|---|---|
+| text | surface | text |
+| muted | surface | %s |
+"""
+
+    def check(self, *args):
+        return run(sys.executable, PROTOTYPE / "check_design.py", *args, cwd=self.tmp)
+
+    def test_contrast_in_every_theme(self):
+        write(self.tmp / "design.md", self.RULES % "text")
+        code, out = self.check("design.md")
+        self.assertEqual(code, 1, out)
+        self.assertIn("Light: muted on surface is 2.84, needs 4.5", out)
+        self.assertNotIn("Dark", out)
+        write(self.tmp / "design.md", (self.RULES % "text").replace("#999999 | #999999", "#666666 | #999999"))
+        self.assertEqual(self.check("design.md")[0], 0)
+        write(self.tmp / "design.md", (self.RULES % "body") + "| ghost | surface | ui |\n")
+        code, out = self.check("design.md")
+        self.assertIn("the kind must be one of", out)
+        self.assertIn("no colour named ghost", out)
+
+    def test_screens(self):
+        write(self.tmp / "design.md", (self.RULES % "ui").replace("#999999 | #999999", "#666666 | #999999"))
+        good = '<style>#add { color: #222222; background: #FFF } /* #123456 */</style><a href="two.html#x">2</a><a href="https://example.com">out</a>'
+        write(self.tmp / "screens/one.html", good)
+        write(self.tmp / "screens/two.html", '<link rel="stylesheet" href="style.css"><svg><path fill="url(#abc)"/></svg>')
+        write(self.tmp / "screens/style.css", "p { color: #666 }")
+        code, out = self.check("design.md", "screens")
+        self.assertEqual(code, 0, out)
+        write(self.tmp / "screens/two.html", '<script src="https://cdn.example.com/a.js"></script><a href="gone.html">x</a><p style="color:#abcdef">')
+        write(self.tmp / "screens/style.css", "@import url(//fonts.example.com/a.css);")
+        code, out = self.check("design.md", "screens")
+        self.assertEqual(code, 1, out)
+        for part in ("loads https://cdn.example.com/a.js", "gone.html does not exist", "#abcdef is not in", "loads //fonts.example.com"):
+            self.assertIn(part, out)
+
+    def test_values_moved_to_the_code(self):
+        write(self.tmp / "design.md", "# Design\n\n## Colours\nSee [the theme](../src/theme.css).\n")
+        code, out = self.check("design.md")
+        self.assertEqual(code, 0, out)
+        self.assertIn("skipped", out)
+
+
+class Lint(TempCase):
+    def test_owner_only_in_copyright_line(self):
+        repo, home = self.tmp / "work", self.tmp / "home"
+        write(repo / "scripts/lint.py", (ROOT / "scripts/lint.py").read_text(encoding="utf-8"))
+        write(home / ".claude/dpr/denylist.txt", "jdoe\n")
+        owner = "Copyright (c) 2026 jdoe"
+        write(repo / "LICENSE", f"MIT License\n\n{owner}\n\nwritten by jdoe\n")
+        write(repo / "README.md", f"{owner}\n")
+        write(repo / "docs/LICENSE", f"{owner}\n")
+        code, out = run(sys.executable, repo / "scripts/lint.py", HOME=str(home), USERPROFILE=str(home))
+        self.assertEqual(code, 1, out)
+        found = [line.split(": [")[0] for line in out.splitlines() if "[personal]" in line]
+        self.assertEqual(sorted(found), ["LICENSE:5", "README.md:1", "docs/LICENSE:1"], out)
 
 
 if __name__ == "__main__":

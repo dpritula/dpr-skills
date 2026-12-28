@@ -6,7 +6,7 @@ Read only the section of the kind at hand (`grep -n '^## '`).
 
 - **Find out:** how it is set up now and by whom (by hand, a script, code); what the repository says against what really runs; environments and their differences; ports, volumes, networks, users; where secrets come from; backups and the last restore; what monitoring would notice.
 - **Proves it:** the service answers from outside as its clients use it; it survives a restart; logs show no new errors; the setup can be repeated from the repository or a runbook.
-- **Goes wrong:** the live system has drifted from the repository, and the change overwrites a manual fix; a default opens a port to the world; an unpinned image; no limits on logs or memory. Read `live.md`.
+- **Goes wrong:** the live system has drifted from the repository, and the change overwrites a manual fix; a default opens a port to the world; an unpinned image; no limits on logs or memory. Read `~/.claude/dpr/shared/live.md`.
 
 ## CI/CD
 

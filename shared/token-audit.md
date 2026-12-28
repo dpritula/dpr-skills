@@ -1,13 +1,13 @@
 # Audit, quality counters and journal
 
-Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/token-audit.md`). The last step of a change, so it covers almost all of its cost, this session included. It runs whatever the user answered about the commit. The audit never blocks the finish: if the script finds no sessions or fails, say so in one line and go on with step 4.
+Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore`, `/dpr-spike`, `/dpr-explain`, `/dpr-release` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/token-audit.md`). The last step of a change, so it covers almost all of its cost, this session included. It runs whatever the user answered about the commit. The audit never blocks the finish: if the script finds no sessions or fails, say so in one line and go on with step 4.
 
 ## 1. Run the script
 
 From the project root, with the arguments the skill's finish step gives:
 
 ```bash
-bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix|chore|bootstrap> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md" <the counters below>
+bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/dpr/shared/scripts/token_audit.py <name> --flow <feature|fix|chore|spike|explain|release|bootstrap> --base develop --current --log --size <S|M|L> --out "<scratchpad>/audit.md" <the counters below>
 ```
 
 - `--current` adds this session: its title may lack the change's name if it could not be renamed.
@@ -73,13 +73,17 @@ What this run showed about the skills themselves goes to `.dpr/journal.md` in th
 | `manual-workaround` | a step done by hand because the skill had none, or its own did not work |
 | `good-practice` | something that worked and that the skills do not say yet |
 
+Remarks of the user are in the journal since they were made (`~/.claude/dpr/shared/flow/rules.md`): look at its last entries and do not write them again.
+
+### The call
+
 One call per finding, in English. "What" is a fact with a number (dollars, tokens, times, lines), "Fix" the change and its place in the skills; a guess is called one. `--by user` if the user pointed it out. Nothing learned: no entry. Leave out secrets and personal data.
 
 ```bash
-bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/dpr/shared/scripts/journal.py --skill <dpr-feature|dpr-fix|dpr-chore|dpr-bootstrap> --phase <phase> --kind <kind> --by <user|agent> <<'EOF'
+bash ~/.claude/dpr/shared/scripts/py.sh ~/.claude/dpr/shared/scripts/journal.py --skill <dpr-feature|dpr-fix|dpr-chore|dpr-spike|dpr-explain|dpr-release|dpr-bootstrap> --phase <phase> --kind <kind> --by <user|agent> <<'EOF'
 What: <the fact with its number>
 Fix: <the proposed change and its place>
 EOF
 ```
 
-The script adds the number, the date and the version of the skills, and keeps the file out of git. Tell the user in one line per entry what was written.
+The script adds the number, the date and the version of the skills, and keeps the file out of git. Tell the user in one line per entry what was written, and pass on its line about `/dpr-retro` if it prints one.

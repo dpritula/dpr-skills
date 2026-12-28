@@ -1,6 +1,6 @@
 # Live systems
 
-Read before the first command that touches a live system. The local development environment is not one: its containers and services are changed freely, except that deleting data (volumes, databases) needs a yes.
+Shared by `/dpr-chore` and `/dpr-release` (installed at `~/.claude/dpr/shared/live.md`). Read before the first command that touches a live system. The local development environment is not one: its containers and services are changed freely, except that deleting data (volumes, databases) needs a yes.
 
 ## Access
 
@@ -14,7 +14,7 @@ State may be read freely: versions, service status, configuration, disk space, s
 
 ## Changing: one step, one yes
 
-For each live step of the plan, in order:
+For each live step of the plan or of the project's release procedure, in order:
 
 1. **Look again.** Read the state the step starts from. If it differs from the plan, stop and show the difference.
 2. **Back up** what the step changes, as planned, and verify the backup: it exists, has a plausible size, and for data it can be read or restored. No verified backup, no step.
@@ -23,7 +23,9 @@ For each live step of the plan, in order:
 5. **Check** by the step's check, then that dependent services still work. "The command succeeded" is not a check.
 6. **Log** in `live-log.md` in the work folder: time, target, commands, result of the check, how to undo. No secrets.
 
-**A check fails, or anything unexpected happens:** stop. Do not improvise a repair on a live system. Show what is seen and ask: roll back (recommended when service is affected), look for the cause by reading only, or leave it as it is. The rollback runs by the plan's `Back` line, on a yes, and is checked too.
+**A check fails, or anything unexpected happens:** stop. Do not improvise a repair on a live system. Show what is seen and ask: roll back (recommended when service is affected), look for the cause by reading only, or leave it as it is. The rollback runs by the way back written for the step, on a yes, and is checked too.
+
+**A pipeline that changes a live system is a live step as well.** The yes is given before what triggers it (a tag, a merge), and the check looks at the system, not at the green pipeline.
 
 ## Where it usually goes wrong
 
