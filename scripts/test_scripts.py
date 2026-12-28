@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SHARED = ROOT / "shared" / "scripts"
 EXPLAIN = ROOT / "skills" / "project-flow" / "dpr-explain" / "scripts"
 BOOTSTRAP = ROOT / "skills" / "project-flow" / "dpr-bootstrap" / "scripts"
+PROTOTYPE = ROOT / "skills" / "project-flow" / "dpr-prototype" / "scripts"
 WINDOWS = os.name == "nt"
 
 
@@ -635,6 +636,61 @@ class Explain(TempCase):
             self.assertEqual(self.explain("check", "project")[0], 1, wrong)
         self.page(**{"10_overview": "# Overview | Text\nSources: `src`\n\n```diagram\ntitle: T\n" + "".join(f"b{n}: B\n" for n in range(10)) + "```\n"})
         self.assertIn("at most 9", self.explain("check", "project")[1])
+
+
+class Prototype(TempCase):
+    RULES = """# Design
+
+## Colours
+| Name | Light | Dark | Use |
+|---|---|---|---|
+| text | `#222` | #eeeeee | body |
+| muted | #999999 | #999999 | hints |
+| surface | #ffffff | #111111 | page |
+
+### Pairs
+| Foreground | Background | Kind |
+|---|---|---|
+| text | surface | text |
+| muted | surface | %s |
+"""
+
+    def check(self, *args):
+        return run(sys.executable, PROTOTYPE / "check_design.py", *args, cwd=self.tmp)
+
+    def test_contrast_in_every_theme(self):
+        write(self.tmp / "design.md", self.RULES % "text")
+        code, out = self.check("design.md")
+        self.assertEqual(code, 1, out)
+        self.assertIn("Light: muted on surface is 2.84, needs 4.5", out)
+        self.assertNotIn("Dark", out)
+        write(self.tmp / "design.md", (self.RULES % "text").replace("#999999 | #999999", "#666666 | #999999"))
+        self.assertEqual(self.check("design.md")[0], 0)
+        write(self.tmp / "design.md", (self.RULES % "body") + "| ghost | surface | ui |\n")
+        code, out = self.check("design.md")
+        self.assertIn("the kind must be one of", out)
+        self.assertIn("no colour named ghost", out)
+
+    def test_screens(self):
+        write(self.tmp / "design.md", (self.RULES % "ui").replace("#999999 | #999999", "#666666 | #999999"))
+        good = '<style>#add { color: #222222; background: #FFF } /* #123456 */</style><a href="two.html#x">2</a><a href="https://example.com">out</a>'
+        write(self.tmp / "screens/one.html", good)
+        write(self.tmp / "screens/two.html", '<link rel="stylesheet" href="style.css"><svg><path fill="url(#abc)"/></svg>')
+        write(self.tmp / "screens/style.css", "p { color: #666 }")
+        code, out = self.check("design.md", "screens")
+        self.assertEqual(code, 0, out)
+        write(self.tmp / "screens/two.html", '<script src="https://cdn.example.com/a.js"></script><a href="gone.html">x</a><p style="color:#abcdef">')
+        write(self.tmp / "screens/style.css", "@import url(//fonts.example.com/a.css);")
+        code, out = self.check("design.md", "screens")
+        self.assertEqual(code, 1, out)
+        for part in ("loads https://cdn.example.com/a.js", "gone.html does not exist", "#abcdef is not in", "loads //fonts.example.com"):
+            self.assertIn(part, out)
+
+    def test_values_moved_to_the_code(self):
+        write(self.tmp / "design.md", "# Design\n\n## Colours\nSee [the theme](../src/theme.css).\n")
+        code, out = self.check("design.md")
+        self.assertEqual(code, 0, out)
+        self.assertIn("skipped", out)
 
 
 class Lint(TempCase):

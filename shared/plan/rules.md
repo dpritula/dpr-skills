@@ -1,6 +1,6 @@
 # Plan: ground rules
 
-Shared by the skills that plan a project, `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/rules.md`). Read before the first step, and again after a compaction. The skill adds its own rules and wins where it says more.
+Shared by the skills that plan a project, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/rules.md`). Read before the first step, and again after a compaction. The skill adds its own rules and wins where it says more.
 
 ## Ground rules
 

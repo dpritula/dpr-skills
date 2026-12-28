@@ -16,6 +16,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 /dpr-idea  →  /dpr-discovery  →  /dpr-roadmap  →  /dpr-bootstrap  →  /dpr-feature, /dpr-fix, /dpr-chore
  what to build   idea → requirements    plan          repo and tools       one change at a time
 
+/dpr-prototype, optional, before the roadmap: how the product looks, reads and feels
 /dpr-spike, at any point: one question answered with evidence
 /dpr-explain, at any point: a page that explains the project
 ```
@@ -24,6 +25,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 |---|---|---|
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence and go-to-market; economics for commercial projects. |
 | `/dpr-discovery` | used once | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
+| `/dpr-prototype` | new, untried | Optional, between discovery and roadmap: three directions for the look, texts and tone, simple prototypes, and design rules the features follow. |
 | `/dpr-roadmap` | used once | From `docs/discovery.md` to milestones of small, checkable phases, each with the skill that does it. |
 | `/dpr-bootstrap` | used once, reworked since | Repository, tooling, walking skeleton, CI and OpenSpec setup; phase 0 of the roadmap or standalone. |
 | `/dpr-feature` | in use | One feature from grilling to pull request. |
@@ -32,7 +34,6 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-spike` | new, untried | One question that blocks a decision, answered with evidence: research, the smallest experiment, a verdict. |
 | `/dpr-retro` | new, untried | Reviews the skills themselves: findings of real projects become changes with a measure, and earlier changes are checked against theirs. |
 | `/dpr-explain` | new, untried | How the project is built and why: one HTML page for a developer who has never seen it, checked against the code. |
-| `/dpr-prototype` | planned | Optional, between discovery and roadmap: directions for UI, identity, texts, name and tone, simple prototypes, and design rules for the features. |
 | release and operation | planned | Readiness, rollout, and signals from the live product back into the roadmap. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
@@ -61,6 +62,17 @@ The start of an M/L/XL project: a discovery session like the one between a devel
 - **Output, only after an explicit yes at the very end:** `CLAUDE.md` (conventions the later skills read, stack, architecture and product rules), `docs/discovery.md` (the brief for the roadmap, with an audit trail of where each decision came from) and 3–7 ADRs for the decisions that are hard to reverse.
 - **Modes:** a client questionnaire export and answer import; a lite mode for small projects (a few rounds, `CLAUDE.md` only); a revision mode for a pivot (only the delta is grilled; changed decisions supersede old ADRs).
 - **Resilience:** a working draft outside the project survives context compaction and lets an interrupted session resume.
+
+### `/dpr-prototype`
+
+How does the product look, read and feel? Optional, usually between discovery and roadmap, or right after the idea. For anything people look at or read, a bot or a command-line tool included.
+
+- **A question first:** what the prototype has to clear up. The work may stop at any step once it is answered.
+- **Several directions, then a choice, then polish:** 5–6 ideas as text, three of them as versions of one key screen with real texts, built apart so they do not grow alike; you choose one or a mix; then 3–5 linked screens with their empty, loading, error and other states.
+- **An existing design** (Google Stitch, Figma, screenshots) skips the directions: its rules are read off, checked and completed. A light path serves small tools and ready UI kits.
+- **Checks:** a script computes the contrast and finds outside resources, broken links and stray colours; a fresh Opus critic goes through the screens.
+- **Output, only after an explicit yes:** `docs/design.md` (checkable rules, wording, values, components, questions for discovery, rejected directions) and `docs/prototype/` (a snapshot of the chosen screens). `/dpr-feature` follows and checks the rules when the file exists. The prototype's code never goes into the product.
+- **Not covered:** the product's name, and a judgment of demand; it can prepare the page a planned test needs.
 
 ### `/dpr-roadmap`
 
@@ -181,7 +193,7 @@ What must change in the factory itself, and did the last change help? Run in a c
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
-- `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
+- `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
   - `rules.md`: ground rules, the draft and its work folder (`~/.claude/dpr/work/<project>/<skill>/`), session commands, the start of a session and the course of its rounds;
   - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
 - `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.

@@ -43,7 +43,7 @@ How the principles are carried out in every flow:
 |---|---|
 | `/dpr-idea` (optional) | Is there demand or an audience, and for what? |
 | `/dpr-discovery` | What do we build, under which constraints, and what do we assume? |
-| `/dpr-prototype` (optional, planned) | How does it look, read and feel? |
+| `/dpr-prototype` (optional) | How does it look, read and feel? |
 | `/dpr-roadmap` | In which order and in which pieces? |
 | `/dpr-bootstrap` | What does the project stand on? |
 | `/dpr-spike` (when needed) | What is the answer to this one question, and what proves it? |
@@ -77,7 +77,7 @@ All other stations are agnostic to the type.
 
 ### Prototype
 
-Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording, name and tone. It leaves design rules that features follow and throwaway prototypes. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
+Runs between discovery and roadmap, or right after idea. Discovery owns platforms, scenarios and constraints; the prototype owns look, wording and tone; the product's name is the user's. It takes over a design made elsewhere. It leaves design rules that features follow, in `docs/design.md`, and throwaway prototypes; a project without that file has nothing to follow, and nobody asks for it. Once a screen is built, the code holds the exact values and the file the rules. Its code never goes into the product, and requirements it puts in question go back to discovery's revision mode.
 
 ### Spike
 

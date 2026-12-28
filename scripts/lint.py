@@ -31,6 +31,7 @@ MIN_REPEAT = 60                   # characters; shorter lines may repeat
 PROJECT_FILES = set("""
 CLAUDE.md README.md ~/.claude/CLAUDE.md ~/.claude/dpr/profile.md .github/pull_request_template.md
 docs/idea.md docs/idea-research.md docs/discovery.md docs/roadmap.md discovery.md
+docs/design.md docs/prototype/dialogues.md draft.md
 proposal.md design.md tasks.md openspec/changes/walking-skeleton/grilling.md
 .dpr/journal.md spike.md findings.md questions.md plan.md baseline.md live-log.md rollout.md rollout-done.md redesign.md research/own-ideas.md
 """.split())

@@ -18,6 +18,7 @@ What depends on the writer:
 | `## Stack` | version lines, ADR numbers | version lines, no ADR numbers | installed versions, ADR numbers |
 | `## Commands` | `Filled in by /dpr-bootstrap` | the same | only commands that were run |
 | `## Docs` | discovery and ADRs | no | ADRs and specs |
+| Design line in `## Docs` | only if `docs/design.md` exists | the same | the same |
 
 ```markdown
 # <Project>
@@ -57,6 +58,7 @@ What depends on the writer:
 
 ## Docs
 - docs/discovery.md: requirements, scope, NFR, costs, risks (read the brief, not the Audit)
+- docs/design.md: design rules, wording and tone; read its sections before any change of what people see or read
 - docs/adr/: accepted decisions
 - openspec/specs/: requirements as specs
 ```

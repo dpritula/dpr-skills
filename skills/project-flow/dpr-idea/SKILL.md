@@ -134,4 +134,5 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes, with the proje
 1. Recommend by the strength in the Demand block, the choice always the user's:
    - **strong, medium, client's words or not checked**: start `/dpr-discovery` (recommended).
    - **weak**: run the validation test first (recommended), then start `/dpr-discovery` with the test results as its input; if the test fails, a new `/dpr-idea` run for a pivot.
-2. On a choice of discovery, follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-discovery`, input `docs/idea.md` and, if the validation test was run, its results as the user gave them, and `cwd` = the project folder. If the app refuses the folder, tell the user to open the project folder in a new session and run `/dpr-discovery` there. Then stop.
+2. **The test needs a screen or a page to show** (a clickable prototype, a landing page): say that `/dpr-prototype` can make it, with `docs/idea.md` as its input; the user starts it in the project folder.
+3. On a choice of discovery, follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-discovery`, input `docs/idea.md` and, if the validation test was run, its results as the user gave them, and `cwd` = the project folder. If the app refuses the folder, tell the user to open the project folder in a new session and run `/dpr-discovery` there. Then stop.
