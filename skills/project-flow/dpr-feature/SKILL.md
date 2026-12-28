@@ -59,6 +59,11 @@ Follow `flow/start.md` with the prefix `feat/`: it checks the name, creates the 
 
 Follow `flow/grill-session.md` → Research before asking. For a feature this also covers the roadmap row (scope, order, dependencies, what earlier changes already delivered) and, if the roadmap has cards, the card of this change (goal, scope, "Done when", refs, what it settles); the open-questions doc; and, in the code, both the files the change will touch and the existing code new code should follow.
 
+**Design rules.** If `docs/design.md` exists (written by `/dpr-prototype`) and the change touches what people see or read, find its headings with `grep -n "^#"` and read the sections the change needs. Each one goes into the brief's Context, so that the tasks name its rules. No such file: there is nothing to follow or to check, and nothing to say about it.
+
+- Its values still stand in the file: the change moves them into the product's theme file first, as the file itself says.
+- The change needs something the rules do not cover, or departs from one: settle it in the grilling and put `docs/design.md` under "Docs and ADRs affected". A new direction is not a feature: name `/dpr-prototype`.
+
 From this, prepare: your understanding of the feature, answers to the user's questions, the list of points that are genuinely open, and the size (S, M or L) with one line of reasons.
 
 Start the **brief** now (below) with the raw input, verbatim, in its Audit part.
@@ -106,12 +111,12 @@ Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when 
 
 For an S change. One session, two stops; the spec and the tests stay, the ceremony goes. If the change turns out bigger on the way (anything the S definition excludes, or a real design decision), stop, say so, and offer the M flow.
 
-1. Steps 1–3 as usual. Step 4 only for the code and the specs the change touches. No brief file: this session holds the context.
+1. Steps 1–3 as usual. Step 4 only for the code, the specs and the design rules the change touches. No brief file: this session holds the context.
 2. **Grilling:** one round at most (`grilling.md` applies), only on what changes behaviour or scope; everything else is an assumption.
 3. **Stop 1.** On one screen: scope, behaviour and edge cases, the assumptions, the scenarios the delta spec will hold, the tests, the files to touch. Ask: go (recommended) or adjust.
 4. **Mini-spec** by `flow/mini-spec.md`.
 5. **Implement here,** without subagents: for each task, the tests for its scenarios first (each test title carries its scenario's name), then the code. Run the touched module's tests quietly while working, then the project's full quiet checks and the test coverage check of `phases/apply.md` step 3.
 6. **Review** by `flow/review.md` with the subject, check list and limit of `phases/apply.md` step 4, but `model: "sonnet"`, `effort: "medium"`; `opus` only when the change touches money, concurrency or data-integrity logic.
 7. **Archive and docs** as in `flow/finish.md` steps 2 and 3 with the roadmap rule of `phases/finish.md`, kept brief.
-8. **Stop 2.** `flow/review.md` → The user checks the result.
+8. **Stop 2.** `phases/apply.md` step 5, a changed screen included.
 9. Then the rest of `phases/finish.md`: commit, push and pull request on the user's command, token audit with insights. An S change goes into one commit: artifacts, code and archive together.

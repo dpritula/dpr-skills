@@ -37,7 +37,8 @@ Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a 
 2. **Revision mode.** If the folder already has `CLAUDE.md` or `docs/discovery.md`, follow "Revision mode" below instead of a fresh run.
 3. **Existing code** (a prototype): a quick sweep with the Explore agent (stack, structure, what works, what is clearly throwaway). One paragraph into the draft. No audit.
 4. **Idea brief.** If `docs/idea.md` exists (written by `/dpr-idea`), read it; never read `docs/idea-research.md`. Its Demand block is taken over as it stands, with any test results the user brings, and its other settled sections (customer and problem, competitors, positioning, money model, viability, size) prefill block 1 and the analogues of block 3: state them in the opening message as understood, ask only for corrections and for what its `## For discovery` lists as open. Its size is the starting size. Its assumptions enter the draft as "from idea". Without `docs/idea.md`, the user's input is the source of truth and every step below runs as written; never ask for an idea brief. A resumed draft: check whether `docs/idea.md` has appeared since.
-5. Read `~/.claude/dpr/shared/demand.md`, `references/agenda.md` and `references/draft.md`.
+5. **Design rules.** If `docs/design.md` exists (written by `/dpr-prototype`, which may run before discovery), read its question and answer, its character and `## Questions for discovery`. Look, wording and tone are settled there: block 4 of the agenda does not ask about them. Its questions join the agenda.
+6. Read `~/.claude/dpr/shared/demand.md`, `references/agenda.md` and `references/draft.md`.
 
 ## 1. Understand and size
 
@@ -112,11 +113,14 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 1. Write, in the artifact language: `CLAUDE.md` by `~/.claude/dpr/shared/templates/claude-md.md`, `docs/discovery.md` by `references/templates.md`, and 3–7 ADRs by `~/.claude/dpr/shared/templates/adr.md`. Lite mode: only `CLAUDE.md`, so read only its template.
 2. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: `CLAUDE.md` is about 100 lines or less, holds the token rules, does not repeat `docs/discovery.md` and names no path under `~/.claude` (the check in its template); every path it links exists; ADR numbers are sequential; the decisions in `docs/discovery.md` link to the ADRs instead of retelling them.
+3. **`docs/design.md`**, if its questions were settled here: delete those lines from its `## Questions for discovery`. Nothing else in it changes: a design rule that no longer holds is named to the user, for `/dpr-prototype`.
 
 ## 8. Handoff
 
 1. If `~/.claude/skills/dpr-roadmap/SKILL.md` does not exist, say that the next step is the roadmap skill, still to be written, and stop.
 2. Follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-roadmap`, inputs `docs/discovery.md` and `CLAUDE.md`. Lite mode: `/dpr-bootstrap` instead (a feature needs a repository and a check command), or `/dpr-feature` if the project already has them; input `CLAUDE.md`. There is no roadmap to hold a planned test, so say first that the test comes before it, with its threshold. Then stop.
+
+   **A product people look at or read, without `docs/design.md`:** the question gets one more option, `/dpr-prototype` before the next skill, input `docs/discovery.md` (lite mode: `CLAUDE.md`). Recommend it when the look, the texts or the tone decide whether the product works and are still open; otherwise it stands second.
 
 ## Revision mode
 
@@ -125,6 +129,7 @@ For a pivot or an extension of a project that already went through discovery (or
 Follow `~/.claude/dpr/shared/plan/rules.md` → Revision mode.
 
 - Read `CLAUDE.md`, the brief part of `docs/discovery.md` (stop at `## Audit`) and the ADR titles and statuses. If the project has a roadmap, read its table only.
+- Questions a prototype brought up: `docs/design.md` → its `## Questions for discovery`; they are the delta when nothing else is named.
 - The Demand block is part of the brief: no type in it, ask for the type; a finished test, record its status and result.
 - Affected items to name: decisions, ADRs, roadmap items.
 - Critic (step 5): when the delta changes scope, architecture or the realism verdict.

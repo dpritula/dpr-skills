@@ -38,7 +38,7 @@ On a `feat/`, `fix/` or `chore/` branch with no word about who asks: ask whether
 
 State in a few lines: the one question, the decision it blocks, and what will be done differently on each answer. **The same action on every answer: no spike is needed.** Say so and stop unless the user insists.
 
-A question that belongs to another skill goes there; the user starts it: the cause of a bug `/dpr-fix`, demand or what an audience wants `/dpr-idea`. How something should look, read or sound is a choice, not a proof: it goes to the user, or to the prototype station once it exists.
+A question that belongs to another skill goes there; the user starts it: the cause of a bug `/dpr-fix`, demand or what an audience wants `/dpr-idea`. How something should look, read or sound is a choice, not a proof: it goes to the user or to `/dpr-prototype`.
 
 ## 2. Name and place
 

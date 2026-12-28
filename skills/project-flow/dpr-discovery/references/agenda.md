@@ -27,7 +27,7 @@ The full checklist. For each project pick the relevant blocks and their order; p
 Often stated in the input: confirm instead of asking.
 - Platforms: web, mobile (native, cross-platform, PWA), desktop, CLI, API-only; offline needs.
 - Key screens or flows; responsive; accessibility level; languages (i18n/l10n), time zones, currencies.
-- Design system or UI kit; branding constraints.
+- Design system or UI kit; branding constraints. How it looks and sounds is not settled here: that is `/dpr-prototype`.
 - Product rules: confirmations for destructive actions, progress feedback for long operations, audit trail of user actions, settings with hints and defaults, empty and error states.
 
 ### 5. Data
