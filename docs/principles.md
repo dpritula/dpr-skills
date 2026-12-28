@@ -49,10 +49,10 @@ How the principles are carried out in every flow:
 | `/dpr-spike` (when needed) | What is the answer to this one question, and what proves it? |
 | `/dpr-feature`, `/dpr-fix`, `/dpr-chore` | How does one change get done right? |
 | `/dpr-explain` (at any point) | How is the project built, and why that way? |
-| release and operation (planned) | Is it ready to go live, and what does the live product tell us? |
+| `/dpr-release` | Is this version ready, how does it reach its users, and is it healthy there? |
 | `/dpr-retro` | What must change in the factory itself, and did the last change help? |
 
-Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. A station may prepare a release; the user merges it.
+Outside the factory: the cost of labour, merging pull requests, and syncing `main` and `develop`. `/dpr-release` prepares a release; the user merges it.
 
 ## Contracts
 
@@ -86,6 +86,12 @@ Runs at any point, for the roadmap, for work that waits, or for the user. It own
 ### Explain
 
 Runs at any point, on any project. Its page is derived and stays out of git: the facts live in the code, the specs and the ADRs, and where these disagree the page follows the code. It changes nothing: disagreements and bugs it meets go to a list for `/dpr-chore`, `/dpr-fix` or the user. The page serves a handover as it is; the change of owner (accounts, keys, payments) is nobody's yet.
+
+### Release
+
+Runs after merged changes, the first time as soon as there is somewhere to release to. It owns the readiness, the rollout, the rollback and the record of a version; `docs/release.md` says how this project is released, `docs/releases.md` what was released and how it went. The core is the same for every project; what differs by the way of delivery is an adapter, written only when a real project needs it.
+
+It builds and repairs nothing: missing infrastructure goes to `/dpr-chore`, a fault to `/dpr-fix`, an urgent one in a `hotfix/` branch. It reads the signals of the live product and names what they say about the plan; `/dpr-roadmap` changes the plan. Checks of the live product are started by the user until it is known which signals are worth a schedule.
 
 ### Journal of findings
 

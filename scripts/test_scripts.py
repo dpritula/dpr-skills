@@ -248,6 +248,10 @@ class Checks(TempCase):
         self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in sorted(found)], [("a", "Plan"), ("b", "Apply")])
         meta = {"a": ("api-limits: Spike", [], ""), **other}
         phases = audit.FLOWS["spike"]["phases"]
+        releases = {"r1": ("release-1.2.1: Release", [], ""), "r2": ("release-1.2.1: Close", [], ""),
+                    "r3": ("release-1.2.10: Release", [], "")}
+        found = audit.find_sessions(releases, "release-1.2.1", audit.FLOWS["release"]["phases"], exact=True)
+        self.assertEqual(found, {"r1", "r2"})
         found = audit.find_sessions(meta, "api-limits", phases)
         self.assertEqual([(s, audit.session_phase(s, meta, found, phases)) for s in found], [("a", "Research")])
 
@@ -337,6 +341,9 @@ class Learning(TempCase):
         self.assertEqual(self.rows()["api-limits"]["flow"], "spike")
         code, out = self.audit("explain-project-full-2026-01-01", "explain")
         self.assertEqual(code, 0, out)
+        code, out = self.audit("release-1.2.1", "release")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.rows()["release-1.2.1"]["flow"], "release")
         self.assertIn('No change "gone"', self.audit("lost", "fix", "--fix-of", "gone")[1])
         for wrong in (["--review-findings", "1", "--review-serious", "2"], ["--user-remarks", "-1"], ["--fix-of", "old"]):
             self.assertEqual(self.audit("pay", "feature", *wrong)[0], 2)

@@ -31,7 +31,7 @@ What depends on the writer:
 
 ## Conventions
 - Chat language: <..> · Artifact language (code, docs, specs, commits): <..>
-- Branches: main, develop; prefixes feat/, fix/, chore/, release/; PRs into develop
+- Branches: main, develop; prefixes feat/, fix/, chore/ (PRs into develop), release/, hotfix/ (PRs into main)
 - Roadmap: docs/roadmap.md (written by /dpr-roadmap)
 - Spec-driven workflow: <..>
 - Commits and pushes: <e.g. only on the user's command>

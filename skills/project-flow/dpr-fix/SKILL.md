@@ -1,6 +1,6 @@
 ---
 name: dpr-fix
-description: Fix a bug from a raw report to a pull request - complete the report by grilling, settle the expected behaviour with the user, branch from a fresh develop, reproduce, prove the root cause, size the fix, decide with the user on the fix variant and on OpenSpec, then fix with a regression test, review, update the affected artifacts, and commit, push and open a PR on command, with a token audit. A small fix stays in one session; a larger one goes to a new session on the model its difficulty needs. Works without git too. Invoke only on /dpr-fix.
+description: Fix a bug from a raw report to a pull request - complete the report by grilling, settle the expected behaviour with the user, branch from a fresh develop (an urgent production fix: from main), reproduce, prove the root cause, size the fix, decide with the user on the fix variant and on OpenSpec, then fix with a regression test, review, update the affected artifacts, and commit, push and open a PR on command, with a token audit. A small fix stays in one session; a larger one goes to a new session on the model its difficulty needs. Works without git too. Invoke only on /dpr-fix.
 disable-model-invocation: true
 argument-hint: "[what goes wrong, steps to reproduce, screenshots or video, an issue link]"
 ---
@@ -84,7 +84,7 @@ If the variants depend on the cause, go on with steps 4–7, which edit nothing,
 
 Derive a kebab-case name of 2–4 words from the wrong behaviour (`duplicate-invoice-rows`, not `fix-bug`). Do not ask; the user can rename it. Then follow `flow/start.md` with the prefix `fix/`.
 
-Every fix starts from `develop`, an urgent production one too: releasing it to `main` is the user's job. Say so when the report is about production.
+**The fault is in production:** ask whether it can wait for the next release, unless the report says so. It cannot: the prefix is `hotfix/` and the base `main`, by `~/.claude/dpr/shared/git-flow.md` → An urgent fix. It can: `fix/` from `develop`, as always.
 
 ## 5. Reproduce
 
@@ -97,7 +97,7 @@ On the fresh branch, by the cheapest means that shows the real failure:
 
 Keep the failing test or the script in the work folder (the tree stays clean) with the observed output. Check the failure is the reported one, not a similar one.
 
-- **Already fixed on `develop`:** find the commit that fixed it, tell the user, stop. Offer to add the missing regression test.
+- **Already fixed on `develop`:** find the commit that fixed it, tell the user, stop. Offer to add the missing regression test. On a `hotfix/` branch look there too (`git log main..develop -- <files>`): a fix found is the proposed fix of step 8, brought over with `git cherry-pick --no-commit`.
 - **Not reproduced:** vary data, role, timing, version and environment, then go back to the user once with sharper questions. Still not: go on with step 6 from the code and logs, and at step 8 show the hypotheses with their evidence and ask: add diagnostics and wait for the next case; collect named data from the user; or fix a cause proven by the code alone. Recommend by the strength of the evidence. A fix made this way is marked "not reproduced" in the brief, the commit and the pull request.
 
 ## 6. Find the root cause
@@ -143,7 +143,7 @@ Then one round of cards (`grilling.md`), only those that apply:
 `flow/brief.md` gives its form, the common sections and the self-check: could someone who reads only the brief and its Context make the fix without repeating the diagnosis? The refuted hypotheses go to the Decision trail, one line each. Header line and own sections:
 
 ```markdown
-Branch: <fix/name (from develop @ hash) | in place, backup at path> · Size: <S|M|L> · OpenSpec: <yes|no: reason> · Code: <model>, <effort> · Issue: <#n | none>
+Branch: <fix/name (from develop @ hash) | hotfix/name (from main @ hash) | in place, backup at path> · Size: <S|M|L> · OpenSpec: <yes|no: reason> · Code: <model>, <effort> · Issue: <#n | none>
 
 ## Problem
 <actual behaviour, who is affected: 2–4 sentences; what the attachments show>

@@ -57,7 +57,7 @@ Technical blocks only. For each block: skip what the artifacts settle (state it 
 - Where specs and ADRs split (specs: requirements; ADRs: decisions); archive handling (`.ignore`).
 
 ## 10. Git and GitHub
-- Branches: fixed by `~/.claude/dpr/shared/git-flow.md` (`main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`; the bootstrap branch is `chore/bootstrap`), not discussed; Conventional Commits, commit and push rule (default: only on the user's command).
+- Branches: fixed by `~/.claude/dpr/shared/git-flow.md` (`main`, `develop`, `feat/`, `fix/`, `chore/`, `release/`, `hotfix/`; the bootstrap branch is `chore/bootstrap`), not discussed; Conventional Commits, commit and push rule (default: only on the user's command).
 - `.gitattributes` and line endings (LF in the repository, and how Windows checkouts behave), `.gitignore` for the stack.
 - LICENSE: the choice is asked (client or commercial work often means none or proprietary); copyright holder.
 - PR template: the checklist (spec, tests, ADR if a decision changed, docs).

@@ -99,12 +99,12 @@ Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 ## Revision mode
 
-When discovery was revised, a milestone is done (detail the next one from Later), a spike answered no or could not prove its answer, priorities or scope changed, or the user asks.
+When discovery was revised, a milestone is done (detail the next one from Later), a spike answered no or could not prove its answer, a release brought signals that touch the plan, priorities or scope changed, or the user asks.
 
 Follow `~/.claude/dpr/shared/plan/rules.md` → Revision mode.
 
 - Read `references/draft.md`; `references/planning.md` before you change any phase.
-- Read the roadmap's overview table and the cards of phases that are not done; `docs/discovery.md` up to `## Audit`, plus its latest `### Revision` entry if discovery was revised; the file in `docs/spikes/` that a `Postponed` row or a done spike names.
+- Read the roadmap's overview table and the cards of phases that are not done; `docs/discovery.md` up to `## Audit`, plus its latest `### Revision` entry if discovery was revised; the file in `docs/spikes/` that a `Postponed` row or a done spike names; the entries of `docs/releases.md` written since the last revision.
 - Affected items to name: phases and milestones.
 - Never change Done rows or any number. A dropped phase keeps its row as `Dropped: <reason>` or `Merged into #N`; a new phase takes the next free number. A phase in progress belongs to the run of its skill: change its scope only with the user's explicit yes. A phase put off is `Postponed: <reason>`; one that waits for something other than its order is `Waits for #N`; back in the plan, its status is emptied.
 - A roadmap of an older version (no Skill column, sizes in letters) is read by `~/.claude/dpr/shared/handoff.md` → The next phase of a roadmap. When you write the revision, bring the overview and the cards of the phases that are not done to the current form, and say so in the file plan.
