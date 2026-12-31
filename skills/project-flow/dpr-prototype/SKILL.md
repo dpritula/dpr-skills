@@ -127,7 +127,7 @@ In a git repository, say that the files are not committed and that the next feat
 
 | Situation | Next |
 |---|---|
-| `docs/design.md` has questions for discovery | `/dpr-discovery`, input `docs/design.md`: a revision, or its first run after `/dpr-idea` |
+| `docs/design.md` has questions for discovery | `/dpr-discovery`, input `docs/design.md`: a revision, or its first run after `/dpr-hunch` or `/dpr-idea` |
 | No `docs/discovery.md` yet | the same; material for a demand test: first the user's test, then discovery with its result |
 | No questions, no roadmap | `/dpr-roadmap` |
 | A roadmap exists | nothing to start: name the phases whose screens change |

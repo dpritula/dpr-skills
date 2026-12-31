@@ -47,7 +47,7 @@ For whoever picks a phase of a `/dpr-roadmap` roadmap or names the next one. Rea
 
 ## The next skill
 
-When a skill is over and the next one of the chain follows (`/dpr-idea`, optional → `/dpr-discovery` → `/dpr-prototype`, optional → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`, `/dpr-spike`). The same steps 1–5, with these differences:
+When a skill is over and the next one of the chain follows (`/dpr-hunch` or `/dpr-idea`, optional → `/dpr-discovery` → `/dpr-prototype`, optional → `/dpr-roadmap` → `/dpr-bootstrap` → `/dpr-feature`, `/dpr-fix`, `/dpr-chore`, `/dpr-spike`). The same steps 1–5, with these differences:
 
 - With a roadmap, the skill after `/dpr-bootstrap` or `/dpr-roadmap` is the one of the next phase (above).
 - The question: start `/<next skill>` in a new session (recommended), or "later, myself".

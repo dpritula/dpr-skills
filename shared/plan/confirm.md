@@ -1,6 +1,6 @@
 # Plan: the final yes and after it
 
-Shared by `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/confirm.md`). Read at the confirmation step. The skill gives the content of each point.
+Shared by `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/confirm.md`). Read at the confirmation step. The skill gives the content of each point.
 
 ## Before the yes
 

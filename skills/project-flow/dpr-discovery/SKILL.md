@@ -11,9 +11,9 @@ The user's input (`$ARGUMENTS`) is usually raw: an idea, scattered thoughts, wis
 
 ## Boundaries
 
-Discovery is autonomous: it works from the user's input alone, and uses an idea brief only when `/dpr-idea` has left `docs/idea.md` in the project folder (step 0).
+Discovery is autonomous: it works from the user's input alone, and uses an idea brief only when `/dpr-hunch` or `/dpr-idea` has left `docs/idea.md` in the project folder (step 0).
 
-It does no market research: it records which assumption about demand the project stands on and how to test it cheaply, as far as the project type asks (`~/.claude/dpr/shared/demand.md`). Evidence from outside sources is the work of `/dpr-idea`.
+It does no market research: it records which assumption about demand the project stands on and how to test it cheaply, as far as the project type asks (`~/.claude/dpr/shared/demand.md`). Evidence from outside sources is the work of `/dpr-hunch` and `/dpr-idea`.
 
 Discovery only talks and, at the end, writes files. It never runs `git init`, never initializes tools (OpenSpec, package managers, CI), never writes code: that is `/dpr-bootstrap`.
 
@@ -36,7 +36,7 @@ Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a 
 1. Follow `~/.claude/dpr/shared/plan/rules.md` → Preflight. The model's reason: discovery is the phase where mistakes cost the most. The draft's state: blocks done, the current one, open items.
 2. **Revision mode.** If the folder already has `CLAUDE.md` or `docs/discovery.md`, follow "Revision mode" below instead of a fresh run.
 3. **Existing code** (a prototype): a quick sweep with the Explore agent (stack, structure, what works, what is clearly throwaway). One paragraph into the draft. No audit.
-4. **Idea brief.** If `docs/idea.md` exists (written by `/dpr-idea`), read it; never read `docs/idea-research.md`. Its Demand block is taken over as it stands, with any test results the user brings, and its other settled sections (customer and problem, competitors, positioning, money model, viability, size) prefill block 1 and the analogues of block 3: state them in the opening message as understood, ask only for corrections and for what its `## For discovery` lists as open. Its size is the starting size. Its assumptions enter the draft as "from idea". Without `docs/idea.md`, the user's input is the source of truth and every step below runs as written; never ask for an idea brief. A resumed draft: check whether `docs/idea.md` has appeared since.
+4. **Idea brief.** If `docs/idea.md` exists (its Written by line names `/dpr-hunch` or `/dpr-idea`; without the line, `/dpr-idea`), read it; never read `docs/idea-research.md`. Its Demand block is taken over as it stands (a link inside it now points to `idea.md#<section>`), with any test results the user brings; a test still planned: ask once whether it, or its first step, was run. Its other settled sections (customer and problem, competitors, positioning, money model, viability, size) prefill block 1 and the analogues of block 3: state them in the opening message as understood, ask only for corrections and for what its `## For discovery` lists as open. Its size is the starting size. A brief of `/dpr-hunch` has no size and no economics: size the project yourself in step 1 and, for a commercial one, ask for the money model; its Prospects and Growth are context, not requirements. Its assumptions enter the draft as "from idea". Without `docs/idea.md`, the user's input is the source of truth and every step below runs as written; never ask for an idea brief. A resumed draft: check whether `docs/idea.md` has appeared since.
 5. **Design rules.** If `docs/design.md` exists (written by `/dpr-prototype`, which may run before discovery), read its question and answer, its character and `## Questions for discovery`. Look, wording and tone are settled there: block 4 of the agenda does not ask about them. Its questions join the agenda.
 6. Read `~/.claude/dpr/shared/demand.md`, `references/agenda.md` and `references/draft.md`.
 
@@ -60,10 +60,10 @@ Full run: create the draft (`references/draft.md`).
 
 In **client mode** the budget covers timeline and the cost of infrastructure and paid vendors; for an own project, timeline and infrastructure and services. Never estimate the cost of labour: the user agrees that with the client.
 
-**Demand**, right after the type: ask the type's question, if it has one; if a check is wanted or the project is commercial, also what is already known about demand, unless the input says it. Fill the Demand block from the answers. When a check is wanted (a yes to the type's question counts) or the project is commercial, and the evidence is weak: one card, **once in the session**:
+**Demand**, right after the type (with a block from `docs/idea.md` skip all of this paragraph and the card: the brief is the answer): ask the type's question, if it has one; if a check is wanted or the project is commercial, also what is already known about demand, unless the input says it. Fill the Demand block from the answers. When a check is wanted (a yes to the type's question counts) or the project is commercial, and the evidence is weak: one card, **once in the session**:
 
 - go on, with the cheap test in the plan (recommended);
-- first look for real evidence in outside sources with `/dpr-idea`: pause here, the draft keeps everything; the brief it leaves is picked up on resuming, once `docs/idea.md` is in this folder;
+- first look for real evidence in outside sources, with `/dpr-idea` for a commercial project, with `/dpr-hunch` for any other: pause here, the draft keeps everything; the brief it leaves is picked up on resuming, once `docs/idea.md` is in this folder;
 - (not commercial) go on without a check.
 
 Whatever the answer, do not return to it; back without a brief, go on with the cheap test. An internal, personal or learning project gets this card only if the user asks for a check.

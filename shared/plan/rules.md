@@ -1,12 +1,12 @@
 # Plan: ground rules
 
-Shared by the skills that plan a project, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/rules.md`). Read before the first step, and again after a compaction. The skill adds its own rules and wins where it says more.
+Shared by the skills that plan a project, `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` (installed at `~/.claude/dpr/shared/plan/rules.md`). Read before the first step, and again after a compaction. The skill adds its own rules and wins where it says more.
 
 ## Ground rules
 
 - **Nothing in the project before the final yes.** Until then you and your subagents write only to the work folder.
 - **Work folder:** `~/.claude/dpr/work/<key>/<skill>/`, where `<skill>` is the name of this skill (`dpr-idea`) and `<key>` is the project folder's absolute path with every character other than a letter or digit replaced by `-` (e.g. `C--Projects-Foo`).
-- **Languages.** Chat and artifact languages come from the project's `CLAUDE.md` → Conventions, else from the profile, else: chat in the user's language, artifacts in English. Skill references are in English; translate what you show.
+- **Languages.** Chat and artifact languages come from the project's `CLAUDE.md` → Conventions, else from the profile, else: chat in the user's language, artifacts in English. `/dpr-hunch` and `/dpr-idea` run from any folder, whose `CLAUDE.md` may be another project's: they take the artifact language from the profile and, without one, ask. Skill references are in English; translate what you show.
 - **Profile.** `~/.claude/dpr/profile.md`, if it exists, holds the user's standing preferences. It shapes your recommended options when they fit the project; the alternatives always stay. The project's `CLAUDE.md`, artifacts and ADRs win over it. Where you recommend against it, say why in one line.
 - **Cards** follow `~/.claude/dpr/shared/grilling.md`: card format, high / normal / low stakes, checkpoints with the "decided without asking" list, honest recommendations, the rubber-stamp watch.
 - **"I don't know"** is never a blocker: record your recommended value as an assumption tagged `[risk]` and go on.

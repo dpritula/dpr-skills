@@ -1,6 +1,6 @@
 # dpr profile
 
-The user's standing preferences, read by the dpr skills (`/dpr-idea`, `/dpr-discovery`, `/dpr-feature`, ...). They decide the recommended option when they fit the project; the alternatives always stay. A project's own `CLAUDE.md`, docs and ADRs win over this file. Keep it short: stable preferences only, no project facts.
+The user's standing preferences, read by the dpr skills (`/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-feature`, ...). They decide the recommended option when they fit the project; the alternatives always stay. A project's own `CLAUDE.md`, docs and ADRs win over this file. Keep it short: stable preferences only, no project facts.
 
 ## Team and process
 - Team: solo (sometimes a small team) plus AI agents.

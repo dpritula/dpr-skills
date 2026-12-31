@@ -16,7 +16,7 @@ First audit: 2026-12-27, all skills, shared rules and scripts read; numbers from
 
 | # | Finding | Fix | P |
 |---|---|---|---|
-| B7 | `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype` and `/dpr-roadmap` write nothing to the journal: the user's remarks about them are lost | keep the remarks in the draft and write them to the journal after the final yes, when the project may be touched (`shared/plan/confirm.md`) | 11 |
+| B7 | `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype` and `/dpr-roadmap` write nothing to the journal: the user's remarks about them are lost | keep the remarks in the draft and write them to the journal after the final yes, when the project may be touched (`shared/plan/confirm.md`) | 11 |
 | B8 | Nothing says that a page of `/dpr-explain` is out of date until the skill is started | after the first real updates: one line in `shared/flow/finish.md` when a milestone closes and a page exists, if pages prove to be used | 11 |
 
 ## Order

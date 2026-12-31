@@ -1,23 +1,22 @@
 # Artifact templates
 
-Read at step 10. Write in the artifact language. Plain language throughout: a reader new to the domain must follow it. No feature list, MVP scope or stack: those belong to discovery. Founder facts appear as constraints, never as personal data (names, contacts, exact income). Sections and lines marked (commercial) or (researched) are left out when the project is not commercial or its demand was not researched.
+Read at step 10, after `~/.claude/dpr/shared/templates/idea.md`: that file holds the form of the sections marked "shared" below, this one the order and the skill's own sections. Sections and lines marked (commercial) or (researched) are left out when the project is not commercial or its demand was not researched.
 
 ## docs/idea.md
 
-The brief: for the user and for `/dpr-discovery`, which reads only this file. Target 200–300 lines. Link to `docs/idea-research.md#<heading>` for evidence instead of repeating it.
+Target 200–300 lines.
 
 ```markdown
 # Idea: <name>
+<shared: Written by>
 
 ## Summary
-<one paragraph in plain words: what, for whom, the pain, why they need it (commercial: why they pay), how they find it>
+<shared; the skill's lines:>
 Verdict: <viable | viable with caveats | not viable> · Size: <S|M|L|XL>
 (commercial) Realistic net at month 12: <range> · Threshold reached: <month n | not within 12 months>
-Next step: <discovery | validation test first>
 
 ## Demand
-<the block of `~/.claude/dpr/shared/demand.md`, all six lines; with research, the Evidence line is a summary linking to the section below;
-for a commercial idea the Test line names the economics assumptions it checks>
+<shared; for a commercial idea the Test line names the economics assumptions it checks>
 
 ## Constraints
 <the founder constraints that shaped the choice: capacity and allowed sizes, horizon, markets and languages,
@@ -28,8 +27,7 @@ hard no, (commercial) payment rails and the money threshold; a few lines>
 typical day around the problem, seasonality, regulation in one line; then a glossary of 5–15 terms>
 
 ## Customer and problem
-<the first segment precisely; the problem in their words; how acute and how frequent it is;
-how they solve it today, what it costs them, and why the current solutions fail them>
+<shared>
 
 ## Evidence of demand
 (researched)
@@ -38,11 +36,10 @@ the strongest signals with numbers, each with a link to the research; what users
 as demand and not as a feature list; what is proven, what is not yet, which sources could not be read>
 
 ## Competitors and niche
-<table: competitor · price · strength · weakness; then the gap this idea takes and the dangerous competitor>
+<shared>
 
 ## Positioning
-<value proposition in one sentence; why us over each alternative; platform and form (app, SaaS, bot, ...),
-as a product decision, not a stack; what the first version must prove>
+<shared>
 
 ## Monetization
 (commercial)
@@ -70,7 +67,7 @@ comparable products as a ceiling; the base rate; time to first money>
 <the pre-mortem; the critic's key points with fixes or cheap tests; where we disagree and why>
 
 ## Risks
-<each: the risk, its likelihood and impact in words, the mitigation or the test; every [risk] assumption>
+<shared>
 
 ## Go-to-market
 (commercial or researched; without money for a non-commercial project)
@@ -81,22 +78,19 @@ the first 10 customers: named places and the exact approach; launch plan; pricin
 <weeks 1–4, 5–8, 9–12: actions and the metric to watch, with go / pivot / stop signals>
 
 ## For discovery
-<settled here and not to be re-asked: the Demand block, customer, problem, competitors, positioning, (commercial) money model;
-open for discovery: questions research could not settle, each one line>
+<shared>
 
 ## Assumptions
-<numbered, with tags>
+<shared>
 ```
 
 ## docs/idea-research.md
-
-The evidence. Not read by discovery.
 
 ```markdown
 # Idea research: <name>
 
 ## Sources
-<numbered list: title, URL, date read; the brief cites these numbers>
+<shared>
 
 ## Competitors
 <the full table from the deep dive>
@@ -118,13 +112,10 @@ The evidence. Not read by discovery.
 <each: the idea, its score, why it stopped; a backlog for a later run>
 
 ## Research reports
-<the report files verbatim, concatenated by a shell command, each under its own heading>
+<shared>
 
 ## Audit
-### Raw input
+<shared; after Raw input:>
 ### Founder answers
 <as constraints, no personal data>
-### Decision trail
-### Critic review
-<verbatim>
 ```
