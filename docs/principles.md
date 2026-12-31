@@ -41,7 +41,8 @@ How the principles are carried out in every flow:
 
 | Station | The question it owns |
 |---|---|
-| `/dpr-idea` (optional) | Is there demand or an audience, and for what? |
+| `/dpr-hunch` (optional) | Is there anything in this one thought, and what is its strongest form? |
+| `/dpr-idea` (optional) | What is worth building, because people need it and, for a commercial project, pay enough for it? |
 | `/dpr-discovery` | What do we build, under which constraints, and what do we assume? |
 | `/dpr-prototype` (optional) | How does it look, read and feel? |
 | `/dpr-roadmap` | In which order and in which pieces? |
@@ -58,7 +59,7 @@ Outside the factory: the cost of labour, merging pull requests, and syncing `mai
 
 ### Project type and demand
 
-The first station that runs asks for the project type and records it; later ones read it. The type sets a default, which the user can change:
+The first station that runs asks for the project type and records it; later ones read it. `/dpr-hunch` only guesses it at the start and settles it after the research, which may change it. The type sets a default, which the user can change:
 
 | Type | Demand by default |
 |---|---|
@@ -69,11 +70,25 @@ The first station that runs asks for the project type and records it; later ones
 
 One **Demand** block, of the same form everywhere, joins the stations: type, for whom, the assumption, evidence and its strength, the test and its threshold.
 
+- **Hunch** looks for evidence that one given thought has money, a need or an interest behind it. Starting it is the yes to the search. No economics.
 - **Idea** looks for evidence in outside sources: pains, market or audience, competitors, economics.
-- **Discovery** records the assumption the project stands on, the cheapest test and its threshold. It takes the block from `docs/idea.md` when that exists, otherwise fills it from the user's words. It does no market research; if evidence is wanted, it offers `/dpr-idea`.
+- **Discovery** records the assumption the project stands on, the cheapest test and its threshold. It takes the block from `docs/idea.md` when that exists, whichever station wrote it, otherwise fills it from the user's words. It does no market research; if evidence is wanted, it offers `/dpr-idea` for a commercial project and `/dpr-hunch` for the others. Evidence that was already searched for is not searched for again.
 - **Roadmap** puts the test into the plan. It does not judge demand.
 
 All other stations are agnostic to the type.
+
+### Hunch and idea
+
+Both may run before discovery and leave the same `docs/idea.md`, which names its author. A project rarely needs both.
+
+| | `/dpr-hunch` | `/dpr-idea` |
+|---|---|---|
+| Starts from | one thought, always | an idea, a domain or nothing |
+| Bar | one proven pillar of three: money, need, interest | a pain that passes a strict bar; for a commercial project also an income threshold |
+| Money | what similar products charge, in words | economics in three scenarios |
+| Ends with | take, not proven or reject | the best of several candidates, with go-to-market |
+
+Hunch develops and judges the thought it is given and never looks for another one from scratch. An idea that lives on people's interest, not on a pain, belongs there. When the money pillar is proven and the user wants the income worked out, the brief goes on to idea, which checks it against its own bar.
 
 ### Prototype
 

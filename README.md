@@ -21,6 +21,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
                                                        →  /dpr-release  →  back to /dpr-roadmap
                                                           a version in production, watched
 
+/dpr-hunch, optional, instead of /dpr-idea when there is one thought to check: is there anything in it
 /dpr-prototype, optional, before the roadmap: how the product looks, reads and feels
 /dpr-spike, at any point: one question answered with evidence
 /dpr-explain, at any point: a page that explains the project
@@ -28,6 +29,7 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 
 | Skill | Status | In one line |
 |---|---|---|
+| `/dpr-hunch` | new, untried | Optional: one raw thought developed and checked against free sources; a verdict: take, not proven or reject. |
 | `/dpr-idea` | new, untried | Optional: finds an idea worth building, with market evidence and go-to-market; economics for commercial projects. |
 | `/dpr-discovery` | used once | From a raw idea to requirements, first decisions and a `CLAUDE.md`. |
 | `/dpr-prototype` | new, untried | Optional, between discovery and roadmap: three directions for the look, texts and tone, simple prototypes, and design rules the features follow. |
@@ -42,6 +44,17 @@ In short: clarity before code, one owner per question, evidence over plausibilit
 | `/dpr-release` | new, untried | One version from readiness to production, watched over an agreed window, with a rehearsed way back and signals for the roadmap. |
 
 Each skill is started by its slash command only; none starts the next one without the user's yes.
+
+### `/dpr-hunch`
+
+Optional, before discovery: is there anything in this one thought, and what is its strongest form? Lighter than `/dpr-idea`: no founder block, no long-list, no economics and no income threshold. It fits ideas that live on people's interest as well as those that solve a pain.
+
+- **Input:** one thought, from a phrase to a long description. Without one there is nothing to check: that is `/dpr-idea`.
+- **Course:** a short grilling; a quick scouting; the thought and 2–4 stronger variants, of which the user picks one or stops here; a deep search by up to four parallel subagents; a second grilling on what only the user can settle.
+- **Bar:** one proven pillar of three: *money* (people already pay), *need* (what exists fails them) or *interest* (they give it their time). Proven means two independent signals of different kinds, a fresh one among them; for interest, at least one is about a similar product, not just the subject.
+- **Sources:** free ones only: search demand, communities, stores and reviews, open source, social networks, ad libraries, prices, past attempts. The user may sign in to some of them in the built-in browser, or skip that; what could not be read is named, and never counts as "nobody needs it".
+- **Verdict:** take, not proven (with the exact gap and one cheap test) or reject (with sources, what could change it and the nearest living variant). A fresh Opus subagent tries to overturn it in both directions.
+- **Output:** a summary in the chat; only after an explicit yes, `docs/idea.md` and `docs/idea-research.md` in a project folder, in the form discovery reads. A rejected idea leaves a short note only if the user wants one.
 
 ### `/dpr-idea`
 
@@ -59,9 +72,9 @@ Optional, before discovery: what to build and why someone needs it. The project 
 
 The start of an M/L/XL project: a discovery session like the one between a developer's and a client's representatives.
 
-- **Input:** raw, unstructured thoughts about the idea; optionally files or links, or the brief `docs/idea.md` from `/dpr-idea`, which settles the problem, demand and analogues. The client is the user, or a real client whose answers the user relays.
+- **Input:** raw, unstructured thoughts about the idea; optionally files or links, or the brief `docs/idea.md` from `/dpr-hunch` or `/dpr-idea`, which settles the problem, demand and analogues. The client is the user, or a real client whose answers the user relays.
 - **Grilling** over an agenda picked from a checklist of 14 blocks: the project type, problem and goals, demand as far as the type asks, users and domain, scope and analogues, UI/UX and platforms, data, architecture and stack, integrations, load, security (a lite threat model), reliability and operations, costs, the AI-assisted development process and its token economy, LLM use in the product, and an edge-case sweep. Blockers are named at once; an "I don't know" becomes an assumption flagged as a risk.
-- **Demand:** no market research; the assumption the project stands on, its cheapest test and the threshold. If the user wants real evidence, `/dpr-idea` is offered once.
+- **Demand:** no market research; the assumption the project stands on, its cheapest test and the threshold. If the user wants real evidence, `/dpr-idea` (commercial) or `/dpr-hunch` (any other type) is offered once, unless the brief already holds the result of such a search.
 - **Realism:** a verdict on feasibility, for a commercial project on demand too, a size, a timeline range for the declared team, complexity drivers and what to cut, monthly costs of infrastructure and vendors (dated, with sources; never the cost of labour).
 - **Independent review:** a fresh Opus subagent reads only the draft and writes the pros and contras (5–10 each); the session adds its own view and marks disagreements.
 - **Output, only after an explicit yes at the very end:** `CLAUDE.md` (conventions the later skills read, stack, architecture and product rules), `docs/discovery.md` (the brief for the roadmap, with an audit trail of where each decision came from) and 3–7 ADRs for the decisions that are hard to reverse.
@@ -211,11 +224,13 @@ What must change in the factory itself, and did the last change help? Run in a c
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.
-- `plan/`: what `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
+- `plan/`: what `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap` have in common:
   - `rules.md`: ground rules, the draft and its work folder (`~/.claude/dpr/work/<project>/<skill>/`), session commands, the start of a session and the course of its rounds;
-  - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update.
-- `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
-- `templates/`: the forms of files that more than one skill writes into a project: `claude-md.md` (the project's `CLAUDE.md`) and `adr.md`.
+  - `critic.md`: starting the independent critic and settling its answer; `confirm.md`: the final yes, the steps after writing, the profile update;
+  - `project-folder.md`: where `/dpr-hunch` and `/dpr-idea` put a new project, and the way on to discovery.
+- `research/`: how `/dpr-hunch` and `/dpr-idea` start research subagents and the rules every one gets (`subagents.md`); the source groups and what does not count as evidence (`sources.md`).
+- `demand.md`: the project types, what each has to prove about demand, and the one form of the Demand block that `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` hand over.
+- `templates/`: the forms of files that more than one skill writes into a project: `claude-md.md` (the project's `CLAUDE.md`), `adr.md` and `idea.md` (the common sections of `docs/idea.md`).
 - `live.md`: how `/dpr-chore` and `/dpr-release` touch live systems: reading is free, a change is one step with a backup, a yes, a check and a way back.
 - `architecture.md`: the default architecture; `edge-cases.md`: what every plan and feature is checked against.
 - `grilling.md`: card discipline for every grilling. High-stakes questions are marked and asked with their consequences, at most two per round; low-stakes points are decided and listed at checkpoints for a quick review; recommendations admit low confidence; a streak of accepted defaults triggers one warning before the next expensive decision.

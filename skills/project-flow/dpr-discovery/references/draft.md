@@ -11,7 +11,7 @@
 Folder: <absolute path> · Type: <per shared/demand.md> · Mode: own | client (<client>) · Size: <S|M|L|XL> (lite | full | revision)
 Team: <who, capacity> · Horizon: <...> · Languages: chat <..>, artifacts <..>
 Agenda: [x] Problem and goals · [>] Users, scenarios and domain · [ ] ... · N/A: <block> (<reason>)
-Round: <n> · `/dpr-idea` offered: no | yes, <answer> · Questionnaires: client-questions-1.md (sent | answered)
+Round: <n> · Search for evidence offered: no | yes, <answer> · Questionnaires: client-questions-1.md (sent | answered)
 
 ## Brief
 <the future sections of docs/discovery.md, under these headings (## level), filled as

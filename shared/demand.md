@@ -1,12 +1,12 @@
 # Project type and demand
 
-Shared by `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` (installed at `~/.claude/dpr/shared/demand.md`). Read at the preflight. It settles how much a project has to prove about demand, and the one form in which the skills hand that over.
+Shared by `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery` and `/dpr-roadmap` (installed at `~/.claude/dpr/shared/demand.md`). Read at the preflight. It settles how much a project has to prove about demand, and the one form in which the skills hand that over.
 
 ## The type
 
 **Look for it first**, in this order: the `## Demand` block of `docs/discovery.md`, then of `docs/idea.md`, then the Demand lines of `CLAUDE.md` → Scope (a lite discovery), then the block of `docs/roadmap.md` (a roadmap made without discovery), then the draft of a discovery paused in this folder (`~/.claude/dpr/work/<key>/dpr-discovery/draft.md`). Found: state it as understood and do not ask again.
 
-**Not found: ask**, always, even when the input makes it obvious: one card in the first round, your guess first with one line of why. The answer goes into the draft at once and into the skill's own artifact at the end.
+**Not found: ask**, always, even when the input makes it obvious: one card in the first round, your guess first with one line of why. The answer goes into the draft at once and into the skill's own artifact at the end. In `/dpr-hunch` the guess stands in the opening message and the card comes after the research, which may change it.
 
 | Type | What it is |
 |---|---|
@@ -28,6 +28,7 @@ A mixed case takes the type that decides whether the project lives; name the oth
 
 - These are defaults. The user may change any of them, also later; record the change in the Type line and follow it.
 - Ask the type's question right after the type is known, once. An answer already in the block is not asked again.
+- **Starting `/dpr-hunch` is the yes** to the check of demand: it does not ask the type's question, looks for the evidence and names a test for every type. It never does economics, not even for a commercial project.
 - **What the type does not ask for is not a gap**: no red flag, no contra, no `[risk]`, no lower verdict because of it. The last type gets no question about demand and no offer to check it.
 
 ## The Demand block
@@ -59,9 +60,9 @@ For **internal, personal or learning** the Threshold is the answer to "How will 
 
 | Strength | When |
 |---|---|
-| strong | People pay now for a poor product or for manual work (non-commercial: they already use or maintain a poor substitute), and the user can reach them |
-| medium | Independent sources confirm the need, but the money (non-commercial: the use) is only promised or the reach is unproven |
-| weak | An opinion, a hope or a few signals; so is a commercial idea with nothing but the user's word, and a wanted check with no evidence gathered yet |
+| strong | People pay now for a poor product or for manual work (non-commercial: they already use or maintain a poor substitute), and the user can reach them. An idea that stands on interest: people regularly use similar products, and the user can reach them |
+| medium | Independent sources confirm the need, but the money (non-commercial: the use) is only promised or the reach is unproven. An idea that stands on interest: it passed the bar of `/dpr-hunch`, but regular use or the reach is unproven. A commercial idea with a proven need or interest and no proof of paying is medium at most: its Assumption is that these people will pay, its Test measures a step towards paying |
+| weak | An opinion, a hope or a few signals; so is a commercial idea with nothing but the user's word, a wanted check with no evidence gathered yet, and a thought `/dpr-hunch` found not proven |
 | client's words | Client work without a check |
 | not checked | Any other type without a check |
 
@@ -71,8 +72,9 @@ For **internal, personal or learning** the Threshold is the answer to "How will 
 
 | Skill | Its part |
 |---|---|
-| `/dpr-idea` | Looks for the evidence in outside sources and fills the block from it |
-| `/dpr-discovery` | Takes the block from `docs/idea.md`, or fills it from the user's words: the assumption, its cheapest test, the threshold. No market research; a fact met while looking at analogues may be noted as evidence with its source |
+| `/dpr-hunch` | Looks for evidence behind one thought (money, need or interest) and fills the block from it |
+| `/dpr-idea` | Looks for the evidence in outside sources and fills the block from it. A block left by `/dpr-hunch` is its starting point and is checked against its own bar |
+| `/dpr-discovery` | Takes the block from `docs/idea.md`, whoever wrote it, or fills it from the user's words: the assumption, its cheapest test, the threshold. No market research; a fact met while looking at analogues may be noted as evidence with its source |
 | `/dpr-roadmap` | Puts a planned test into the plan. Does not judge demand |
 
 An older project may have a Validation section instead of the block: read it as the evidence, test and threshold, and ask only for the type.
