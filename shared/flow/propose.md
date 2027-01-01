@@ -10,7 +10,12 @@ The brief is the result of work the user already went through: do not ask again 
 
 ## 2. Read the brief
 
-Read the brief up to the `## Audit` line; the audit is not for this phase. Then read what its Context points to, and only that: find each anchor with `grep -n` and read that section or symbol with offset and limit, not the whole file.
+Read the brief up to the `## Audit` line; the audit is not for this phase. Then run `bash ~/.claude/dpr/shared/scripts/check_context.sh <brief path>`: a line it prints no longer matches the code, so read that source and correct the brief. Take each Context line by what it asks for:
+
+- **The line states the fact** (`as is`): use it as it stands, quotes verbatim. An artifact needs more than the line says: open the source, never fill the gap by a guess.
+- **The change edits this code, or the line only points:** find the anchor with `grep -n` and read that section or symbol with offset and limit.
+
+No file is printed whole, with `cat` or a Read without a range, unless it is short and the change rewrites most of it. The session that wrote the brief has read this code already.
 
 Search beyond the pointers only for what the brief does not cover. Add each source you had to find this way to the Context as a new pointer, in the same form, so the gap is visible and the record complete.
 
@@ -49,6 +54,8 @@ Shorter never means vaguer. The subagents do not read the brief: whatever they n
    ```bash
    bash ~/.claude/dpr/shared/scripts/check_scenarios.sh <name> tasks
    ```
+
+4. **Nothing lost or changed on the way.** Go through the brief from the top to `## Context`, statement by statement: each decision, edge case, non-goal and assumption, and each `as is` fact a task relies on, stands in a spec, the design or a task with the same meaning, numbers and names. Add what is missing; correct what was softened, widened or reworded into something else. A departure you made on purpose goes to step 5.
 
 ## 5. Present for review
 

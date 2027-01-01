@@ -129,7 +129,7 @@ One feature, from grilling to pull request, in three sessions:
 | 3. Apply | Sonnet as a conductor | task groups implemented by fresh subagents on the model each group needs, tests first; a fresh Opus review; the user checks the result |
 | 4. Finish | the apply session | the change archived, commit, push and pull request on the user's command, then a token and cost audit with insights on what was efficient and what was overhead |
 
-- **Sizes:** S (one module, up to about 1000 changed lines, no migration or new external contract) takes a light path in one session with two stops (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
+- **Sizes:** S (one module, up to about 1000 changed lines, no migration or new external contract) takes a light path in one session with three stops: the plan, the artifacts, the result (a mini-spec without a design doc, implementation and tests in place, a short review); M runs the full flow; L is split into several S or M changes first.
 - **Measured:** a script reports the cost of each change by phase, model and subagent, and where it went (cache writes, reads, output, rebuilds, finished sessions woken by notes), and records it in a local log with the version of the skills.
 
 ### `/dpr-fix`
@@ -220,7 +220,7 @@ What must change in the factory itself, and did the last change help? Run in a c
 
 - `flow/`: the steps `/dpr-feature`, `/dpr-fix` and `/dpr-chore` have in common (`/dpr-bootstrap` uses some of them), one file per step, read when the step comes; the skills keep only what is their own:
   - `rules.md`: ground rules and loading the project's conventions; `start.md`: name, branch, and the work folder of a change (`.git/dpr/<name>/`);
-  - `grill-session.md`: research, when to offer a spike, and the course of a grilling; `brief.md`: the form of the brief and its self-check;
+  - `grill-session.md`: research, when to offer a spike, and the course of a grilling; `brief.md`: the form of the brief and its self-check, and the plan file of an S change;
   - `propose.md` and `mini-spec.md`: OpenSpec artifacts, in full and for an S change;
   - `models.md`: which model writes and which reviews; `implement.md`: this session, a subagent or a subagent per task group;
   - `review.md`: the independent review and the user's check; `finish.md`: archive, docs, commit, pull request, audit.

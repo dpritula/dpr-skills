@@ -132,7 +132,7 @@ The go-ahead covers the repository steps. It does not cover live steps: each of 
 
 ## 8. Hand over
 
-- **S:** no brief, but the plan with live steps goes to `plan.md` in the work folder. Go on with `phases/apply.md` here.
+- **S:** no brief: write `plan.md`, live steps included, by `flow/brief.md` → The plan of an S change. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-chore`; the go-ahead of step 7 is the yes.
   - With OpenSpec: next phase `propose`.
   - Without: next phase `apply`.

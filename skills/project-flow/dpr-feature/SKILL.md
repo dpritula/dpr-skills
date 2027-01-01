@@ -24,13 +24,13 @@ Grill, propose and apply each run in their own session, so every session starts 
 
 **Change size** decides how much of the flow runs (step 4 proposes it, the user confirms it):
 
-- **S** (one module with its wiring and texts, up to about 1000 changed lines with tests; no migration, no new external contract, no tricky concurrency): the light path in "S path" below: one session, two stops, a mini-spec and tests, no handoffs.
+- **S** (one module with its wiring and texts, up to about 1000 changed lines with tests; no migration, no new external contract, no tricky concurrency): the light path in "S path" below: one session, three stops, a mini-spec and tests, no handoffs.
 - **M** (anything S excludes): the full flow above.
 - **L** (several capabilities, or more than one apply session per area): propose a split into several changes, each of them S or M, with names, scope and order. Update the roadmap only with the user's approval. Then continue with the first change.
 
 ## Ground rules
 
-Read `flow/rules.md` now; it applies to every phase. In addition: **planning only in this phase.** Never edit product code here (the S path is the exception, after its stop 1). No commits and no pushes.
+Read `flow/rules.md` now; it applies to every phase. In addition: **planning only in this phase.** Never edit product code here (the S path is the exception, after its stop 2). No commits and no pushes.
 
 ## 1. Load the project's conventions
 
@@ -109,14 +109,14 @@ Grill and propose end the same way: read `~/.claude/dpr/shared/handoff.md` when 
 
 ## S path
 
-For an S change. One session, two stops; the spec and the tests stay, the ceremony goes. If the change turns out bigger on the way (anything the S definition excludes, or a real design decision), stop, say so, and offer the M flow.
+For an S change. One session, three stops; the spec and the tests stay, the ceremony goes. If the change turns out bigger on the way (anything the S definition excludes, or a real design decision), stop, say so, and offer the M flow.
 
-1. Steps 1–3 as usual. Step 4 only for the code, the specs and the design rules the change touches. No brief file: this session holds the context.
+1. Steps 1–3 as usual. Step 4 only for the code, the specs and the design rules the change touches. No brief: the approved plan goes into a file at step 3.
 2. **Grilling:** one round at most (`grilling.md` applies), only on what changes behaviour or scope; everything else is an assumption.
-3. **Stop 1.** On one screen: scope, behaviour and edge cases, the assumptions, the scenarios the delta spec will hold, the tests, the files to touch. Ask: go (recommended) or adjust.
-4. **Mini-spec** by `flow/mini-spec.md`.
+3. **Stop 1.** On one screen: scope, behaviour and edge cases, the assumptions, the scenarios the delta spec will hold, the tests, the files to touch. Ask: go (recommended) or adjust. On go, write `plan.md` by `flow/brief.md` → The plan of an S change.
+4. **Mini-spec** by `flow/mini-spec.md`. It ends with **stop 2**: the user reads the artifacts and corrects them or gives the go-ahead.
 5. **Implement here,** without subagents: for each task, the tests for its scenarios first (each test title carries its scenario's name), then the code. Run the touched module's tests quietly while working, then the project's full quiet checks and the test coverage check of `phases/apply.md` step 3.
 6. **Review** by `flow/review.md` with the subject, check list and limit of `phases/apply.md` step 4, but `model: "sonnet"`, `effort: "medium"`; `opus` only when the change touches money, concurrency or data-integrity logic.
 7. **Archive and docs** as in `flow/finish.md` steps 2 and 3 with the roadmap rule of `phases/finish.md`, kept brief.
-8. **Stop 2.** `phases/apply.md` step 5, a changed screen included.
+8. **Stop 3.** `phases/apply.md` step 5, a changed screen included.
 9. Then the rest of `phases/finish.md`: commit, push and pull request on the user's command, token audit with insights. An S change goes into one commit: artifacts, code and archive together.

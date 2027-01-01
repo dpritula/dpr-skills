@@ -1,6 +1,6 @@
 # Phase 3: Apply
 
-Input: the name, the branch (or "no git" and the work folder), and one of: this conversation (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
+Input: the name, the branch (or "no git" and the work folder), and one of: `plan.md` in the work folder (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
 
 No commits in this phase.
 
@@ -10,15 +10,15 @@ The current branch must be `fix/<name>`, or `hotfix/<name>` for an urgent fix. `
 
 ## 2. Load the plan
 
-- **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/dpr/shared/flow/mini-spec.md`, with the approved plan of step 8.
+- **S:** `plan.md`, by the end of `~/.claude/dpr/shared/flow/brief.md`.
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the diagnosis; if the code contradicts the brief, stop and ask.
 - **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`). Of `grilling.md` (the brief) the header line, `## Problem`, `## Expected behaviour`, `## Reproduction`, `## Root cause` and `## Fix`: the checks, the review and the pull request need them. The specs only where a task points to them.
 
-**Gate:** the acceptance criteria are written down and come from the user (S: step 3 or 8 of the diagnosis; M: `## Expected behaviour` in the brief; with OpenSpec: the scenarios of the delta or main spec). Missing, or readable in two ways: no edits; settle them by `SKILL.md` → "Settle the expected behaviour" first, and correct the brief or the spec.
+**Gate:** the acceptance criteria are written down and come from the user (S: `plan.md`; M: `## Expected behaviour` in the brief; with OpenSpec: the scenarios of the delta or main spec). Missing, or readable in two ways: no edits; settle them by `SKILL.md` → "Settle the expected behaviour" first, and correct the brief or the spec.
 
 ## 3. Test, then fix
 
-Who writes the code: `~/.claude/dpr/shared/flow/implement.md`; the stronger model, if any, is `Code:` in the brief or the decision of step 7. For an S fix the subagent's prompt gives the acceptance criteria, the cause, the fix, the tests and the files.
+Who writes the code: `~/.claude/dpr/shared/flow/implement.md`; the stronger model, if any, is `Code:` in the brief or the decision of step 7.
 
 Rules for whoever writes it:
 
@@ -45,7 +45,7 @@ The fix does not work, or the test passes before the fix: the diagnosis is wrong
 Follow `~/.claude/dpr/shared/flow/review.md` with:
 
 - reviewer: `~/.claude/dpr/shared/flow/models.md` → Review;
-- subject: "the uncommitted fix of a bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <brief path, change folder, or three lines>";
+- subject: "the uncommitted fix of a bug: <problem in two lines>. The expected behaviour: <the acceptance criteria>. The cause: <one line>. The plan: <path of the brief or of `plan.md`, or the change folder>";
 - check list: "does the change remove the cause or only the symptom; is every acceptance criterion met; is the same mistake left elsewhere; what else depends on the changed behaviour and may break; edge cases next to the reported one; does the regression test fail without the fix (reason from the code); anything beyond the fix's scope";
 - limit: 10.
 

@@ -169,6 +169,15 @@ class Checks(TempCase):
         self.assertEqual(run(BASH, SHARED / "check_context.sh", "brief.md", cwd=self.tmp),
                          (0, "malformed: - no backticks\nanchor not found: docs/ttt.md → other\nmissing: docs/no.md\n"))
 
+    def test_context_quotes(self):
+        write(self.tmp / "a.ts", "export function save(\r\n  id: string,\r\n  patch: Patch\r\n): Plan {\r\n  throw new NotFound(id)\r\n")
+        line = "- `a.ts` → `export function save(` — "
+        write(self.tmp / "brief.md", "## Context\n" + "\n".join(line + end for end in (
+            "as is: `save(id: string, patch: Patch): Plan`, throws `NotFound`", "as is: `save(id: number`, throws `NotFound`",
+            "as is: saves the plan", "edit: add `dryRun`")) + "\n")
+        self.assertEqual(run(BASH, SHARED / "check_context.sh", "brief.md", cwd=self.tmp),
+                         (0, "not in the file: a.ts → save(id: number\nnothing quoted: a.ts → export function save(\n"))
+
     def test_scenarios(self):
         change = self.tmp / "openspec/changes/x"
         write(change / "specs/a/spec.md", "#### Scenario: Covered\r\n#### Scenario: Left out \r\n")
