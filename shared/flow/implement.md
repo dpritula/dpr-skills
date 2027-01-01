@@ -6,7 +6,7 @@ Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (install
 - **One implementation subagent,** when the plan names a stronger model than this session's.
 - **One subagent per group,** when `tasks.md` has more than two groups, and always in `/dpr-feature` M and `/dpr-bootstrap`: this session is then the **conductor**. It writes no product code itself and holds only the plan, the subagents' short reports and the check results, so its context stays small however many groups there are.
 
-The skills ask for these subagent models and efforts, including models above the session's own: set them as written. Subagents run in the foreground.
+The skills ask for these subagent models and efforts, including models above the session's own: set them as written. A subagent may start in the background whatever the call asks for: start nothing that depends on it, end the turn, and go on when its report arrives.
 
 `dpr-worker` has only file, search and shell tools, so its context starts small. Work that needs more (the web, a browser, a connector), or a missing `dpr-worker` type (for reviews and fixes too): use `general-purpose` and record it for the final summary. If a subagent cannot start on its model, start it on this session's model instead and record that too.
 
