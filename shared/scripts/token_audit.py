@@ -5,8 +5,8 @@ Reads the local Claude Code transcripts of the project, finds the sessions of th
 change (titles "<name>: <Label>" as in shared/session-names.md, any title that contains <name>, and the first
 session the later ones were launched from) and prints Markdown: the cost by phase and
 model, then the signals: what each part paid for (cache writes, reads, output), its
-context sizes, every subagent, cache rebuilds with the wait before them, the largest
-tool results and repeated reads.
+context sizes, what filled the contexts of the sessions, every subagent, cache rebuilds with the wait
+before them, the largest tool results and repeated reads.
 
 Parts that are not a session of their own: "Finish" starts where the working
 session archives the change or commits; "<Phase>: woken by notes" is a session answering notes about the
@@ -47,11 +47,16 @@ FLOWS = {
     'bootstrap': {'phases': ['Plan', 'Foundation', 'Propose', 'Apply', 'Finish'], 'detail': {'Plan', 'Foundation', 'Apply'},
                   'split': re.compile(r'(^|[;&|\n])\s*git (init|switch -c|checkout -b)\b')},
 }
+CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
+        r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
+# Where a file a session reads belongs, the first match wins.
+SOURCES = [('saved output', r'/tool-results/'), ('skills', r'\.claude/(dpr|skills)/'), ('specs', r'openspec/specs|(^|/)spec\.md$'),
+           ('change files', r'openspec/changes|\.git/dpr/'), ('docs', r'\.(md|mdx|txt|html)$|(^|/)docs/'),
+           ('code', CODE), ('code', r'(^|/)(src|tests?|app|lib|packages|scripts)/')]
+CHARS = 2.5  # characters of a tool result per token, measured on 149 calls: 2.1 to 2.8 in the middle 80%
 QUALITY = ['review_findings', 'review_serious', 'user_remarks', 'late_questions']
 SINGLE = 'Single session'  # the whole change ran in one session
 LOG = os.path.expanduser('~/.claude/dpr/token-log.jsonl')
-CODE = (r'\.(ts|tsx|js|jsx|mjs|cjs|vue|svelte|css|scss|html|sql|py|cs|fs|java|kt|kts|swift|go|rs|rb|php'
-        r'|c|h|cc|cpp|hpp|m|mm|dart|ex|exs|scala|lua|sh|ps1)$')
 # Commands that start the finish. An S change is archived before the user's check, so there only the commit counts.
 # Without either, the finish starts at the audit itself. An empty commit is the root commit of a new repository.
 FINISHING = re.compile(r'(^|[;&|\n])\s*(openspec archive|git commit(?![^;&|\n]*--allow-empty)|(?:python3?|bash \S*py\.sh) \S*token_audit\.py)\b')
@@ -176,6 +181,7 @@ class Part:
         self.usd = self.write_usd = self.read_usd = self.out_usd = 0.0
         self.rebuilds, self.rebuild_usd = 0, 0.0
         self.models = collections.defaultdict(lambda: [0, 0.0])  # model -> [calls, usd]
+        self.filled = collections.Counter()  # source -> tokens it brought into the contexts of sessions
 
 
 def call_key(name, inp, project):
@@ -198,6 +204,23 @@ def call_key(name, inp, project):
     for r in (root, root.replace('\\', '/')):
         arg = arg.replace(r + os.sep, '').replace(r + '/', '')
     return f"{name} {' '.join(arg.split())}".strip()
+
+
+def sources(name, inp):
+    """Where a tool result comes from: {source: share}. A command that prints several files is split evenly by them."""
+    if name == 'Skill':
+        return {'skills': 1}
+    if name in ('Agent', 'Task'):
+        return {'subagent reports': 1}
+    text = str(inp.get('command') or inp.get('file_path') or inp.get('path') or '').replace('\\', '/')
+    found = collections.Counter()
+    for word in re.findall(r'[^\s;|&<>()"\'=]+', text):
+        kind = next((kind for kind, pattern in SOURCES if re.search(pattern, word)), None)
+        if kind:
+            found[kind] += 1
+    if re.search(r'\bopenspec (instructions|status|validate|show|list|new|context)', text):
+        found['openspec CLI'] += 1
+    return {kind: n / sum(found.values()) for kind, n in found.items()} or {'other tools': 1}
 
 
 def user_text(content):
@@ -225,12 +248,31 @@ def first_time(path):
     return next((d['timestamp'] for d in read_jsonl(path) if d.get('timestamp')), '')
 
 
+def fill(filled, grown, out, came, first):
+    """Share out what a context grew by between two calls: the answer itself, then what came after it, by size."""
+    if first:
+        filled['start'] += grown
+        return
+    if grown <= 0:  # compacted, or a part of it was dropped
+        return
+    own = min(out, grown)
+    filled['own output'] += own
+    chars = sum(n for n, _ in came)
+    results = min(grown - own, chars / 2)  # more than that did not come from the text: reminders, tool lists
+    filled['messages and reminders'] += grown - own - results
+    for n, kinds in came:
+        for kind, share in kinds.items():
+            filled[kind] += results * n * share / (chars or 1)
+
+
 def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=None, split=None):
     """Add one transcript to the parts. `key` is its part; `finish` and `woken` are the
     parts its calls go to after it archives the change or commits, or while it answers notes;
     `split` is (command pattern, part) for a session that holds two phases."""
     uses, reads = {}, collections.Counter()
     base_key, note, prev, prev_ts = key, False, None, None
+    came, last_id, last_out = [], None, 0  # what came since the last call: [(characters, sources)]
+    calls = {}
     own = {'usd': 0.0, 'calls': 0, 'start': 0, 'peak': 0, 'model': None}
     for d in read_jsonl(path):
         m = d.get('message') or {}
@@ -244,7 +286,10 @@ def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=No
                     note = True
                 elif not text.startswith('<system-reminder>'):
                     note = False
+            came.append((len(text), {'skills' if text.startswith('Base directory for this skill') else 'messages and reminders': 1}))
             for c in content if isinstance(content, list) else []:
+                if isinstance(c, dict) and c.get('type') == 'tool_result':
+                    came.append((text_len(c.get('content')), calls.get(c.get('tool_use_id'), {'other tools': 1})))
                 if isinstance(c, dict) and c.get('type') == 'tool_result' and c.get('tool_use_id') not in sig['results_seen']:
                     sig['results_seen'].add(c.get('tool_use_id'))
                     sig['results'].append((text_len(c.get('content')), uses.get(c.get('tool_use_id'), '?'), base_key[1]))
@@ -275,6 +320,9 @@ def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=No
             part.out_usd += out
             part.models[fam][0] += 1
             part.models[fam][1] += usd
+            if agent is None:
+                fill(part.filled, ctx if prev is None else ctx - prev, last_out, came, prev is None)
+            came, last_id, last_out = [], mid, 0
             if prev is None:
                 part.contexts += 1
                 part.start += ctx
@@ -289,11 +337,14 @@ def scan(path, seen, parts, sig, key, project, finish=None, woken=None, agent=No
             own['calls'] += 1
             own['peak'] = max(own['peak'], ctx)
             prev = ctx
+        if u and mid == last_id:
+            last_out = max(last_out, u.get('output_tokens', 0))
         prev_ts = d.get('timestamp') or prev_ts
         for c in content or []:
             if isinstance(c, dict) and c.get('type') == 'tool_use' and c.get('id') not in uses:
                 inp = c.get('input') or {}
                 uses[c.get('id')] = call_key(c.get('name'), inp, project)
+                calls[c.get('id')] = sources(c.get('name'), inp)
                 if c.get('name') == 'Read':
                     reads[uses[c.get('id')]] += 1
                 if split and base_key == key and split[0].search(str(inp.get('command') or '')):
@@ -320,6 +371,11 @@ def print_signals(parts, sig, agents):
             reb = f'{p.rebuilds} (${p.rebuild_usd:.2f})' if p.rebuilds else '0'
             print(f'| {label} | {p.contexts or "-"} | {p.calls} | {start} | {k(p.ctx / p.calls)} | {k(p.peak)} | '
                   f'{p.write_usd:.2f} | {p.read_usd:.2f} | {p.out_usd:.2f} | {reb} |')
+    rows = [(label, p) for (_, label), p in sorted(parts.items()) if sum(p.filled.values()) > 20000]
+    if rows:
+        print('\nWhat filled the contexts of the sessions, in tokens (start: tools, system prompt, CLAUDE.md, the first message):')
+        for label, p in rows:
+            print(f'- {label}: ' + ', '.join(f'{kind} {k(n)}' for kind, n in p.filled.most_common() if n >= 1000))
     if agents:
         print('\n| Subagent | Part | Model | Calls | Start ctx | Peak ctx | USD |\n|---|---|---|---|---|---|---|')
         for a in agents:
@@ -337,9 +393,9 @@ def print_signals(parts, sig, agents):
         groups[arg][2].add(label)
     big = sorted(groups.items(), key=lambda g: -g[1][0])[:8]
     if big:
-        print('\nHeaviest tool results, identical calls summed (about chars/4 tokens):')
+        print(f'\nHeaviest tool results, identical calls summed (about chars/{CHARS} tokens):')
         for arg, (n, cnt, labels) in big:
-            print(f"- {n / 4000:.1f}K  {cnt}x  `{arg[:110].replace('`', chr(39))}`  ({', '.join(sorted(labels))})")
+            print(f"- {n / CHARS / 1000:.1f}K  {cnt}x  `{arg[:110].replace('`', chr(39))}`  ({', '.join(sorted(labels))})")
     rr = sorted(sig['rereads'], key=lambda r: -r[0])[:5]
     if rr:
         print('\nThe same range of a file read again in one context:')
@@ -566,7 +622,8 @@ def main():
             'by_part': {label: {'usd': round(p.usd, 2), 'write_usd': round(p.write_usd, 2),
                                 'read_usd': round(p.read_usd, 2), 'output_usd': round(p.out_usd, 2),
                                 'calls': p.calls, 'contexts': p.contexts, 'avg_context': round(p.ctx / p.calls),
-                                'peak_context': p.peak, 'rebuilds': p.rebuilds, 'rebuild_usd': round(p.rebuild_usd, 2)}
+                                'peak_context': p.peak, 'rebuilds': p.rebuilds, 'rebuild_usd': round(p.rebuild_usd, 2),
+                                'filled': {kind: round(n) for kind, n in p.filled.most_common() if n >= 1000}}
                         for (_, label), p in sorted(parts.items()) if p.calls},
             'subagents': agents,
             'code_lines': lines[0] if lines else None, 'test_lines': lines[1] if lines else None,

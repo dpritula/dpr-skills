@@ -6,7 +6,7 @@ Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (install
 - **One implementation subagent,** when the plan names a stronger model than this session's.
 - **One subagent per group,** when `tasks.md` has more than two groups, and always in `/dpr-feature` M and `/dpr-bootstrap`: this session is then the **conductor**. It writes no product code itself and holds only the plan, the subagents' short reports and the check results, so its context stays small however many groups there are.
 
-The skills ask for these subagent models and efforts, including models above the session's own: set them as written. Subagents run in the foreground.
+The skills ask for these subagent models and efforts, including models above the session's own: set them as written. A subagent may start in the background whatever the call asks for: start nothing that depends on it, end the turn, and go on when its report arrives.
 
 `dpr-worker` has only file, search and shell tools, so its context starts small. Work that needs more (the web, a browser, a connector), or a missing `dpr-worker` type (for reviews and fixes too): use `general-purpose` and record it for the final summary. If a subagent cannot start on its model, start it on this session's model instead and record that too.
 
@@ -14,7 +14,7 @@ The skills ask for these subagent models and efforts, including models above the
 
 ## An implementation subagent
 
-`Agent` with `subagent_type` `dpr-worker`, the model and effort from the plan, `description` `Implement <name>`. Its prompt: the brief's path (for an S change: the plan and the acceptance criteria in a few lines, with the files), the skill's rules for whoever does the work, verbatim, the check command, and "Do not commit. Report in at most 10 lines."
+`Agent` with `subagent_type` `dpr-worker`, the model and effort from the plan, `description` `Implement <name>`. Its prompt: the brief's path (for an S change: the path of `plan.md`, and with OpenSpec the change folder), the skill's rules for whoever does the work, verbatim, the check command, and "Do not commit. Report in at most 10 lines."
 
 ## Task groups
 
@@ -32,7 +32,7 @@ After each group:
 
 1. Run the group's `Check:` command yourself, with quiet output. A subagent's report is not proof.
 2. On failure, send the failing output's essence to the same subagent (`SendMessage`), at most twice, and only right after its report, before the next group starts; anything later is a late fix (below). If it still fails, or the failure shows a gap in the artifacts, ask the user with `AskUserQuestion` (recommended option first).
-3. A question about behaviour that the artifacts do not answer, from a subagent or a check, goes to the user the same way. The answer goes into the spec, design, plan or task where it belongs, then back to the subagent.
+3. A question about behaviour that the artifacts do not answer, from a subagent or a check, goes to the user the same way. The answer goes into the spec, design, plan or task where it belongs, then back to the subagent. A statement about existing code that proves wrong: look at the code yourself and correct every artifact that repeats it, since later groups read them; ask the user only if behaviour or scope changes.
 4. Advance the task list.
 
 **A late fix** (a failure in the final checks, a scenario without a test, anything found after the next group has started) goes to a fresh `dpr-worker`, never to a finished one: waking it after more than 5 minutes writes its whole context again. `description`: `Fix: <area>`; the model by `models.md`. The prompt holds the failure, the scenarios concerned by name, the files, the check to run, the reading rule of `review.md` → The findings, "Never weaken, skip or delete a test", and "Do not commit. Report in at most 10 lines." Then run the check yourself. Two failed attempts: ask the user, as in point 2. Review findings and the user's remarks go by `review.md`, to fresh subagents too.

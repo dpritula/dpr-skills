@@ -132,7 +132,7 @@ Then one round of cards (`grilling.md`), only those that apply:
 
 ## 9. Hand over
 
-- **S:** no brief. Go on with `phases/apply.md` here.
+- **S:** no brief: write `plan.md` by `flow/brief.md` → The plan of an S change. Go on with `phases/apply.md` here.
 - **M:** write the brief, check it, then hand off by `~/.claude/dpr/shared/handoff.md` with `<skill>` = `dpr-fix`; the go-ahead of step 8 is the yes.
   - With OpenSpec: next phase `propose`.
   - Without: next phase `apply`.

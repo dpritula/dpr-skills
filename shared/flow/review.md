@@ -4,7 +4,7 @@ Shared by `/dpr-feature`, `/dpr-fix`, `/dpr-chore` and `/dpr-bootstrap` (install
 
 ## Review
 
-One fresh subagent: `subagent_type` `dpr-worker`, `description` `Review: <name>`, in the foreground. It reviews alone, since a nested agent inherits its model and repeats the review at the same price. Its prompt, filled in:
+One fresh subagent: `subagent_type` `dpr-worker`, `description` `Review: <name>`; started in the background, its report is awaited as in `implement.md`. It reviews alone, since a nested agent inherits its model and repeats the review at the same price. Its prompt, filled in:
 
 > Review <subject> (branch `<branch>`, repository root `<path>`). You did not write it. Do it yourself: do not invoke skills, do not start subagents, do not edit files. See the diff with `git diff` and `git status --short` (new files are untracked) <without git: compare with the backup in `<path>`>. Read by `grep -n` and windows of at most ~150 lines. <over about 1500 changed lines: the reading order below> Check: <check list>; project rules in `CLAUDE.md` and the conventions it links.
 >
