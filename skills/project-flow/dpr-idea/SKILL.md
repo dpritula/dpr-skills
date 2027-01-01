@@ -19,7 +19,6 @@ Both skills are autonomous: discovery works without an idea brief, from the user
 
 Read `~/.claude/dpr/shared/plan/rules.md` now, and again with the draft after a compaction. The work folder holds `draft.md` and the subagents' reports. Its `<key>` comes from the current folder: the skill runs from any folder, and the project folder is chosen at step 9 and created at step 10. In addition:
 
-- **Artifact language** from the profile, not from a `CLAUDE.md` in the current folder: that may be another project's. Without a profile, ask.
 - **Plain language.** Every domain term is explained at first use in the chat and in the artifact. Describe an idea as: what it is, for whom, the pain it removes, why they would pay (commercial only), how they would find it.
 - **Evidence or a label.** Every claim about demand, competitors, prices or income carries a source with a date, or is labeled an assumption. Numbers are ranges with assumptions, never invented facts.
 - **The project type** (`~/.claude/dpr/shared/demand.md`) decides how much of this skill runs: `## What the type changes`.
@@ -49,7 +48,7 @@ Client work is always the "own idea" path: the idea is the client's. The user ma
 ## 0. Preflight
 
 1. Follow `~/.claude/dpr/shared/plan/rules.md` → Preflight. The model's reason: choosing the idea is where a mistake wastes the most work. The draft's state: its phase and open items.
-2. **Earlier stages.** If the current folder has `docs/idea.md`, offer the old idea as this run's input (path "own idea"). If it has `docs/discovery.md` or `CLAUDE.md`, the project is past the idea stage: say so and ask whether to continue (a pivot study) or stop. If a discovery is paused in this folder (its draft: `~/.claude/dpr/shared/demand.md` → The type), it sent the user here for evidence: take the raw input, the type and the settled answers from the draft and do not ask them again; path "own idea", research on. There is no revision mode: results of a validation test go to `/dpr-discovery` as input; a new run is for a pivot.
+2. **Earlier stages.** If the current folder has `docs/idea.md`, offer the old idea as this run's input (path "own idea"). Written by `/dpr-hunch`: its evidence is where step 4 starts from, its open points go to the grilling, and nothing it settled is asked again; its bar is lower than this skill's, so the pain is still verified, and it holds no economics. If it has `docs/discovery.md` or `CLAUDE.md`, the project is past the idea stage: say so and ask whether to continue (a pivot study) or stop. If a discovery is paused in this folder (its draft: `~/.claude/dpr/shared/demand.md` → The type), it sent the user here for evidence: take the raw input, the type and the settled answers from the draft and do not ask them again; path "own idea", research on. There is no revision mode: results of a validation test go to `/dpr-discovery` as input; a new run is for a pivot.
 3. Read `~/.claude/dpr/shared/demand.md`, `references/founder-domain.md` and `references/draft.md`; create the draft.
 
 ## 1. Opening message
@@ -71,7 +70,7 @@ Skipped on the "own idea" path (the unfair-advantage probes still run, aimed at 
 
 ## 4. Pains and long-list
 
-Read `references/scorecard.md` and, with research on, `references/demand.md` and `references/research.md`. Steps 1–4 are for the **domain** and **blank** paths. With research off, follow `references/without-research.md` instead.
+Read `references/scorecard.md` and, with research on, `references/demand.md`, `references/research.md` and `~/.claude/dpr/shared/research/subagents.md`. Steps 1–4 are for the **domain** and **blank** paths. With research off, follow `references/without-research.md` instead.
 
 1. **Pain sweep.** Three scouts per chosen domain, in parallel (`references/research.md` → `## Pain sweep`).
 2. **Pain map.** Merge the scouts' pains into one table (`references/demand.md` → `## Pain map`) and show it. Then multi-select cards: which 6–8 pains to verify, your recommended ones marked; pains the user rejects by number leave the run. Record the map and the marks in the draft.
@@ -111,28 +110,19 @@ One or two rounds on what research left open and only the user can settle: posit
 
 ## 9. Final review and confirmation
 
-Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes, with the project folder settled before the file plan:
+Follow `~/.claude/dpr/shared/plan/confirm.md` → Before the yes:
 
 1. **Self-check.** Could discovery start from `docs/idea.md` alone, skipping its own problem, demand and analogues questions? Could a non-expert understand the domain from it?
 2. **Final summary:** the idea in plain words; the project type; verdict and evidence strength; economics (three scenarios, time to threshold) and payment path, if commercial; size; pros; contras; the critique in brief; the test, if there is one, and the threshold; the first steps to the users.
-3. **Project folder.** Propose where the future project lives:
-   - The root and the naming format come from the profile's `## Projects`. Without it, take the parent of the current folder as the root and the dominant naming style of its subfolders, and say so.
-   - The name is English and says what the product is, so it reads well as a repository name for years: no pun, no codename, no version. One recommended name and 2–3 alternatives.
-   - The current folder is an option only if it is empty or is already this project. With a paused discovery in it, it is the recommended one: discovery resumes there.
-   - If the chosen folder exists: with `docs/idea.md` in it, the old files will be renamed to `docs/idea-<date>.md` and `docs/idea-research-<date>.md`; with `CLAUDE.md` or `docs/discovery.md`, warn that it is a project past the idea stage and recommend another name.
-4. **File plan:** the folder, `docs/idea.md`, `docs/idea-research.md`, old files to rename.
-5. **Ask** in one round: the folder (the recommended path first, the alternatives, "Other" for the user's own) and the go-ahead to create the artifacts.
+3. The project folder, the file plan and the question: `~/.claude/dpr/shared/plan/project-folder.md` → Choose.
 
 ## 10. Write the artifacts
 
-1. Create the project folder and its `docs/`; rename old idea files there, if any (step 9.3). Nothing else goes into the folder: no `git init`, no `CLAUDE.md`.
-2. Read `references/templates.md` and write both files in the artifact language. `docs/idea-research.md` takes the report files verbatim under its Research reports section; build that part by concatenating the files (a shell command), not by retyping them.
-3. Follow `~/.claude/dpr/shared/plan/confirm.md` → After writing. The checks: `docs/idea.md` has no feature list, MVP scope or stack; every number has a source or an assumption tag; every link to `docs/idea-research.md` points to an existing heading. For the profile, only preferences such as the projects' root, naming, languages and research sources: the founder's facts (capacity, budget, skills, markets) stay in the artifacts.
+Read `~/.claude/dpr/shared/templates/idea.md` and `references/templates.md`, then follow `~/.claude/dpr/shared/plan/project-folder.md` → Write.
 
 ## 11. Handoff
 
 1. Recommend by the strength in the Demand block, the choice always the user's:
    - **strong, medium, client's words or not checked**: start `/dpr-discovery` (recommended).
    - **weak**: run the validation test first (recommended), then start `/dpr-discovery` with the test results as its input; if the test fails, a new `/dpr-idea` run for a pivot.
-2. **The test needs a screen or a page to show** (a clickable prototype, a landing page): say that `/dpr-prototype` can make it, with `docs/idea.md` as its input; the user starts it in the project folder.
-3. On a choice of discovery, follow `~/.claude/dpr/shared/handoff.md` → The next skill: `/dpr-discovery`, input `docs/idea.md` and, if the validation test was run, its results as the user gave them, and `cwd` = the project folder. If the app refuses the folder, tell the user to open the project folder in a new session and run `/dpr-discovery` there. Then stop.
+2. On a choice of discovery, or a test that needs something to show: `~/.claude/dpr/shared/plan/project-folder.md` → Hand over to discovery.

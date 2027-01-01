@@ -10,7 +10,12 @@ The brief is the result of work the user already went through: do not ask again 
 
 ## 2. Read the brief
 
-Read the brief up to the `## Audit` line; the audit is not for this phase. Then read what its Context points to, and only that: find each anchor with `grep -n` and read that section or symbol with offset and limit, not the whole file.
+Read the brief up to the `## Audit` line; the audit is not for this phase. Then run `bash ~/.claude/dpr/shared/scripts/check_context.sh <brief path>`: a line it prints no longer matches the code, so read that source and correct the brief. Take each Context line by what it asks for:
+
+- **The line states the fact** (`as is`): use it as it stands, quotes verbatim. An artifact needs more than the line says: open the source, never fill the gap by a guess.
+- **The change edits this code, or the line only points:** find the anchor with `grep -n` and read that section or symbol with offset and limit.
+
+No file is printed whole, with `cat` or a Read without a range, unless it is short and the change rewrites most of it. The session that wrote the brief has read this code already.
 
 Search beyond the pointers only for what the brief does not cover. Add each source you had to find this way to the Context as a new pointer, in the same form, so the gap is visible and the record complete.
 
@@ -37,7 +42,7 @@ Shorter never means vaguer. The subagents do not read the brief: whatever they n
 - The first group writes only the shared contracts and types. Every group then starts with a task that writes the tests for the scenarios its own tasks cover, sees them fail, and makes them pass in the tasks that follow. No group writes the tests of another layer: one agent writing every test reads the whole change and its context grows past what a group needs. A test that proves a scenario carries the scenario's name in its title.
 - The wiring (composition root, routes, registration, navigation) and the end-to-end tests are never one group. The wiring group proves itself by its own tests at the lowest level that shows the parts connected. The end-to-end tests come after it in a group of their own, split by user flow when there are more than about five scenarios. Such a test may pass at once, since the code is there: its task then says to break what the test proves, see it fail, and restore it.
 - One task is one behaviour, endpoint, component or module. Each task names: the scenarios it covers, as `<spec>: "<Scenario name>"`; where the code goes and the existing code to follow; the project rules that apply to it (audit, progress feedback, confirmations, shared UI components, settings hints, whatever the project's conventions list); and its check.
-- Every scenario of the delta specs is named by at least one task.
+- Every new or changed scenario of the delta specs is named by at least one task; one that a MODIFIED block only repeats is not.
 - The last tasks update the affected docs and run the project's full checks.
 
 ## 4. Check the artifacts
@@ -49,6 +54,8 @@ Shorter never means vaguer. The subagents do not read the brief: whatever they n
    ```bash
    bash ~/.claude/dpr/shared/scripts/check_scenarios.sh <name> tasks
    ```
+
+4. **Nothing lost or changed on the way.** Go through the brief from the top to `## Context`, statement by statement: each decision, edge case, non-goal and assumption, and each `as is` fact a task relies on, stands in a spec, the design or a task with the same meaning, numbers and names. Add what is missing; correct what was softened, widened or reworded into something else. A departure you made on purpose goes to step 5.
 
 ## 5. Present for review
 

@@ -1,6 +1,6 @@
 # Plan: the independent critic
 
-Shared by `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap`, and by `/dpr-spike` for a decision that is hard to reverse (installed at `~/.claude/dpr/shared/plan/critic.md`). Your judgment is bent by a long, agreeable dialogue; the critic sees only the result. The skill gives the prompt, the files the critic may read, and what always goes to the user.
+Shared by `/dpr-hunch`, `/dpr-idea`, `/dpr-discovery`, `/dpr-prototype`, `/dpr-roadmap` and `/dpr-bootstrap`, and by `/dpr-spike` for a decision that is hard to reverse (installed at `~/.claude/dpr/shared/plan/critic.md`). Your judgment is bent by a long, agreeable dialogue; the critic sees only the result. The skill gives the prompt, the files the critic may read, and what always goes to the user.
 
 ## Start
 

@@ -169,6 +169,15 @@ class Checks(TempCase):
         self.assertEqual(run(BASH, SHARED / "check_context.sh", "brief.md", cwd=self.tmp),
                          (0, "malformed: - no backticks\nanchor not found: docs/ttt.md → other\nmissing: docs/no.md\n"))
 
+    def test_context_quotes(self):
+        write(self.tmp / "a.ts", "export function save(\r\n  id: string,\r\n  patch: Patch\r\n): Plan {\r\n  throw new NotFound(id)\r\n")
+        line = "- `a.ts` → `export function save(` — "
+        write(self.tmp / "brief.md", "## Context\n" + "\n".join(line + end for end in (
+            "as is: `save(id: string, patch: Patch): Plan`, throws `NotFound`", "as is: `save(id: number`, throws `NotFound`",
+            "as is: saves the plan", "edit: add `dryRun`")) + "\n")
+        self.assertEqual(run(BASH, SHARED / "check_context.sh", "brief.md", cwd=self.tmp),
+                         (0, "not in the file: a.ts → save(id: number\nnothing quoted: a.ts → export function save(\n"))
+
     def test_scenarios(self):
         change = self.tmp / "openspec/changes/x"
         write(change / "specs/a/spec.md", "#### Scenario: Covered\r\n#### Scenario: Left out \r\n")
@@ -179,6 +188,17 @@ class Checks(TempCase):
                          (0, "uncovered: Left out\nno model line: ## 2. Two\n"))
         self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
                          (0, "no test: Left out\n"))
+
+    def test_scenarios_unchanged_need_no_task(self):
+        main = "### Requirement: R\n#### Scenario: Same\n- **WHEN** a\n\n#### Scenario: Other\n- **WHEN** b\n"
+        write(self.tmp / "openspec/specs/a/spec.md", main)
+        change = self.tmp / "openspec/changes/x"
+        write(change / "specs/a/spec.md", "## MODIFIED Requirements\r\n" + main.replace("WHEN** b", "WHEN** c").replace("\n", "\r\n")
+              + "#### Scenario: New\r\n- **WHEN** a\r\n")
+        write(change / "specs/b/spec.md", "#### Scenario: Same\n- **WHEN** a\n")  # another capability
+        write(change / "tasks.md", '- [ ] 1.1 test "New"\n')
+        code, out = run(BASH, SHARED / "check_scenarios.sh", "x", "tasks", cwd=self.tmp)
+        self.assertEqual((code, sorted(out.splitlines())), (0, ["uncovered: Other", "uncovered: Same"]))
 
     def test_scenarios_only_in_titles(self):
         """A name counts in a test title only: not in a comment, a body, another string or a todo test."""
@@ -228,6 +248,22 @@ class Checks(TempCase):
                 self.assertRegex(call, pattern)
             self.assertNotRegex("bash ~/x/py.sh ~/x/inventory.py", pattern)
         self.assertEqual(run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", "--help")[0], 0)
+
+    def test_audit_sources(self):
+        spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        for name, inp, expected in (
+                ("Read", {"file_path": "C:\\p\\src\\a.ts"}, {"code": 1}),
+                ("Bash", {"command": "cat src/a.ts docs/b.md; sed -n 1,9p openspec/specs/c/spec.md src/d.ts"}, {"code": .5, "docs": .25, "specs": .25}),
+                ("Bash", {"command": "cat ~/.claude/dpr/shared/grilling.md"}, {"skills": 1}),
+                ("Bash", {"command": "git status"}, {"other tools": 1}), ("Agent", {}, {"subagent reports": 1})):
+            self.assertEqual(audit.sources(name, inp), expected)
+        filled = audit.collections.Counter()
+        audit.fill(filled, 70000, 0, [], True)
+        audit.fill(filled, 5000, 1000, [(4000, {"code": 1}), (1000, {"docs": 1})], False)
+        audit.fill(filled, -100, 50, [], False)
+        self.assertEqual(filled, {"start": 70000, "own output": 1000, "code": 2000, "docs": 500, "messages and reminders": 1500})
 
     def test_audit_finds_sessions(self):
         """The titles of now, and those of older changes, where the work phase of a fix was called "Fix"."""

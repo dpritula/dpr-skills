@@ -1,6 +1,6 @@
 # Phase 3: Apply
 
-Input: the name, the branch (or "no git" and the work folder, or "live only"), and one of: this conversation (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
+Input: the name, the branch (or "no git" and the work folder, or "live only"), and one of: `plan.md` in the work folder (S), the brief's path (M), an OpenSpec change (M with OpenSpec). In a new session read `~/.claude/dpr/shared/flow/rules.md` and the ground rules of `SKILL.md` (next to this folder) first.
 
 No commits in this phase, except a series the plan names: each commit of it on the user's yes, which may cover the whole series at once.
 
@@ -10,7 +10,7 @@ The current branch must be `chore/<name>`. `git status --porcelain` may show onl
 
 ## 2. Load the plan
 
-- **S:** you have it. **S with OpenSpec:** first write the mini-spec by `~/.claude/dpr/shared/flow/mini-spec.md`, with the approved plan.
+- **S:** `plan.md`, by the end of `~/.claude/dpr/shared/flow/brief.md`.
 - **M:** the brief up to `## Audit`, then its Context pointers by `grep -n` and range. Do not repeat the research; if what you find contradicts the brief, stop and ask.
 - **M,** both kinds: the values to compare with are in `baseline.md` of the work folder.
 - **M with OpenSpec:** `tasks.md` and the progress (`openspec instructions apply --change <name> --json`); of `grilling.md` (the brief) only the header line, `## Goal`, `## Done when`, `## Must stay the same` and the live steps of `## Plan`.
@@ -21,7 +21,7 @@ Show the steps in the task list.
 
 ## 3. The repository steps
 
-Who does them: `~/.claude/dpr/shared/flow/implement.md`; the stronger model, if any, is `Work:` in the brief or the decision of step 6. For an S chore the subagent's prompt gives the steps, Done when, Must stay the same and the files.
+Who does them: `~/.claude/dpr/shared/flow/implement.md`; the stronger model, if any, is `Work:` in the brief or the decision of step 6.
 
 Rules for whoever does the work:
 
@@ -33,12 +33,12 @@ Rules for whoever does the work:
 6. Follow the patterns of the surrounding files and the project's `CLAUDE.md`. Comments in configuration say why, not what.
 7. Never touch a live system.
 
-A step's check fails twice: undo that step by its way back, stop and ask the user with what you learned. A step that turns out to be wrong or missing changes the plan: small, tell the user in one line and correct the brief; a new risk, a live effect or a changed scope goes to the user as a card.
+A step's check fails twice: undo that step by its way back, stop and ask the user with what you learned. A step that turns out to be wrong or missing changes the plan: small, tell the user in one line and correct the brief or `plan.md`; a new risk, a live effect or a changed scope goes to the user as a card.
 
 ## 4. Check
 
 1. The project's full quiet checks (with OpenSpec: `openspec validate <name> --strict` too), compared with the baseline: a failure that was there before is named, not fixed.
-2. "Done when" and "Must stay the same", statement by statement, by their checks, as far as they can be seen without the live steps. Try the change in a local or throwaway environment where there is one: build the image, start the stack, run the script. What only a push or a live step can show is listed as open.
+2. "Done when" and "Must stay the same", statement by statement, by their checks, as far as they can be seen without the live steps. Try the change in a local or throwaway environment where there is one: build the image, start the stack, run the script. On a copy of real data, first clear in the copy, and only there, the caches that would satisfy the check and the queued outbound messages. What only a push or a live step can show is listed as open.
 3. No leftovers: old configuration, unused dependencies, temporary files, names of what was removed (`git grep`).
 
 ## 5. Review
@@ -46,7 +46,7 @@ A step's check fails twice: undo that step by its way back, stop and ask the use
 Before any live step, so that nothing unreviewed reaches a live system. Follow `~/.claude/dpr/shared/flow/review.md` with:
 
 - reviewer: `~/.claude/dpr/shared/flow/models.md` → Review; live steps in the plan count as a live environment;
-- subject: "the uncommitted changes of a chore <for a series: since `develop`>: <goal in two lines>. Done when: <list>. Must stay the same: <list>. The plan: <brief path, change folder, or a few lines>";
+- subject: "the uncommitted changes of a chore <for a series: since `develop`>: <goal in two lines>. Done when: <list>. Must stay the same: <list>. The plan: <path of the brief or of `plan.md`, or the change folder>";
 - check list: "does it reach every Done-when statement; does anything change the behaviour of the product; who else uses what was changed and may break (code, CI, scripts, containers, docs, other operating systems); is each way back real; exposure, permissions and secrets; unpinned versions; checks or tests weakened to get green; leftovers of the old state; for the live steps in the plan: wrong order, a missing backup, a check that would pass although the step failed; anything beyond the scope";
 - limit: 10.
 
