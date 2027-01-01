@@ -180,6 +180,17 @@ class Checks(TempCase):
         self.assertEqual(run(BASH, SHARED / "check_scenarios.sh", "x", "tests", cwd=self.tmp),
                          (0, "no test: Left out\n"))
 
+    def test_scenarios_unchanged_need_no_task(self):
+        main = "### Requirement: R\n#### Scenario: Same\n- **WHEN** a\n\n#### Scenario: Other\n- **WHEN** b\n"
+        write(self.tmp / "openspec/specs/a/spec.md", main)
+        change = self.tmp / "openspec/changes/x"
+        write(change / "specs/a/spec.md", "## MODIFIED Requirements\r\n" + main.replace("WHEN** b", "WHEN** c").replace("\n", "\r\n")
+              + "#### Scenario: New\r\n- **WHEN** a\r\n")
+        write(change / "specs/b/spec.md", "#### Scenario: Same\n- **WHEN** a\n")  # another capability
+        write(change / "tasks.md", '- [ ] 1.1 test "New"\n')
+        code, out = run(BASH, SHARED / "check_scenarios.sh", "x", "tasks", cwd=self.tmp)
+        self.assertEqual((code, sorted(out.splitlines())), (0, ["uncovered: Other", "uncovered: Same"]))
+
     def test_scenarios_only_in_titles(self):
         """A name counts in a test title only: not in a comment, a body, another string or a todo test."""
         cases = {

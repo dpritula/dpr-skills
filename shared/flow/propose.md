@@ -37,7 +37,7 @@ Shorter never means vaguer. The subagents do not read the brief: whatever they n
 - The first group writes only the shared contracts and types. Every group then starts with a task that writes the tests for the scenarios its own tasks cover, sees them fail, and makes them pass in the tasks that follow. No group writes the tests of another layer: one agent writing every test reads the whole change and its context grows past what a group needs. A test that proves a scenario carries the scenario's name in its title.
 - The wiring (composition root, routes, registration, navigation) and the end-to-end tests are never one group. The wiring group proves itself by its own tests at the lowest level that shows the parts connected. The end-to-end tests come after it in a group of their own, split by user flow when there are more than about five scenarios. Such a test may pass at once, since the code is there: its task then says to break what the test proves, see it fail, and restore it.
 - One task is one behaviour, endpoint, component or module. Each task names: the scenarios it covers, as `<spec>: "<Scenario name>"`; where the code goes and the existing code to follow; the project rules that apply to it (audit, progress feedback, confirmations, shared UI components, settings hints, whatever the project's conventions list); and its check.
-- Every scenario of the delta specs is named by at least one task.
+- Every new or changed scenario of the delta specs is named by at least one task; one that a MODIFIED block only repeats is not.
 - The last tasks update the affected docs and run the project's full checks.
 
 ## 4. Check the artifacts
