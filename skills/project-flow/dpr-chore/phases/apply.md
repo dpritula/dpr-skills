@@ -38,7 +38,7 @@ A step's check fails twice: undo that step by its way back, stop and ask the use
 ## 4. Check
 
 1. The project's full quiet checks (with OpenSpec: `openspec validate <name> --strict` too), compared with the baseline: a failure that was there before is named, not fixed.
-2. "Done when" and "Must stay the same", statement by statement, by their checks, as far as they can be seen without the live steps. Try the change in a local or throwaway environment where there is one: build the image, start the stack, run the script. What only a push or a live step can show is listed as open.
+2. "Done when" and "Must stay the same", statement by statement, by their checks, as far as they can be seen without the live steps. Try the change in a local or throwaway environment where there is one: build the image, start the stack, run the script. On a copy of real data, first clear in the copy, and only there, the caches that would satisfy the check and the queued outbound messages. What only a push or a live step can show is listed as open.
 3. No leftovers: old configuration, unused dependencies, temporary files, names of what was removed (`git grep`).
 
 ## 5. Review
