@@ -240,6 +240,22 @@ class Checks(TempCase):
             self.assertNotRegex("bash ~/x/py.sh ~/x/inventory.py", pattern)
         self.assertEqual(run(BASH, SHARED / "py.sh", SHARED / "token_audit.py", "--help")[0], 0)
 
+    def test_audit_sources(self):
+        spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")
+        audit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(audit)
+        for name, inp, expected in (
+                ("Read", {"file_path": "C:\\p\\src\\a.ts"}, {"code": 1}),
+                ("Bash", {"command": "cat src/a.ts docs/b.md; sed -n 1,9p openspec/specs/c/spec.md src/d.ts"}, {"code": .5, "docs": .25, "specs": .25}),
+                ("Bash", {"command": "cat ~/.claude/dpr/shared/grilling.md"}, {"skills": 1}),
+                ("Bash", {"command": "git status"}, {"other tools": 1}), ("Agent", {}, {"subagent reports": 1})):
+            self.assertEqual(audit.sources(name, inp), expected)
+        filled = audit.collections.Counter()
+        audit.fill(filled, 70000, 0, [], True)
+        audit.fill(filled, 5000, 1000, [(4000, {"code": 1}), (1000, {"docs": 1})], False)
+        audit.fill(filled, -100, 50, [], False)
+        self.assertEqual(filled, {"start": 70000, "own output": 1000, "code": 2000, "docs": 500, "messages and reminders": 1500})
+
     def test_audit_finds_sessions(self):
         """The titles of now, and those of older changes, where the work phase of a fix was called "Fix"."""
         spec = importlib.util.spec_from_file_location("token_audit", SHARED / "token_audit.py")

@@ -30,6 +30,7 @@ At most two points per side, each with its number from the output; an empty side
 - **Cache writes are the dear part**: a token written to the one-hour cache costs as much as about 40 reads of it. Judge a part by what entered its context, not by how long it ran.
 - **Rebuilds** list the wait before them: a user's pause over an hour (over 5 minutes in a subagent) writes the whole context again.
 - **`woken by notes`** is a finished session answering notes about the next phase: pure loss.
+- **What filled the contexts** splits each session's tokens by source. `start` and `own output` do not shrink by reading less; the rest does.
 - **Start ctx** is what a context holds before any work: tools, skills, `CLAUDE.md`.
 
 | Signal | Overhead worth naming |
@@ -38,6 +39,7 @@ At most two points per side, each with its number from the output; an empty side
 | Fixes against groups | fixes rivalling groups: the spec or the groups were weak |
 | Subagents table | one agent far above its neighbours in calls or peak context: a group too large, or a task that sent it searching |
 | `Foundation: main` of a bootstrap | its reads and rebuilds rival its subagents: the grilling's context is carried through the foundation, so handing over right after the plan's yes may be cheaper |
+| What filled the contexts | `code` or `specs` of a propose rival those of the grill: the same files read twice, or printed whole where a range would do |
 | Heaviest results | the same call in several parts, a big file read whole for a few lines |
 
 For each overhead point name its cost and the fix with its place: the project (its `CLAUDE.md`, docs, checks) or the skills (a phase, a shared rule, a subagent prompt). A cause the output does not show is written as a guess.
